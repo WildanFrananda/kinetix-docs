@@ -1,0 +1,230 @@
+---
+title: Quantum mathematical formulations and benchmarks
+description: Complete mathematical derivations (Bell/CHSH, Grover phase oracle, Ising QAOA, exact QUBO-to-Ising reduction) and empirical hardware benchmarks comparing classical baselines, Q# local simulation, IQM Garnet, and AQT IBEX-Q1.
+---
+
+This reference publishes every mathematical formulation implemented in
+[kinetix-quantum-service](/services/quantum/) alongside the real, reproducible hardware benchmarks executed during
+engineering verification on superconducting (`iqm:garnet`) and trapped-ion (`aqt:ibex-q1`) quantum processors via
+Open Quantum Public Compute.
+
+Every workload pairs three mandatory artifacts:
+
+1. a modular **Q# operation** targeting `TargetProfile.Base`;
+2. an **exact or canonical classical baseline** (never hidden or weakened);
+3. **quantitative hardware telemetry** comparing Classical vs. Q# Local Simulator vs. Real QPU.
+
+---
+
+## Q1 — QPU Health Probe (Bell / GHZ / CHSH) & Fair Tie-Breaker
+
+### Mathematical formulation
+
+**1. Bell state preparation and CHSH Bell inequality.**
+Prepare the two-qubit maximally entangled Bell state `|Φ⁺⟩`:
+
+```text
+|Φ⁺⟩ = (|00⟩ + |11⟩) / √2
+```
+
+Measure in four rotated basis pairs `(a, b)`, `(a, b′)`, `(a′, b)`, `(a′, b′)` with canonical Tsirelson-optimal
+angles:
+
+```text
+a  =  0,        a′ =  π / 2
+b  =  π / 4,    b′ = −π / 4
+```
+
+Each basis rotation is implemented by applying `Ry(−θ)` before computational `Z`-basis readout (`MResetZ`). For
+each basis pair `(θ₁, θ₂)`, the empirical spin correlation is:
+
+```text
+E(θ₁, θ₂) = P(00) + P(11) − P(01) − P(10)
+```
+
+For the canonical angles above, `E(a′, b′) = −√2 / 2`, so the CHSH Bell statistic is:
+
+```text
+S = E(a, b) + E(a, b′) + E(a′, b) − E(a′, b′)
+```
+
+- **Classical local hidden-variable bound:** `|S| ≤ 2.0000`
+- **Quantum mechanical maximum (Tsirelson's bound):** `|S| = 2√2 ≈ 2.8284`
+- **Health classification:** `|S| > 2.0` and Bell fidelity `F_Bell ≥ 0.85` → `HEALTHY`; otherwise `DEGRADED`.
+
+**2. Topology-aware GHZ-4 state.**
+Prepare the four-qubit Greenberger–Horne–Zeilinger state:
+
+```text
+|GHZ₄⟩ = (|0000⟩ + |1111⟩) / √2
+F_pop  = P(0000) + P(1111)
+```
+
+On constrained-connectivity superconducting chips such as IQM Garnet, `CNOT` fan-out follows the live physical
+coupling tree `[(0, 1), (0, 3), (3, 2)]` (`PrepareGhzOnCouplingTree`) so zero SWAP decomposition is required.
+
+**3. Unbiased Quantum Fair Tie-Breaker (QRNG).**
+To select uniformly among `M` tied candidates without modulo bias, sample `k = ⌈log₂ M⌉` Hadamard qubits in
+uniform superposition and apply classical rejection sampling, accepting only outcomes `x ∈ {0, ..., M − 1}`:
+
+```text
+P(accept on one draw) = M / 2ᵏ,    H_ideal = log₂ M  bits
+```
+
+### Empirical Q1 results
+
+| Experiment | Backend | Shots / circuit | Bell `F_Bell` | GHZ-4 `F_GHZ4` | CHSH `|S|` | % of Tsirelson | Cost (Spark) | Open Quantum job / prefix |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ideal Q# baseline | `local:qdk` | 2,048 | `1.0000` | `1.0000` | `2.8284` | `100.00%` | `0` | local |
+| Gate G0 Bell spike | `iqm:garnet` | 256 | `0.9063` | — | — | — | `1.000` | `95aa32fc-86cf-4dc9-8d6e-5632577b4cb7` |
+| Gate G2 full 6-circuit probe | `iqm:garnet` | 256 | **`0.9102`** | **`0.8242`** | **`2.5234`** | **`89.22%`** | `6.000` | `2b4eeb43-5bb1-4ffe-82f7-dd91e93bce42` |
+
+Individual CHSH correlators measured on `iqm:garnet`:
+`E(a, b) = +0.6172`, `E(a, b′) = +0.5625`, `E(a′, b) = +0.6406`, `E(a′, b′) = −0.7031`, confirming a clear
+non-classical Bell violation (`2.5234 > 2.0`, backend marked `HEALTHY`).
+
+---
+
+## Q2 — Combinatorial Promo / Voucher Stack Search (Grover's Search + QRE)
+
+### Mathematical formulation
+
+Given `n` candidate promotions represented by bitstring `x = (x₀, ..., x_{n−1}) ∈ {0, 1}ⁿ`, mutual-exclusion rules
+`¬(xᵢ ∧ xⱼ)` for non-stackable vouchers, and an eligibility predicate `f(x) ∈ {0, 1}`, Grover's algorithm searches
+the `N = 2ⁿ` state space in `O(√(N / M))` oracle queries where `M` is the number of valid stacks:
+
+```text
+1. Uniform superposition:   |s⟩ = H⊗ⁿ |0⟩⊗ⁿ
+2. Reversible phase oracle: O_f |x⟩ = (−1)^{f(x)} |x⟩
+3. Grover diffusion:        D   = 2|s⟩⟨s| − I = H⊗ⁿ X⊗ⁿ (Controlled Z) X⊗ⁿ H⊗ⁿ
+4. Grover iterate:          G   = D · O_f,   repeated k* = ⌊(π / 4) · √(2ⁿ / M)⌋ times
+```
+
+In Q#, the phase oracle is implemented inside `within { ... } apply { ... }` blocks (`PromoStackOracle.qs`) so all
+mutual-exclusion and predicate ancilla qubits are guaranteed to uncompute cleanly back to `|0⟩`.
+
+### Empirical Q2 results & Microsoft Quantum Resource Estimation (QRE)
+
+| Problem scale | Execution target | Iterations `k` | Uniform baseline | Observed target hit rate | Amplification gain | QRE physical qubits | QRE CCZ count | QRE fault-tolerant runtime | Cost (Spark) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3q (`N = 8`, target `101`) | `local:qdk` | `1` | `12.50%` | `~78.1%` | `6.25×` | `32,536` | `2` | `< 1 ms` | `0` |
+| 3q (`N = 8`, target `101`) | **`aqt:ibex-q1`** (trapped-ion) | `1` | `12.50%` | **`67.00%` (`134/200`)** | **`5.36×`** | `32,536` | `2` | `< 1 ms` | `3.000` |
+| 4q (`N = 16`, mutex ancilla) | `local:qdk` | `2` | `6.25%` | `~90.0%` | `14.4×` | — | — | — | `0` |
+| 8q (`N = 256`, `M = 1`) | `local:qdk` + QRE | `12` | `0.39%` | `> 85.0%` | `> 215×` | `160,410` | `336` | `5.28 ms` | `0` |
+
+Live `aqt:ibex-q1` job ID: `3ee4311a-fc70-48a5-bfaf-f538ecea7ccd` (200 shots; non-target bitstrings each occurred at
+`3.5%–7.0%`, demonstrating unambiguous amplitude amplification on real trapped-ion hardware).
+
+---
+
+## Q3 — Warehouse Fulfillment Wave Batching (Ising QAOA)
+
+### Mathematical formulation
+
+Partition `N` pending warehouse fulfillment tasks (`1` qubit per task) into two picker waves `sᵢ ∈ {+1, −1}`
+(Wave A vs. Wave B) prior to `same_day_cutoff_at`. Tasks sharing a warehouse bin zone receive same-zone affinity
+`w_zone(i, j)`, while wave imbalance is penalized with weight `α` and urgent tasks carry linear bias `hᵢ`:
+
+```text
+Cost Hamiltonian:   H_C = ∑_{i < j} J_{ij} Z_i Z_j + ∑_{i = 0}^{N − 1} h_i Z_i
+                    where J_{ij} = −w_zone(i, j) + 2α
+
+Mixer Hamiltonian:  H_B = ∑_{i = 0}^{N − 1} X_i
+
+QAOA ansatz (depth p):
+                    |ψ(γ, β)⟩ = ∏_{ℓ = 1}^{p} exp(−i β_ℓ H_B) · exp(−i γ_ℓ H_C) |+⟩⊗ᴺ
+```
+
+Each QAOA layer compiles in Q# (`IsingEvolution.qs`, `QaoaEngine.qs`) directly to:
+
+- `Rzz(2.0 * γ_ℓ * J[i, j], q[i], q[j])`
+- `Rz(2.0 * γ_ℓ * h[i], q[i])`
+- `Rx(2.0 * β_ℓ, q[i])`
+
+Parameters `(γ*, β*)` are optimized classically via SciPy COBYLA (`35.9 ms` for 6 qubits) and frozen in
+`quantum_frozen_angles`. Solution quality is measured by the normalized **Approximation Ratio**:
+
+```text
+r = (E_max − E[H_C]) / (E_max − E_min) ∈ [0, 1]
+```
+
+### Empirical Q3 cross-architecture benchmark (6 qubits, 40-gate circuit, `p = 1`)
+
+Using an identical Garnet-native 6-qubit coupling graph `{(0,1), (0,3), (1,4), (2,3), (3,4), (4,5)}` (exact ground
+state `000011`, `E_min = −4.4000`, zero SWAP overhead on both architectures):
+
+| Backend | Architecture | Shots | Mean energy `E[H_C]` | Approximation ratio `r` | Best-shot ratio | Optimum `000011` hits | Cost (Spark) | Open Quantum job ID |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Exact classical solver | Brute-force `2⁶` | — | `−4.4000` | `1.0000` | `1.0000` | — | `0` | local |
+| `local:qdk` | Ideal statevector | 1,024 | — | `0.7488` | `1.0000` | — | `0` | local |
+| **`iqm:garnet`** | Superconducting (20q) | 256 | **`−1.5125`** | **`0.6563`** | **`1.0000`** | `19 / 256` | `1.000` | `314df886-fc9c-4765-a791-98d8571e1fc4` |
+| **`aqt:ibex-q1`** | Trapped-ion (12q) | 200 | **`−1.4780`** | **`0.6521`** | **`1.0000`** | exact optimum sampled | `3.000` | `d89fda69-3fe8-404f-9f07-1ea2a40ea9e1` |
+
+**Cross-architecture observation:** When the Ising interaction graph respects the superconducting chip's native
+coupling map, IQM Garnet (`r = 0.6563`) and AQT IBEX-Q1 (`r = 0.6521`) converge within **`Δr = 0.0041` (`0.41%`)**,
+while both sample the exact ground-state partition `000011`.
+
+---
+
+## Q4 — Matching Batch Courier Dispatch (Constrained QUBO → Ising QAOA)
+
+### Mathematical formulation
+
+Assign `M` pending delivery orders to `K` online couriers using binary decision variables `x_{i,j} ∈ {0, 1}`
+(`N = M × K` qubits), minimizing total normalized Haversine pickup distance `d̃_{ij} ∈ [0, 1]` subject to 1-to-1
+bipartite matching and parcel weight capacity (`weight_i ≤ capacity_j`):
+
+```text
+E(x) = ∑_{i=1}^{M} ∑_{j=1}^{K} d̃_{ij} x_{ij}                          (pickup distance)
+     + λ₁ ∑_{i=1}^{M} (∑_{j=1}^{K} x_{ij} − 1)²                       (each order gets 1 courier)
+     + λ₂ ∑_{j=1}^{K} (∑_{i=1}^{M} x_{ij} − 1)²                       (each courier gets 1 order)
+     + λ₃ ∑_{weight_i > cap_j} x_{ij}                                  (capacity guard)
+```
+
+Flattening `(i, j)` to index `k ∈ {0, ..., MK − 1}` writes the QUBO as
+`E(x) = ∑_k Q_{kk} x_k + ∑_{k < l} Q_{kl} x_k x_l + c₀`. Substituting `x_k = (1 − Z_k) / 2` with
+`Z_k ∈ {+1, −1}` yields the **exact algebraic QUBO-to-Ising reduction** (verified to `< 10⁻¹¹` across all 512 basis
+states in automated tests):
+
+```text
+h_k  = −Q_{kk} / 2 − (1 / 4) · ∑_{l ≠ k} Q_{min(k, l), max(k, l)}
+J_{kl} = Q_{kl} / 4
+```
+
+This feeds directly into the **same modular Q# `QaoaEngine.qs` kernel** used by Feature Q3.
+
+### Empirical Q4 three-way benchmark (Greedy FIFO vs. Hungarian Exact vs. QAOA)
+
+| Scale | Backend | Total distance (km) | vs. Greedy FIFO | Feasible shot rate | vs. Uniform random feasible | Cost (Spark) | Open Quantum job ID |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **3×3 (9q, 512 states)** | Classical Greedy FIFO | `7.583 km` | baseline | `100%` | — | `0` | local |
+| **3×3 (9q)** | Classical Hungarian (`O(n³)`) | **`2.122 km`** | **`−72.0%`** | `100%` | — | `0` | local |
+| **3×3 (9q)** | QAOA `local:qdk` (`p = 1`, 1,024 shots) | **`2.122 km`** (best) | **`−72.0%`** | `8.89%` | `11.4×` (vs. `0.78%`) | `0` | local |
+| **3×3 (9q, 90 gates)** | **QAOA `aqt:ibex-q1`** (200 shots) | **`2.122 km`** (best, 4 hits) / **`5.155 km`** (mean feasible) | **`−72.0%` best** / **`−32.0%` mean** | **`4.00%` (`8/200`)** | **`5.12×`** (vs. `0.78%`) | `3.000` | `ee36fbc8-aad0-4e9a-8c44-f735b38d0672` |
+| **4×4 (16q, 65,536 states)** | Classical Greedy FIFO | `11.495 km` | baseline | `100%` | — | `0` | local |
+| **4×4 (16q)** | Classical Hungarian (`O(n³)`) | **`2.629 km`** | **`−77.1%`** | `100%` | — | `0` | local |
+| **4×4 (16q)** | QAOA `local:qdk` (`p = 1`, 1,024 shots) | **`2.629 km`** (best) | **`−77.1%`** | `0.98%` | **`53.3×`** (vs. `0.0183%`) | `0` | local |
+
+**Lagrange multiplier sensitivity (`3×3` local sweep):** sweeping `λ ∈ {0.5, 1.0, 2.0, 4.0}` peaked at `9.38%`
+feasible rate for `λ = 1.0`, confirming the well-known QAOA trade-off where excessively steep penalty walls flatten
+gradient landscape resolution at shallow depth `p = 1`.
+
+---
+
+## Live Open Quantum Spark credit pricing & budget summary
+
+Observed live Public Compute Standard Queue prices (200–256 shots) during G0–G5 verification:
+
+| Backend | Hardware family | Observed price per circuit | Total credits spent (G0–G5) |
+| --- | --- | --- | --- |
+| `iqm:garnet` | 20q superconducting lattice | `1.000` Spark credit | `8.000` (G0 Bell 1 + G2 6-circuit probe 6 + G4 6q QAOA 1) |
+| `rigetti:cepheus-1-108q` | Superconducting | `1.000` Spark credit (quoted only) | `0.000` |
+| `aqt:ibex-q1` | 12q all-to-all trapped-ion | `3.000 – 4.000` Spark credits | `9.000` (G3 3q Grover 3 + G4 6q QAOA 3 + G5 9q QAOA 3) |
+| `ionq:forte-ent` | Trapped-ion | `13.000` Spark credits (quoted, blocked by per-job cap) | `0.000` |
+| **Window total** | **25.000 allocated / 90 days** | — | **`17.000` spent / `8.000` remaining** |
+
+## Citation & attribution
+
+All real QPU experiments documented on this page were executed on Open Quantum's Public Compute platform
+(`iqm:garnet` and `aqt:ibex-q1`). We acknowledge [Open Quantum](https://www.openquantum.com/citation) per Public
+Plan attribution requirements.

@@ -1,0 +1,232 @@
+---
+title: Formulasi matematika dan benchmark kuantum
+description: Penurunan matematika lengkap (Bell/CHSH, phase oracle Grover, QAOA Ising, reduksi eksak QUBO ke Ising) serta tabel benchmark perangkat keras empiris yang membandingkan baseline klasik, simulasi lokal Q#, IQM Garnet, dan AQT IBEX-Q1.
+sourceHash: "6ac314fdf529"
+---
+
+Referensi ini memublikasikan seluruh formulasi matematika yang diimplementasikan di
+[kinetix-quantum-service](/id/services/quantum/) beserta hasil benchmark perangkat keras asli yang dapat
+direproduksi selama verifikasi rekayasa pada prosesor kuantum superkonduktor (`iqm:garnet`) dan trapped-ion
+(`aqt:ibex-q1`) melalui Open Quantum Public Compute.
+
+Setiap workload wajib menyertakan tiga komponen:
+
+1. **operasi Q# modular** menargetkan `TargetProfile.Base`;
+2. **baseline klasik eksak atau kanonik** (tidak pernah disembunyikan atau dilemahkan);
+3. **telemetri perangkat keras kuantitatif** yang membandingkan Klasik vs. Simulator Lokal Q# vs. QPU Asli.
+
+---
+
+## Q1 — Probe Kesehatan QPU (Bell / GHZ / CHSH) & Fair Tie-Breaker
+
+### Formulasi matematika
+
+**1. Persiapan state Bell dan ketidaksamaan Bell CHSH.**
+Siapkan state Bell dua qubit yang terjerat maksimal `|Φ⁺⟩`:
+
+```text
+|Φ⁺⟩ = (|00⟩ + |11⟩) / √2
+```
+
+Ukur pada empat pasangan basis terotasi `(a, b)`, `(a, b′)`, `(a′, b)`, `(a′, b′)` dengan sudut kanonik optimal
+Tsirelson:
+
+```text
+a  =  0,        a′ =  π / 2
+b  =  π / 4,    b′ = −π / 4
+```
+
+Setiap rotasi basis diterapkan dengan gerbang `Ry(−θ)` sebelum pembacaan basis `Z` komputasional (`MResetZ`). Untuk
+setiap pasangan basis `(θ₁, θ₂)`, korelasi spin empirisnya adalah:
+
+```text
+E(θ₁, θ₂) = P(00) + P(11) − P(01) − P(10)
+```
+
+Pada sudut kanonik di atas, `E(a′, b′) = −√2 / 2`, sehingga statistik Bell CHSH dirumuskan sebagai:
+
+```text
+S = E(a, b) + E(a, b′) + E(a′, b) − E(a′, b′)
+```
+
+- **Batas klasik variabel tersembunyi lokal:** `|S| ≤ 2.0000`
+- **Maksimum mekanika kuantum (batas Tsirelson):** `|S| = 2√2 ≈ 2.8284`
+- **Klasifikasi kesehatan:** `|S| > 2.0` dan fidelitas Bell `F_Bell ≥ 0.85` → `HEALTHY`; selain itu `DEGRADED`.
+
+**2. State GHZ-4 sadar topologi.**
+Siapkan state Greenberger–Horne–Zeilinger empat qubit:
+
+```text
+|GHZ₄⟩ = (|0000⟩ + |1111⟩) / √2
+F_pop  = P(0000) + P(1111)
+```
+
+Pada chip superkonduktor berkonektivitas terbatas seperti IQM Garnet, fan-out `CNOT` mengikuti pohon kopling fisik
+langsung `[(0, 1), (0, 3), (3, 2)]` (`PrepareGhzOnCouplingTree`) sehingga tidak memerlukan dekomposisi SWAP.
+
+**3. Fair Tie-Breaker Kuantum tanpa bias (QRNG).**
+Untuk memilih secara seragam di antara `M` kandidat seri tanpa bias modulo, sampel `k = ⌈log₂ M⌉` qubit Hadamard
+dalam superposisi seragam dan terapkan *rejection sampling* klasik, menerima hanya hasil `x ∈ {0, ..., M − 1}`:
+
+```text
+P(terima dalam satu tarikan) = M / 2ᵏ,    H_ideal = log₂ M  bit
+```
+
+### Hasil empiris Q1
+
+| Eksperimen | Backend | Shot / sirkuit | Bell `F_Bell` | GHZ-4 `F_GHZ4` | CHSH `|S|` | % Tsirelson | Biaya (Spark) | Job / prefix Open Quantum |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Baseline ideal Q# | `local:qdk` | 2.048 | `1.0000` | `1.0000` | `2.8284` | `100.00%` | `0` | lokal |
+| Spike Bell Gate G0 | `iqm:garnet` | 256 | `0.9063` | — | — | — | `1.000` | `95aa32fc-86cf-4dc9-8d6e-5632577b4cb7` |
+| Probe penuh 6 sirkuit Gate G2 | `iqm:garnet` | 256 | **`0.9102`** | **`0.8242`** | **`2.5234`** | **`89.22%`** | `6.000` | `2b4eeb43-5bb1-4ffe-82f7-dd91e93bce42` |
+
+Korelator CHSH individual yang terukur pada `iqm:garnet`:
+`E(a, b) = +0.6172`, `E(a, b′) = +0.5625`, `E(a′, b) = +0.6406`, `E(a′, b′) = −0.7031`, membuktikan pelanggaran
+ketidaksamaan Bell non-klasik yang jelas (`2.5234 > 2.0`, backend berstatus `HEALTHY`).
+
+---
+
+## Q2 — Pencarian Kombinasi Promo / Voucher (Grover's Search + QRE)
+
+### Formulasi matematika
+
+Diberikan `n` kandidat promo yang direpresentasikan oleh bitstring `x = (x₀, ..., x_{n−1}) ∈ {0, 1}ⁿ`, aturan saling
+eksklusif `¬(xᵢ ∧ xⱼ)` untuk voucher yang tidak dapat ditumpuk, serta predikat kelayakan `f(x) ∈ {0, 1}`, algoritma
+Grover mencari ruang state `N = 2ⁿ` dalam `O(√(N / M))` panggilan oracle di mana `M` adalah jumlah kombinasi valid:
+
+```text
+1. Superposisi seragam:     |s⟩ = H⊗ⁿ |0⟩⊗ⁿ
+2. Phase oracle reversibel: O_f |x⟩ = (−1)^{f(x)} |x⟩
+3. Difusi Grover:           D   = 2|s⟩⟨s| − I = H⊗ⁿ X⊗ⁿ (Controlled Z) X⊗ⁿ H⊗ⁿ
+4. Iterasi Grover:          G   = D · O_f,   diulang k* = ⌊(π / 4) · √(2ⁿ / M)⌋ kali
+```
+
+Di Q#, phase oracle diimplementasikan dalam blok `within { ... } apply { ... }` (`PromoStackOracle.qs`) sehingga
+seluruh qubit ancilla saling-eksklusif dan predikat dijamin ter-uncompute kembali bersih ke `|0⟩`.
+
+### Hasil empiris Q2 & Microsoft Quantum Resource Estimation (QRE)
+
+| Skala masalah | Target eksekusi | Iterasi `k` | Baseline seragam | Hit rate target terukur | Amplifikasi | Qubit fisik QRE | Jumlah CCZ QRE | Runtime fault-tolerant QRE | Biaya (Spark) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3q (`N = 8`, target `101`) | `local:qdk` | `1` | `12.50%` | `~78.1%` | `6.25×` | `32,536` | `2` | `< 1 ms` | `0` |
+| 3q (`N = 8`, target `101`) | **`aqt:ibex-q1`** (trapped-ion) | `1` | `12.50%` | **`67.00%` (`134/200`)** | **`5.36×`** | `32,536` | `2` | `< 1 ms` | `3.000` |
+| 4q (`N = 16`, ancilla mutex) | `local:qdk` | `2` | `6.25%` | `~90.0%` | `14.4×` | — | — | — | `0` |
+| 8q (`N = 256`, `M = 1`) | `local:qdk` + QRE | `12` | `0.39%` | `> 85.0%` | `> 215×` | `160,410` | `336` | `5.28 ms` | `0` |
+
+ID job langsung `aqt:ibex-q1`: `3ee4311a-fc70-48a5-bfaf-f538ecea7ccd` (200 shot; masing-masing bitstring non-target
+hanya muncul `3.5%–7.0%`, menunjukkan amplifikasi amplitudo yang tegas di perangkat keras trapped-ion asli).
+
+---
+
+## Q3 — Wave Batching Fulfillment Gudang (QAOA Ising)
+
+### Formulasi matematika
+
+Mempartisi `N` tugas fulfillment gudang tertunda (`1` qubit per tugas) ke dalam dua gelombang picker
+`sᵢ ∈ {+1, −1}` (Gelombang A vs. Gelombang B) sebelum `same_day_cutoff_at`. Tugas dalam zona bin gudang yang sama
+mendapat afinitas `w_zone(i, j)`, ketidakseimbangan gelombang dikenai penalti `α`, dan tugas mendesak diberi bias
+linear `hᵢ`:
+
+```text
+Hamiltonian biaya:  H_C = ∑_{i < j} J_{ij} Z_i Z_j + ∑_{i = 0}^{N − 1} h_i Z_i
+                    dengan J_{ij} = −w_zone(i, j) + 2α
+
+Hamiltonian mixer:  H_B = ∑_{i = 0}^{N − 1} X_i
+
+Ansatz QAOA (kedalaman p):
+                    |ψ(γ, β)⟩ = ∏_{ℓ = 1}^{p} exp(−i β_ℓ H_B) · exp(−i γ_ℓ H_C) |+⟩⊗ᴺ
+```
+
+Setiap lapisan QAOA dikompilasi di Q# (`IsingEvolution.qs`, `QaoaEngine.qs`) langsung menjadi:
+
+- `Rzz(2.0 * γ_ℓ * J[i, j], q[i], q[j])`
+- `Rz(2.0 * γ_ℓ * h[i], q[i])`
+- `Rx(2.0 * β_ℓ, q[i])`
+
+Parameter `(γ*, β*)` dioptimalkan secara klasik menggunakan SciPy COBYLA (`35.9 ms` untuk 6 qubit) dan dibekukan di
+`quantum_frozen_angles`. Kualitas solusi diukur menggunakan **Approximation Ratio** ternormalisasi:
+
+```text
+r = (E_max − E[H_C]) / (E_max − E_min) ∈ [0, 1]
+```
+
+### Benchmark lintas-arsitektur empiris Q3 (6 qubit, sirkuit 40 gerbang, `p = 1`)
+
+Menggunakan graf kopling 6 qubit bawaan Garnet `{(0,1), (0,3), (1,4), (2,3), (3,4), (4,5)}` (state dasar eksak
+`000011`, `E_min = −4.4000`, nol overhead SWAP pada kedua arsitektur):
+
+| Backend | Arsitektur | Shot | Energi rata-rata `E[H_C]` | Rasio aproksimasi `r` | Rasio shot terbaik | Hit optimum `000011` | Biaya (Spark) | ID job Open Quantum |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Solver klasik eksak | Brute-force `2⁶` | — | `−4.4000` | `1.0000` | `1.0000` | — | `0` | lokal |
+| `local:qdk` | Statevector ideal | 1.024 | — | `0.7488` | `1.0000` | — | `0` | lokal |
+| **`iqm:garnet`** | Superkonduktor (20q) | 256 | **`−1.5125`** | **`0.6563`** | **`1.0000`** | `19 / 256` | `1.000` | `314df886-fc9c-4765-a791-98d8571e1fc4` |
+| **`aqt:ibex-q1`** | Trapped-ion (12q) | 200 | **`−1.4780`** | **`0.6521`** | **`1.0000`** | optimum eksak terambil | `3.000` | `d89fda69-3fe8-404f-9f07-1ea2a40ea9e1` |
+
+**Observasi lintas-arsitektur:** Ketika graf interaksi Ising mematuhi peta kopling fisik chip superkonduktor, IQM
+Garnet (`r = 0.6563`) dan AQT IBEX-Q1 (`r = 0.6521`) menghasilkan selisih tipis **`Δr = 0.0041` (`0.41%`)**, dan
+keduanya berhasil mensampel partisi ground-state eksak `000011`.
+
+---
+
+## Q4 — Penugasan Batch Kurir Matching (QUBO Berkendala → Ising QAOA)
+
+### Formulasi matematika
+
+Menugaskan `M` pesanan pengiriman tertunda ke `K` kurir online menggunakan variabel keputusan biner
+`x_{i,j} ∈ {0, 1}` (`N = M × K` qubit), meminimalkan total jarak jemput Haversine ternormalisasi
+`d̃_{ij} ∈ [0, 1]` dengan kendala pencocokan bipartit 1-ke-1 serta kapasitas berat paket (`weight_i ≤ capacity_j`):
+
+```text
+E(x) = ∑_{i=1}^{M} ∑_{j=1}^{K} d̃_{ij} x_{ij}                          (jarak jemput)
+     + λ₁ ∑_{i=1}^{M} (∑_{j=1}^{K} x_{ij} − 1)²                       (tiap pesanan 1 kurir)
+     + λ₂ ∑_{j=1}^{K} (∑_{i=1}^{M} x_{ij} − 1)²                       (tiap kurir 1 pesanan)
+     + λ₃ ∑_{weight_i > cap_j} x_{ij}                                  (pagar kapasitas)
+```
+
+Meratakan `(i, j)` menjadi indeks `k ∈ {0, ..., MK − 1}` menghasilkan bentuk QUBO
+`E(x) = ∑_k Q_{kk} x_k + ∑_{k < l} Q_{kl} x_k x_l + c₀`. Substitusi `x_k = (1 − Z_k) / 2` dengan
+`Z_k ∈ {+1, −1}` menghasilkan **reduksi aljabar QUBO ke Ising yang eksak** (terverifikasi hingga `< 10⁻¹¹` pada
+seluruh 512 state basis dalam pengujian otomatis):
+
+```text
+h_k  = −Q_{kk} / 2 − (1 / 4) · ∑_{l ≠ k} Q_{min(k, l), max(k, l)}
+J_{kl} = Q_{kl} / 4
+```
+
+Hasil reduksi ini langsung masuk ke **kernel Q# `QaoaEngine.qs` modular yang sama** dengan Fitur Q3.
+
+### Benchmark tiga arah empiris Q4 (Greedy FIFO vs. Hungarian Eksak vs. QAOA)
+
+| Skala | Backend | Total jarak (km) | vs. Greedy FIFO | Rasio shot feasible | vs. Acak seragam feasible | Biaya (Spark) | ID job Open Quantum |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **3×3 (9q, 512 state)** | Klasik Greedy FIFO | `7.583 km` | baseline | `100%` | — | `0` | lokal |
+| **3×3 (9q)** | Klasik Hungarian (`O(n³)`) | **`2.122 km`** | **`−72.0%`** | `100%` | — | `0` | lokal |
+| **3×3 (9q)** | QAOA `local:qdk` (`p = 1`, 1.024 shot) | **`2.122 km`** (terbaik) | **`−72.0%`** | `8.89%` | `11.4×` (vs. `0.78%`) | `0` | lokal |
+| **3×3 (9q, 90 gerbang)** | **QAOA `aqt:ibex-q1`** (200 shot) | **`2.122 km`** (terbaik, 4 hit) / **`5.155 km`** (rata-rata feasible) | **`−72.0%` terbaik** / **`−32.0%` rata-rata** | **`4.00%` (`8/200`)** | **`5.12×`** (vs. `0.78%`) | `3.000` | `ee36fbc8-aad0-4e9a-8c44-f735b38d0672` |
+| **4×4 (16q, 65.536 state)** | Klasik Greedy FIFO | `11.495 km` | baseline | `100%` | — | `0` | lokal |
+| **4×4 (16q)** | Klasik Hungarian (`O(n³)`) | **`2.629 km`** | **`−77.1%`** | `100%` | — | `0` | lokal |
+| **4×4 (16q)** | QAOA `local:qdk` (`p = 1`, 1.024 shot) | **`2.629 km`** (terbaik) | **`−77.1%`** | `0.98%` | **`53.3×`** (vs. `0.0183%`) | `0` | lokal |
+
+**Sensitivitas pengali Lagrange (`3×3` sweep lokal):** pengujian `λ ∈ {0.5, 1.0, 2.0, 4.0}` mencapai puncak rasio
+feasible `9.38%` pada `λ = 1.0`, mengonfirmasi trade-off klasik QAOA di mana dinding penalti yang terlalu curam
+meratakan resolusi lanskap gradien pada kedalaman dangkal `p = 1`.
+
+---
+
+## Harga kredit Spark langsung Open Quantum & ringkasan anggaran
+
+Tarif Public Compute Standard Queue yang terukur langsung (200–256 shot) selama verifikasi G0–G5:
+
+| Backend | Keluarga perangkat keras | Tarif terukur per sirkuit | Total kredit terpakai (G0–G5) |
+| --- | --- | --- | --- |
+| `iqm:garnet` | Kisi superkonduktor 20q | `1.000` Spark credit | `8.000` (G0 Bell 1 + G2 probe 6 sirkuit 6 + G4 QAOA 6q 1) |
+| `rigetti:cepheus-1-108q` | Superkonduktor | `1.000` Spark credit (hanya quote) | `0.000` |
+| `aqt:ibex-q1` | Trapped-ion all-to-all 12q | `3.000 – 4.000` Spark credit | `9.000` (G3 Grover 3q 3 + G4 QAOA 6q 3 + G5 QAOA 9q 3) |
+| `ionq:forte-ent` | Trapped-ion | `13.000` Spark credit (quote, diblokir batas per job) | `0.000` |
+| **Total jendela** | **25.000 alokasi / 90 hari** | — | **`17.000` terpakai / `8.000` tersisa** |
+
+## Sitasi & atribusi
+
+Seluruh eksperimen QPU asli yang didokumentasikan pada halaman ini dieksekusi di platform Public Compute Open
+Quantum (`iqm:garnet` dan `aqt:ibex-q1`). Kami mencantumkan atribusi kepada
+[Open Quantum](https://www.openquantum.com/citation) sesuai ketentuan Public Plan.

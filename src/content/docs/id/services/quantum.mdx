@@ -1,0 +1,133 @@
+---
+title: quantum
+description: Laboratorium komputasi kuantum asinkron bersifat advisory — sirkuit Q# yang dikompilasi lewat QIR Base dan transpiler OpenQASM deterministik, disimulasikan secara lokal secara default dan opsional dikirim ke QPU trapped-ion serta superkonduktor asli di bawah pagar kredit Spark yang ketat.
+sourceHash: "e7d4d64dd32f"
+---
+
+`kinetix-quantum-service` adalah layanan komputasi kuantum asinkron yang bersifat *advisory-only* di Kinetix. Layanan
+ini tidak pernah dipanggil pada jalur panas sinkron checkout, penetapan harga, reservasi stok gudang, maupun
+penugasan kurir. Sebaliknya, layanan ini menjalankan workload Q# secara lokal secara default tanpa biaya eksternal,
+membandingkannya secara jujur terhadap baseline klasik eksak, dan memungkinkan staf memilih eksekusi pada Quantum
+Processing Unit (QPU) asli melalui Open Quantum hanya setelah meninjau quote kredit secara langsung.
+
+Seluruh formulasi matematika, penurunan Hamiltonian, reduksi eksak QUBO ke Ising, serta tabel benchmark perangkat
+keras empiris tersedia pada halaman referensi pendamping:
+[Formulasi matematika dan benchmark kuantum](/id/reference/quantum-math-and-benchmarks/).
+
+## Sekilas
+
+| Properti | Nilai |
+| --- | --- |
+| Repositori | `kinetix-quantum-service` |
+| Stack kuantum + host | **Q# (`.qs`, Modern QDK `qdk`) + Python 3.12** (`scipy`, `grpcio`, `psycopg`) |
+| Broker QPU eksternal | Open Quantum (`openquantum.com`, Public Compute — 25 Spark credit / 90 hari) |
+| Port | `:50062` (mTLS SPIFFE gRPC `quantum.v1.QuantumService`), `:8016` (HTTP ops & staff REST API) |
+| Persistensi | Database PostgreSQL terdedikasi (`quantum_jobs`, `quantum_budget_ledger`, `quantum_backend_health`, `quantum_frozen_angles`) |
+| Artefak imutabel | Object store S3-kompatibel VersityGW (`kinetix-object-store`, bucket `kinetix-quantum`) |
+| Jejak memori kontainer idle | `70.89 MiB` RAM (terukur pada kontainer `prod` non-root, uid `10001`), dibatasi pada `512 MiB` |
+| Batas simulasi lokal | `MAX_LOCAL_SIM_QUBITS = 16` (invarian domain keras untuk melindungi memori host `k3s`) |
+
+Di bawah aturan *satu layanan, satu bahasa* Kinetix, `kinetix-quantum-service` memperoleh pengecualian bahasa resmi
+untuk **Q# + Python** karena baik Microsoft Modern QDK (`qdk`) maupun Open Quantum (`openquantum-sdk`) hanya
+menyediakan SDK terprogram resmi dalam bahasa Python.
+
+## Tiga mode eksekusi
+
+Setiap job yang dikirim ke `kinetix-quantum-service` berjalan pada salah satu dari tiga mode eksplisit:
+
+1. **Mode 1 — `LOCAL_SIM` (default, 24/7, 0 Spark credit).** Menjalankan sirkuit Q# di dalam proses menggunakan
+   simulator Rust `qsc` milik Microsoft QDK, menghitung baseline klasik ground-truth, menjalankan Microsoft Quantum
+   Resource Estimator (QRE) bila relevan, dan mengarsipkan seluruh artefak.
+2. **Mode 2 — Kalibrasi warm-start klasik (0 kredit QPU).** Untuk workload variasional (QAOA), SciPy COBYLA
+   mengoptimalkan sudut `(γ*, β*)` secara lokal terhadap evaluator statevector eksak dan menyimpan parameter beku di
+   `quantum_frozen_angles`. Loop pembaruan parameter variasional dilarang keras dijalankan ke QPU asli di kode domain.
+3. **Mode 3 — `REAL_QPU` (opt-in eksplisit oleh staf).** Mengompilasi operasi Q# dengan parameter beku ke QIR Base,
+   mentranspilasi secara deterministik ke OpenQASM, meminta quote langsung 0-kredit dari Open Quantum, memverifikasi
+   buku besar anggaran PostgreSQL, lalu mengirim satu batch shot berparameter tetap ke perangkat keras asli.
+
+## Alur kompilasi: Q# ke QIR Base ke OpenQASM
+
+Seluruh algoritma kuantum ditulis satu kali secara modular dalam Q# di bawah `quantum/src/` (`Types/`, `Primitives/`,
+`Engines/`, `Oracles/`, `Workloads/`) menargetkan `TargetProfile.Base`. Karena QDK mengompilasi Q# ke LLVM QIR dan
+tidak mengekspor OpenQASM secara bawaan, `kinetix-quantum-service` menyediakan `QirBaseToOpenQasmTranspiler` yang
+deterministik tanpa ketergantungan framework pihak ketiga:
+
+```text
+Sumber Q# (.qs)
+  ├──▶ simulator lokal qdk (Rust qsc in-process, 0 kredit)
+  │      ├── uji unit, properti, dan paritas round-trip
+  │      ├── optimasi warm-start klasik untuk QAOA (γ*, β*)
+  │      └── Microsoft Quantum Resource Estimator (proyeksi fault-tolerant)
+  │
+  └──▶ qsharp.compile(..., TargetProfile.Base) -> QIR LLVM IR (.ll)
+         └──▶ Transpiler deterministik QIR Base -> OpenQASM 2.0 / 3.0
+                └──▶ Open Quantum SchedulerClient (quote -> cek budget -> submit -> poll)
+```
+
+Invarian transpiler:
+
+- Hanya menerima intrinsik LLVM QIR `TargetProfile.Base` terverifikasi (`__quantum__qis__*__body`) pada indeks qubit
+  dan hasil statis. Instruksi yang tidak didukung atau percabangan dinamis di tengah sirkuit langsung gagal secara
+  eksplisit dengan `UNSUPPORTED_QIR_INSTRUCTION` tanpa pernah membuang gerbang secara diam-diam.
+- Mengurai gerbang komposit ke instruksi OpenQASM standar secara bersih (misalnya `rzz(θ, u, v)` diturunkan menjadi
+  `cx q[u], q[v]; rz(θ) q[v]; cx q[u], q[v];`).
+- Setiap sirkuit hasil transpilasi diverifikasi melalui uji paritas round-trip terhadap `qdk.openqasm.run` sehingga
+  OpenQASM yang dihasilkan mereproduksi distribusi probabilitas Q# dalam toleransi statistik shot.
+
+## Empat workload inti
+
+| Fitur | Jenis workload | Primitif kuantum | Padanan domain Kinetix | Baseline klasik |
+| --- | --- | --- | --- | --- |
+| **Q1** | `CALIBRATION_PROBE` & `FAIR_TIE_BREAKER` | Bell `|Φ⁺⟩`, GHZ-4 sadar topologi, uji Bell CHSH, QRNG rejection sampling | Pemantauan kesehatan perangkat keras & tie-breaker kurir/flash-sale tanpa bias | Batas klasik lokal `|S| ≤ 2`, entropi Shannon ideal |
+| **Q2** | `GROVER_PROMO_SEARCH` | Phase oracle reversibel (uncomputation `within / apply`), difusi Grover, QRE | Pencarian kombinasi voucher & aturan saling eksklusif promo (`pricing`) | Pencarian bitmask eksak `O(2ⁿ)` |
+| **Q3** | `WAREHOUSE_WAVE_QAOA` | Hamiltonian Ising `H_C`, ansatz QAOA `p`-lapisan, sudut warm-start beku | Pengelompokan gelombang fulfillment gudang dua gelombang (`warehouse`) | Solver Ising eksak atas `2ᴺ` state |
+| **Q4** | `MATCHING_DISPATCH_QAOA` | QUBO penugasan bipartit berkendala direduksi eksak ke Ising pada kernel QAOA bersama | Penugasan batch kurir vs. Greedy FIFO (`matching`) | Greedy FIFO & algoritma Hungarian eksak `O(n³)` |
+
+## Pagar kredit dan penanganan kegagalan
+
+Paket publik Open Quantum memberikan 25 Spark credit per jendela 90 hari. `kinetix-quantum-service` menegakkan empat
+perlindungan keras pada PostgreSQL dan kode domain:
+
+1. **Buku besar fixed-point eksak (`int64 *_millicredits`).** `quantum_budget_ledger` menyimpan seluruh alokasi,
+   reservasi, pemakaian, dan batas per job dalam bilangan bulat millicredit (`1 Spark credit = 1.000 millicredit`),
+   diperbarui di dalam transaksi terkunci baris `SELECT ... FOR UPDATE`.
+2. **Dua fase Reserve → Quote → Commit.** Sebelum mengirim job ke Open Quantum, layanan mereservasi kapasitas dan
+   meminta quote langsung (0 kredit). Bila `quoted_millicredits` melebihi `max_millicredits_limit`, batas per job,
+   atau sisa saldo 90 hari, reservasi segera dilepas dan job berhenti dengan status `BUDGET_EXCEEDED`.
+3. **Tanpa auto-retry (`SUBMIT_UNKNOWN`).** Timeout jaringan yang ambigu saat pengiriman tidak pernah memicu kirim
+   ulang otomatis (untuk mencegah penagihan ganda Spark credit). Job berpindah ke status `SUBMIT_UNKNOWN`, menahan
+   reservasinya, lalu diselesaikan kemudian oleh `ReconcileUnknownSubmissionsUseCase` yang menanyakan status ke Open
+   Quantum berdasarkan nama job deterministik.
+4. **Jejak audit imutabel.** Setiap job selesai mencatat hash SHA-256 `.qs`, QIR `.ll` terkompilasi, `.qasm` yang
+   dikirim, ID backend, snapshot kalibrasi JSON, hitungan shot mentah, baseline klasik, dan metrik di PostgreSQL
+   serta VersityGW (`kinetix-quantum`).
+
+## Batas privasi Public Compute
+
+Pada tier Public Compute Open Quantum, sirkuit dan hasil yang dikirim dapat terlihat sebagai data riset publik.
+`kinetix-quantum-service` menegakkan batas nol-PII yang ketat:
+
+- Nama, nomor telepon, alamat jalan, koordinat mentah pelanggan, nomor pesanan asli, dan ID pengguna tidak pernah
+  meninggalkan klaster Kinetix.
+- Seluruh payload optimasi dilucuti menjadi indeks bilangan bulat anonim `0 .. N−1`, jarak ternormalisasi pada
+  `[0, 1]`, serta bobot kapasitas/zona tak berdimensi sebelum kompilasi sirkuit Q#.
+
+## Permukaan akses dan observabilitas
+
+- **Mesh internal (`:50062`):** mTLS gRPC melayani `quantum.v1.QuantumService` dengan allow-list peer SPIFFE per
+  metode (`kinetix-contracts/proto/quantum/v1/quantum.proto`).
+- **Lab Kuantum staf (`/quantum` di Backoffice):** Diakses melalui `kinetix-api-gateway` (`staffJwtRoute` pada
+  `/api/v1/quantum/*`). Menampilkan bilah buku besar Spark 90 hari, tabel kesehatan CHSH QPU, formulir pengiriman
+  berdefault `LOCAL_SIM` dengan dialog konfirmasi quote langsung wajib untuk `REAL_QPU`, inspektor benchmark, serta
+  tautan unduh artefak `.qasm`, `.ll`, `result.json`, dan `calibration.json`.
+- **Metrik (`:8016/metrics`):** Mengekspos kontrak metrik estate Kinetix (`kinetix_build_info`,
+  `kinetix_http_requests_total`, `kinetix_http_request_duration_seconds`, `kinetix_grpc_server_calls_total`)
+  ditambah telemetri domain (`quantum_jobs_total`, `quantum_local_sim_duration_seconds`,
+  `quantum_budget_millicredits`, `quantum_backend_chsh_s`, `quantum_backend_bell_fidelity`), divisualisasikan pada
+  dasbor Grafana `kinetix-quantum`.
+
+## Atribusi
+
+Benchmark eksekusi perangkat keras yang dipublikasikan untuk `kinetix-quantum-service` dijalankan menggunakan
+platform Public Compute Open Quantum (`iqm:garnet` dan `aqt:ibex-q1`). Sesuai ketentuan paket publik Open Quantum,
+publikasi hasil mencantumkan atribusi kepada [Open Quantum](https://www.openquantum.com/citation).

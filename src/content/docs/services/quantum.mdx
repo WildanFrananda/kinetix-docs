@@ -1,0 +1,133 @@
+---
+title: quantum
+description: Asynchronous advisory quantum computing laboratory — Q# circuits compiled through QIR Base and a deterministic OpenQASM transpiler, simulated locally by default and optionally dispatched to real trapped-ion and superconducting QPUs under strict Spark credit guardrails.
+---
+
+`kinetix-quantum-service` is Kinetix's asynchronous, advisory-only quantum computing service. It is never called on
+the synchronous checkout, pricing, warehouse reservation, or courier dispatch hot paths. Instead, it runs Q#
+workloads locally by default at zero external cost, benchmarks them honestly against exact classical baselines, and
+allows staff to opt into real quantum processing units (QPUs) through Open Quantum only after reviewing a live
+credit quote.
+
+Every mathematical formulation, Hamiltonian derivation, exact QUBO-to-Ising reduction, and empirical hardware
+benchmark table lives in the companion reference page:
+[Quantum mathematical formulations and benchmarks](/reference/quantum-math-and-benchmarks/).
+
+## At a glance
+
+| Property | Value |
+| --- | --- |
+| Repository | `kinetix-quantum-service` |
+| Quantum + host stack | **Q# (`.qs`, Modern QDK `qdk`) + Python 3.12** (`scipy`, `grpcio`, `psycopg`) |
+| External QPU broker | Open Quantum (`openquantum.com`, Public Compute — 25 Spark credits / 90 days) |
+| Ports | `:50062` (mTLS SPIFFE gRPC `quantum.v1.QuantumService`), `:8016` (HTTP ops & staff REST API) |
+| Persistence | Dedicated PostgreSQL database (`quantum_jobs`, `quantum_budget_ledger`, `quantum_backend_health`, `quantum_frozen_angles`) |
+| Immutable artifacts | VersityGW S3-compatible object store (`kinetix-object-store`, bucket `kinetix-quantum`) |
+| Idle container footprint | `70.89 MiB` RAM (measured on non-root `prod` container, uid `10001`), capped at `512 MiB` |
+| Local simulation ceiling | `MAX_LOCAL_SIM_QUBITS = 16` (hard domain invariant protecting `k3s` host memory) |
+
+Under Kinetix's *one service, one language* convention, `kinetix-quantum-service` carries an explicit language
+grant for **Q# + Python** because both Microsoft's Modern QDK (`qdk`) and Open Quantum (`openquantum-sdk`) ship
+official programmatic SDKs exclusively in Python.
+
+## Three execution modes
+
+Every job submitted to `kinetix-quantum-service` operates in one of three explicit modes:
+
+1. **Mode 1 — `LOCAL_SIM` (default, 24/7, 0 Spark credits).** Executes the Q# circuit in-process using Microsoft
+   QDK's Rust `qsc` simulator, runs the classical ground-truth baseline, optionally runs the Microsoft Quantum
+   Resource Estimator (QRE), and archives all artifacts.
+2. **Mode 2 — Classical warm-start calibration (0 QPU credits).** For variational workloads (QAOA), SciPy COBYLA
+   optimizes angles `(γ*, β*)` locally against an exact statevector evaluator and persists the frozen parameters in
+   `quantum_frozen_angles`. Variational parameter-update loops are forbidden against real QPUs in domain code.
+3. **Mode 3 — `REAL_QPU` (explicit staff opt-in).** Compiles the Q# operation with frozen parameters into QIR Base,
+   transpiles deterministically to OpenQASM, requests a live 0-credit quote from Open Quantum, verifies the
+   PostgreSQL budget ledger, and dispatches a single fixed-parameter shot batch to real hardware.
+
+## Compilation pipeline: Q# to QIR Base to OpenQASM
+
+All quantum algorithms are authored once in modular Q# under `quantum/src/` (`Types/`, `Primitives/`, `Engines/`,
+`Oracles/`, `Workloads/`) targeting `TargetProfile.Base`. Because QDK compiles Q# to LLVM QIR rather than emitting
+OpenQASM directly, `kinetix-quantum-service` maintains a deterministic, zero-third-party-framework
+`QirBaseToOpenQasmTranspiler`:
+
+```text
+Q# source (.qs)
+  ├──▶ qdk local simulator (in-process Rust qsc, 0 credits)
+  │      ├── unit, property, and round-trip parity tests
+  │      ├── classical warm-start optimization of QAOA (γ*, β*)
+  │      └── Microsoft Quantum Resource Estimator (fault-tolerant projections)
+  │
+  └──▶ qsharp.compile(..., TargetProfile.Base) -> QIR LLVM IR (.ll)
+         └──▶ Custom deterministic QIR Base -> OpenQASM 2.0 / 3.0 transpiler
+                └──▶ Open Quantum SchedulerClient (quote -> budget check -> submit -> poll)
+```
+
+Transpiler invariants:
+
+- Accepts only verified `TargetProfile.Base` LLVM QIR intrinsics (`__quantum__qis__*__body`) operating on static
+  qubit and result indices. Any unsupported instruction or dynamic mid-circuit branch fails explicitly with
+  `UNSUPPORTED_QIR_INSTRUCTION` instead of silently dropping gates.
+- Decomposes composite gates cleanly into standard OpenQASM instructions (for example, `rzz(θ, u, v)` lowers to
+  `cx q[u], q[v]; rz(θ) q[v]; cx q[u], q[v];`).
+- Every transpiled circuit is validated by round-trip parity tests against `qdk.openqasm.run` so the emitted
+  OpenQASM reproduces the Q# probability distribution within statistical shot tolerance.
+
+## Four core workloads
+
+| Feature | Workload type | Quantum primitive | Kinetix domain counterpart | Classical baseline |
+| --- | --- | --- | --- | --- |
+| **Q1** | `CALIBRATION_PROBE` & `FAIR_TIE_BREAKER` | Bell `|Φ⁺⟩`, topology-aware GHZ-4, CHSH Bell test, QRNG rejection sampling | Hardware health monitoring & unbiased courier/flash-sale tie-breaks | Classical local bound `|S| ≤ 2`, ideal Shannon entropy |
+| **Q2** | `GROVER_PROMO_SEARCH` | Reversible phase oracle (`within / apply` uncomputation), Grover diffusion, QRE | Combinatorial voucher & mutual-exclusion promo stacking (`pricing`) | Exact `O(2ⁿ)` bitmask search |
+| **Q3** | `WAREHOUSE_WAVE_QAOA` | Ising Hamiltonian `H_C`, `p`-layer QAOA ansatz, frozen warm-start angles | Two-wave warehouse fulfillment batching (`warehouse`) | Exact Ising solver over `2ᴺ` states |
+| **Q4** | `MATCHING_DISPATCH_QAOA` | Constrained QUBO bipartite assignment reduced exactly to Ising on shared QAOA kernel | Batch courier dispatch vs. greedy FIFO (`matching`) | Greedy FIFO & exact `O(n³)` Hungarian algorithm |
+
+## Credit guardrails and failure handling
+
+Open Quantum's Public Plan grants 25 Spark credits per 90-day window. `kinetix-quantum-service` enforces four hard
+protections in PostgreSQL and domain code:
+
+1. **Exact fixed-point ledger (`int64 *_millicredits`).** `quantum_budget_ledger` stores every allocation,
+   reservation, spend, and per-job ceiling in integer millicredits (`1 Spark credit = 1,000 millicredits`), updated
+   inside `SELECT ... FOR UPDATE` row-locked transactions.
+2. **Two-phase Reserve → Quote → Commit.** Before submitting a job to Open Quantum, the service reserves headroom
+   and requests a live quote (0 credits). If `quoted_millicredits` exceeds `max_millicredits_limit`, the per-job
+   cap, or the remaining 90-day balance, the reservation is released immediately and the job terminates as
+   `BUDGET_EXCEEDED`.
+3. **Zero auto-retry (`SUBMIT_UNKNOWN`).** An ambiguous network timeout during submission never triggers an
+   automatic retry (which could double-charge Spark credits). The job transitions to `SUBMIT_UNKNOWN`, preserves
+   its reservation, and is resolved later by `ReconcileUnknownSubmissionsUseCase` querying Open Quantum by
+   deterministic job name.
+4. **Immutable audit trail.** Every completed job records the `.qs` SHA-256 hash, compiled QIR `.ll`, emitted
+   `.qasm`, backend ID, calibration snapshot JSON, raw measurement counts, classical baseline, and metrics in
+   PostgreSQL and VersityGW (`kinetix-quantum`).
+
+## Public Compute privacy boundary
+
+On Open Quantum's Public Compute tier, submitted circuits and results may be visible as public research data.
+`kinetix-quantum-service` enforces a strict zero-PII boundary:
+
+- Names, phone numbers, street addresses, raw customer coordinates, real order identifiers, and user principals
+  never leave the Kinetix cluster.
+- All optimization payloads are stripped to anonymized integer indices `0 .. N−1`, normalized distances in
+  `[0, 1]`, and dimensionless capacity/zone weights before Q# circuit compilation.
+
+## Access surfaces and observability
+
+- **Internal mesh (`:50062`):** mTLS gRPC serving `quantum.v1.QuantumService` with per-method SPIFFE peer
+  allow-lists (`kinetix-contracts/proto/quantum/v1/quantum.proto`).
+- **Staff Quantum Lab (`/quantum` in Backoffice):** Reached through `kinetix-api-gateway` (`staffJwtRoute` on
+  `/api/v1/quantum/*`). Displays the 90-day Spark credit bar, QPU CHSH health table, `LOCAL_SIM`-default submission
+  form with mandatory live-quote confirmation modal for `REAL_QPU`, benchmark inspector, and downloadable `.qasm`,
+  `.ll`, `result.json`, and `calibration.json` artifacts.
+- **Metrics (`:8016/metrics`):** Exposes the Kinetix estate contract (`kinetix_build_info`,
+  `kinetix_http_requests_total`, `kinetix_http_request_duration_seconds`, `kinetix_grpc_server_calls_total`) plus
+  domain telemetry (`quantum_jobs_total`, `quantum_local_sim_duration_seconds`, `quantum_budget_millicredits`,
+  `quantum_backend_chsh_s`, `quantum_backend_bell_fidelity`), visualized on the `kinetix-quantum` Grafana
+  dashboard.
+
+## Attribution
+
+Hardware execution benchmarks published for `kinetix-quantum-service` were executed using Open Quantum's Public
+Compute platform (`iqm:garnet` and `aqt:ibex-q1`). Per Open Quantum Public Plan terms, public results acknowledge
+[Open Quantum](https://www.openquantum.com/citation).
