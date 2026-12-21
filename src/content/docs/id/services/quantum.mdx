@@ -1,7 +1,7 @@
 ---
 title: quantum
 description: Laboratorium komputasi kuantum asinkron bersifat advisory — sirkuit Q# yang dikompilasi lewat QIR Base dan transpiler OpenQASM deterministik, disimulasikan secara lokal secara default dan opsional dikirim ke QPU trapped-ion serta superkonduktor asli di bawah pagar kredit Spark yang ketat.
-sourceHash: "e7d4d64dd32f"
+sourceHash: "5b5056625934"
 ---
 
 `kinetix-quantum-service` adalah layanan komputasi kuantum asinkron yang bersifat *advisory-only* di Kinetix. Layanan
@@ -102,15 +102,23 @@ perlindungan keras pada PostgreSQL dan kode domain:
    dikirim, ID backend, snapshot kalibrasi JSON, hitungan shot mentah, baseline klasik, dan metrik di PostgreSQL
    serta VersityGW (`kinetix-quantum`).
 
-## Batas privasi Public Compute
+## Batas privasi Public Compute & umpan shadow langsung
 
 Pada tier Public Compute Open Quantum, sirkuit dan hasil yang dikirim dapat terlihat sebagai data riset publik.
-`kinetix-quantum-service` menegakkan batas nol-PII yang ketat:
+`kinetix-quantum-service` menegakkan batas nol-PII yang ketat baik pada payload statis maupun umpan shadow
+operasional langsung:
 
-- Nama, nomor telepon, alamat jalan, koordinat mentah pelanggan, nomor pesanan asli, dan ID pengguna tidak pernah
-  meninggalkan klaster Kinetix.
+- Nama, nomor telepon, alamat jalan, koordinat mentah pelanggan, nomor pesanan asli, SKU, kode bin, pelat kendaraan,
+  dan ID pengguna tidak pernah meninggalkan klaster Kinetix.
 - Seluruh payload optimasi dilucuti menjadi indeks bilangan bulat anonim `0 .. N−1`, jarak ternormalisasi pada
   `[0, 1]`, serta bobot kapasitas/zona tak berdimensi sebelum kompilasi sirkuit Q#.
+- **Umpan shadow langsung read-only (on-demand):** Staf dapat menarik snapshot anonim langsung sesuai permintaan dari
+  `kinetix-warehouse-service` (`fulfillment.v1.FulfillmentTaskService/GetWaveSnapshot`) dan `kinetix-matching-service`
+  (`fleet.v1.CourierTelemetryService/GetDispatchShadowSnapshot`) melalui mTLS SPIFFE gRPC lewat
+  `GET /api/v1/quantum/shadow/warehouse` dan `GET /api/v1/quantum/shadow/matching`. Layanan matching membulatkan
+  seluruh koordinat penjemputan dan kurir hingga 3 angka desimal (sel grid ~110 m) sebelum melintasi batas gRPC; bila
+  lalu lintas aktif memiliki kurang dari 2 tugas pending atau kurang dari 2 pesanan aktif / kurir online, endpoint
+  mengembalikan `sufficientForQaoa: false` dengan `payload: null` tanpa membuat data fallback sintetis.
 
 ## Permukaan akses dan observabilitas
 
@@ -118,8 +126,9 @@ Pada tier Public Compute Open Quantum, sirkuit dan hasil yang dikirim dapat terl
   metode (`kinetix-contracts/proto/quantum/v1/quantum.proto`).
 - **Lab Kuantum staf (`/quantum` di Backoffice):** Diakses melalui `kinetix-api-gateway` (`staffJwtRoute` pada
   `/api/v1/quantum/*`). Menampilkan bilah buku besar Spark 90 hari, tabel kesehatan CHSH QPU, formulir pengiriman
-  berdefault `LOCAL_SIM` dengan dialog konfirmasi quote langsung wajib untuk `REAL_QPU`, inspektor benchmark, serta
-  tautan unduh artefak `.qasm`, `.ll`, `result.json`, dan `calibration.json`.
+  berdefault `LOCAL_SIM` dengan penarikan opsional **Muat snapshot shadow langsung** untuk workload QAOA Q3/Q4,
+  dialog konfirmasi quote langsung wajib untuk `REAL_QPU`, inspektor benchmark, serta tautan unduh artefak `.qasm`,
+  `.ll`, `result.json`, dan `calibration.json`.
 - **Metrik (`:8016/metrics`):** Mengekspos kontrak metrik estate Kinetix (`kinetix_build_info`,
   `kinetix_http_requests_total`, `kinetix_http_request_duration_seconds`, `kinetix_grpc_server_calls_total`)
   ditambah telemetri domain (`quantum_jobs_total`, `quantum_local_sim_duration_seconds`,

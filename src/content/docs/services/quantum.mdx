@@ -102,15 +102,23 @@ protections in PostgreSQL and domain code:
    `.qasm`, backend ID, calibration snapshot JSON, raw measurement counts, classical baseline, and metrics in
    PostgreSQL and VersityGW (`kinetix-quantum`).
 
-## Public Compute privacy boundary
+## Public Compute privacy boundary & live shadow feeds
 
 On Open Quantum's Public Compute tier, submitted circuits and results may be visible as public research data.
-`kinetix-quantum-service` enforces a strict zero-PII boundary:
+`kinetix-quantum-service` enforces a strict zero-PII boundary across both static payloads and live operational
+shadow feeds:
 
-- Names, phone numbers, street addresses, raw customer coordinates, real order identifiers, and user principals
-  never leave the Kinetix cluster.
+- Names, phone numbers, street addresses, raw customer coordinates, real order identifiers, SKUs, bin codes, vehicle
+  plates, and user principals never leave the Kinetix cluster.
 - All optimization payloads are stripped to anonymized integer indices `0 .. N−1`, normalized distances in
   `[0, 1]`, and dimensionless capacity/zone weights before Q# circuit compilation.
+- **Read-only live shadow feeds (on-demand):** Staff can pull live anonymized snapshots on demand from
+  `kinetix-warehouse-service` (`fulfillment.v1.FulfillmentTaskService/GetWaveSnapshot`) and `kinetix-matching-service`
+  (`fleet.v1.CourierTelemetryService/GetDispatchShadowSnapshot`) over mTLS SPIFFE gRPC via
+  `GET /api/v1/quantum/shadow/warehouse` and `GET /api/v1/quantum/shadow/matching`. Matching rounds all pickup and
+  courier coordinates to 3 decimal places (~110 m grid cell) before crossing the gRPC boundary; when live traffic
+  has fewer than 2 pending tasks or fewer than 2 active orders / online couriers, the endpoint returns
+  `sufficientForQaoa: false` with `payload: null` rather than fabricating synthetic fallback data.
 
 ## Access surfaces and observability
 
@@ -118,8 +126,9 @@ On Open Quantum's Public Compute tier, submitted circuits and results may be vis
   allow-lists (`kinetix-contracts/proto/quantum/v1/quantum.proto`).
 - **Staff Quantum Lab (`/quantum` in Backoffice):** Reached through `kinetix-api-gateway` (`staffJwtRoute` on
   `/api/v1/quantum/*`). Displays the 90-day Spark credit bar, QPU CHSH health table, `LOCAL_SIM`-default submission
-  form with mandatory live-quote confirmation modal for `REAL_QPU`, benchmark inspector, and downloadable `.qasm`,
-  `.ll`, `result.json`, and `calibration.json` artifacts.
+  form with optional on-demand **Load live shadow snapshot** pull for Q3/Q4 QAOA workloads, mandatory live-quote
+  confirmation modal for `REAL_QPU`, benchmark inspector, and downloadable `.qasm`, `.ll`, `result.json`, and
+  `calibration.json` artifacts.
 - **Metrics (`:8016/metrics`):** Exposes the Kinetix estate contract (`kinetix_build_info`,
   `kinetix_http_requests_total`, `kinetix_http_request_duration_seconds`, `kinetix_grpc_server_calls_total`) plus
   domain telemetry (`quantum_jobs_total`, `quantum_local_sim_duration_seconds`, `quantum_budget_millicredits`,
