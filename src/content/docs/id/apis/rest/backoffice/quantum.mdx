@@ -1,0 +1,83 @@
+---
+title: Lab kuantum
+description: Cara admin memeriksa buku besar Spark credit dan kesehatan CHSH QPU, memuat snapshot shadow anonim langsung, melihat pratinjau quote QPU, mengirim workload kuantum, mengunduh artefak, dan merekonsiliasi job unknown.
+sidebar:
+  order: 11
+sourceHash: "9af8fee6910e"
+---
+
+import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
+
+`kinetix-quantum-service` menjalankan workload Q# bersifat advisory di simulator lokal secara default tanpa biaya
+eksternal, dan memungkinkan admin yang masuk dari jaringan staf Kinetix seperti di
+[Masuk](/id/apis/rest/backoffice/sign-in/) untuk memilih eksekusi di QPU Open Quantum asli hanya setelah meninjau quote
+langsung 0-kredit. Setiap panggilan berjalan melalui edge backoffice di bawah `/bff/api/v1/quantum/*`.
+
+## 1. Baca buku besar Spark credit 90 hari
+
+Mengembalikan alokasi 90 hari aktif, reservasi, pemakaian, sisa saldo, dan batas per job dalam bilangan bulat eksak
+millicredit (`1000` millicredit = `1.000` Spark credit).
+
+<RestEndpoint id="quantum.getBudget" via="backoffice" />
+
+## 2. Baca kalibrasi dan kesehatan CHSH QPU
+
+Mengembalikan status probe fidelitas Bell dan CHSH `|S|` terbaru untuk setiap kelas backend perangkat keras.
+
+<RestEndpoint id="quantum.listBackendHealth" via="backoffice" />
+
+## 3. Daftar job kuantum
+
+Mendaftar job kuantum terbaru, paling baru lebih dulu, dengan filter opsional `workloadType` dan `status`.
+
+<RestEndpoint id="quantum.listJobs" via="backoffice" />
+
+## 4. Baca satu job kuantum
+
+Membaca metadata eksekusi lengkap, metrik empiris, dan daftar nama file artefak tersimpan untuk satu `jobId`.
+
+<RestEndpoint id="quantum.getJob" via="backoffice" />
+
+## 5. Unduh artefak tersimpan
+
+Mengalirkan artefak imutabel (`circuit.ll`, `circuit.qasm`, `result.json` atau `calibration.json`) yang diarsipkan di
+VersityGW untuk job tersebut.
+
+<RestEndpoint id="quantum.getArtifact" via="backoffice" />
+
+## 6. Muat snapshot shadow gudang langsung (read-only)
+
+Menarik snapshot anonim langsung dari tugas fulfillment gudang pending melalui mTLS SPIFFE gRPC untuk
+`WAREHOUSE_WAVE_QAOA`. Jika tugas pending kurang dari dua, jawaban mengembalikan `sufficientForQaoa: false` dan
+`payload: null` tanpa membuat data fallback sintetis.
+
+<RestEndpoint id="quantum.getWarehouseShadow" via="backoffice" />
+
+## 7. Muat snapshot shadow matching langsung (read-only)
+
+Menarik snapshot anonim langsung dari pesanan aktif dan kurir online melalui mTLS SPIFFE gRPC untuk
+`MATCHING_DISPATCH_QAOA`, dengan seluruh koordinat dibulatkan ke 3 angka desimal (sel grid ~110 m) sebelum meninggalkan
+`kinetix-matching-service`.
+
+<RestEndpoint id="quantum.getMatchingShadow" via="backoffice" />
+
+## 8. Lihat pratinjau quote QPU langsung
+
+Mengompilasi workload (termasuk payload snapshot shadow jika dimuat) dan menanyakan quote langsung 0-kredit ke scheduler
+Open Quantum terhadap buku besar anggaran aktif sebelum ada Spark credit yang direservasi.
+
+<RestEndpoint id="quantum.previewQuote" via="backoffice" />
+
+## 9. Kirim workload kuantum
+
+Menjalankan workload Q# pada simulator lokal (`LOCAL_SIM`, 0 kredit) atau, bila `confirmQuote: true` dan
+`idempotencyKey` diberikan pemanggil, mengirim batch berparameter tetap ke QPU asli (`REAL_QPU`).
+
+<RestEndpoint id="quantum.submitJob" via="backoffice" />
+
+## 10. Rekonsiliasi pengiriman QPU unknown
+
+Memeriksa Open Quantum berdasarkan nama job deterministik untuk menyelesaikan job berstatus `SUBMIT_UNKNOWN` akibat
+timeout jaringan yang ambigu, serta melepas reservasi untuk pengiriman yang tidak pernah sampai ke penyedia.
+
+<RestEndpoint id="quantum.reconcileUnknownJobs" via="backoffice" />

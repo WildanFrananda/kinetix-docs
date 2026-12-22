@@ -36,7 +36,8 @@ const gatewayPrefixes: Readonly<Record<RestService, readonly string[]>> = {
     "/api/v1/seal/holder",
     "/api/v1/seal/registry",
     "/api/v1/seal/presentations"
-  ]
+  ],
+  quantum: ["/api/v1/quantum"]
 };
 
 function releasePrefix(service: RestService): string {

@@ -1,59 +1,60 @@
 ---
 title: "fulfillment.v1"
-description: "The fulfillment.v1 gRPC package in kinetix-contracts 1.8.1: its services, messages and enums."
+description: "The fulfillment.v1 gRPC package in kinetix-contracts 1.14.0: its services, messages and enums."
 editUrl: false
 ---
 
 <div class="grpc-reference">
 
-Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v/1.8.1) of kinetix-contracts: [`fulfillment/v1/delivery_evidence.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/delivery_evidence.proto), [`fulfillment/v1/fulfillment.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto), [`fulfillment/v1/task.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/task.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
+Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/v/1.14.0) of kinetix-contracts: [`fulfillment/v1/delivery_evidence.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/delivery_evidence.proto), [`fulfillment/v1/fulfillment.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto), [`fulfillment/v1/task.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
 
 ## Services
 
 ### DeliveryEvidenceService
 
-[`fulfillment/v1/delivery_evidence.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/delivery_evidence.proto#L8)
+[`fulfillment/v1/delivery_evidence.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/delivery_evidence.proto#L8)
 
 | RPC | Request → response | Served by | Called by |
 | --- | --- | --- | --- |
-| [`DeliveriesSince`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/delivery_evidence.proto#L9) | [`DeliveriesSinceRequest`](#deliveriessincerequest) → [`DeliveriesSinceResponse`](#deliveriessinceresponse) | [matching](/services/matching/) | [notary](https://github.com/WildanFrananda/kinetix-notary-service/blob/8446176813c354716d77ca6591038633871bcda5/internal/feeds/delivery_feed.go#L50), [seal](https://github.com/WildanFrananda/kinetix-seal-service/blob/653588f8ab8bc77a1e1662df3b35e49e9ecc83cf/src/infrastructure/grpc/grpc_delivery_feed.adapter.ts#L33-L38) |
+| [`DeliveriesSince`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/delivery_evidence.proto#L9) | [`DeliveriesSinceRequest`](#deliveriessincerequest) → [`DeliveriesSinceResponse`](#deliveriessinceresponse) | [matching](/services/matching/) | [notary](https://github.com/WildanFrananda/kinetix-notary-service/blob/8446176813c354716d77ca6591038633871bcda5/internal/feeds/delivery_feed.go#L50), [seal](https://github.com/WildanFrananda/kinetix-seal-service/blob/653588f8ab8bc77a1e1662df3b35e49e9ecc83cf/src/infrastructure/grpc/grpc_delivery_feed.adapter.ts#L33-L38) |
 
 ### BinStockService
 
-[`fulfillment/v1/fulfillment.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L8)
+[`fulfillment/v1/fulfillment.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L8)
 
 | RPC | Request → response | Served by | Called by |
 | --- | --- | --- | --- |
-| [`CheckBinStock`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L9) | [`CheckBinStockRequest`](#checkbinstockrequest) → [`CheckBinStockResponse`](#checkbinstockresponse) | [warehouse](/services/warehouse/) | [catalog](https://github.com/WildanFrananda/kinetix-catalog-service/blob/ab557c90cb3230221c5a504def11fa7df26a6f7a/core/infrastructure/grpc/bin_stock_client.py#L44) |
-| [`CheckBinStockBatch`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L10) | [`CheckBinStockBatchRequest`](#checkbinstockbatchrequest) → [`CheckBinStockBatchResponse`](#checkbinstockbatchresponse) | [warehouse](/services/warehouse/) | [catalog](https://github.com/WildanFrananda/kinetix-catalog-service/blob/ab557c90cb3230221c5a504def11fa7df26a6f7a/core/infrastructure/grpc/bin_stock_client.py#L83) |
-| [`ReserveStock`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L11) | [`ReserveStockRequest`](#reservestockrequest) → [`ReserveStockResponse`](#reservestockresponse) | [warehouse](/services/warehouse/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/StockGrpcClient.cs#L22) |
-| [`ReleaseStock`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L12) | [`ReleaseStockRequest`](#releasestockrequest) → [`ReleaseStockResponse`](#releasestockresponse) | [warehouse](/services/warehouse/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/StockGrpcClient.cs#L44) |
+| [`CheckBinStock`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L9) | [`CheckBinStockRequest`](#checkbinstockrequest) → [`CheckBinStockResponse`](#checkbinstockresponse) | [warehouse](/services/warehouse/) | [catalog](https://github.com/WildanFrananda/kinetix-catalog-service/blob/ab557c90cb3230221c5a504def11fa7df26a6f7a/core/infrastructure/grpc/bin_stock_client.py#L44) |
+| [`CheckBinStockBatch`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L10) | [`CheckBinStockBatchRequest`](#checkbinstockbatchrequest) → [`CheckBinStockBatchResponse`](#checkbinstockbatchresponse) | [warehouse](/services/warehouse/) | [catalog](https://github.com/WildanFrananda/kinetix-catalog-service/blob/ab557c90cb3230221c5a504def11fa7df26a6f7a/core/infrastructure/grpc/bin_stock_client.py#L83) |
+| [`ReserveStock`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L11) | [`ReserveStockRequest`](#reservestockrequest) → [`ReserveStockResponse`](#reservestockresponse) | [warehouse](/services/warehouse/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/StockGrpcClient.cs#L22) |
+| [`ReleaseStock`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L12) | [`ReleaseStockRequest`](#releasestockrequest) → [`ReleaseStockResponse`](#releasestockresponse) | [warehouse](/services/warehouse/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/StockGrpcClient.cs#L44) |
 
 ### FulfillmentService
 
-[`fulfillment/v1/fulfillment.proto:70`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L70)
+[`fulfillment/v1/fulfillment.proto:70`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L70)
 
 | RPC | Request → response | Served by | Called by |
 | --- | --- | --- | --- |
-| [`CreateOrder`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L71) | [`CreateOrderRequest`](#createorderrequest) → [`CreateOrderResponse`](#createorderresponse) | — | — |
-| [`GetOrderStatus`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L72) | [`GetOrderStatusRequest`](#getorderstatusrequest) → [`GetOrderStatusResponse`](#getorderstatusresponse) | — | — |
-| [`CancelOrder`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L73) | [`CancelOrderRequest`](#cancelorderrequest) → [`CancelOrderResponse`](#cancelorderresponse) | — | — |
+| [`CreateOrder`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L71) | [`CreateOrderRequest`](#createorderrequest) → [`CreateOrderResponse`](#createorderresponse) | — | — |
+| [`GetOrderStatus`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L72) | [`GetOrderStatusRequest`](#getorderstatusrequest) → [`GetOrderStatusResponse`](#getorderstatusresponse) | — | — |
+| [`CancelOrder`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L73) | [`CancelOrderRequest`](#cancelorderrequest) → [`CancelOrderResponse`](#cancelorderresponse) | — | — |
 
 ### FulfillmentTaskService
 
-[`fulfillment/v1/task.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/task.proto#L7)
+[`fulfillment/v1/task.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L8)
 
 | RPC | Request → response | Served by | Called by |
 | --- | --- | --- | --- |
-| [`CreateFulfillmentTask`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/task.proto#L8) | [`CreateFulfillmentTaskRequest`](#createfulfillmenttaskrequest) → [`CreateFulfillmentTaskResponse`](#createfulfillmenttaskresponse) | [warehouse](/services/warehouse/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/FulfillmentGrpcClient.cs#L34) |
-| [`CancelFulfillmentTask`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/task.proto#L9) | [`CancelFulfillmentTaskRequest`](#cancelfulfillmenttaskrequest) → [`CancelFulfillmentTaskResponse`](#cancelfulfillmenttaskresponse) | [warehouse](/services/warehouse/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/FulfillmentGrpcClient.cs#L62) |
-| [`RecordCourierAwb`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/task.proto#L10) | [`RecordCourierAwbRequest`](#recordcourierawbrequest) → [`RecordCourierAwbResponse`](#recordcourierawbresponse) | [warehouse](/services/warehouse/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/FulfillmentGrpcClient.cs#L90) |
+| [`CreateFulfillmentTask`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L9) | [`CreateFulfillmentTaskRequest`](#createfulfillmenttaskrequest) → [`CreateFulfillmentTaskResponse`](#createfulfillmenttaskresponse) | [warehouse](/services/warehouse/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/FulfillmentGrpcClient.cs#L34) |
+| [`CancelFulfillmentTask`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L10) | [`CancelFulfillmentTaskRequest`](#cancelfulfillmenttaskrequest) → [`CancelFulfillmentTaskResponse`](#cancelfulfillmenttaskresponse) | [warehouse](/services/warehouse/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/FulfillmentGrpcClient.cs#L62) |
+| [`RecordCourierAwb`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L11) | [`RecordCourierAwbRequest`](#recordcourierawbrequest) → [`RecordCourierAwbResponse`](#recordcourierawbresponse) | [warehouse](/services/warehouse/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/FulfillmentGrpcClient.cs#L90) |
+| [`GetWaveSnapshot`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L12) | [`GetWaveSnapshotRequest`](#getwavesnapshotrequest) → [`GetWaveSnapshotResponse`](#getwavesnapshotresponse) | — | — |
 
 ## Messages
 
 ### DeliveryEvidence
 
-[`fulfillment/v1/delivery_evidence.proto:12`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/delivery_evidence.proto#L12)
+[`fulfillment/v1/delivery_evidence.proto:12`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/delivery_evidence.proto#L12)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -66,7 +67,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### DeliveriesSinceRequest
 
-[`fulfillment/v1/delivery_evidence.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/delivery_evidence.proto#L21)
+[`fulfillment/v1/delivery_evidence.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/delivery_evidence.proto#L21)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -75,7 +76,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### DeliveriesSinceResponse
 
-[`fulfillment/v1/delivery_evidence.proto:26`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/delivery_evidence.proto#L26)
+[`fulfillment/v1/delivery_evidence.proto:26`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/delivery_evidence.proto#L26)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -85,7 +86,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### CheckBinStockBatchRequest
 
-[`fulfillment/v1/fulfillment.proto:15`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L15)
+[`fulfillment/v1/fulfillment.proto:15`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L15)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -94,7 +95,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### CheckBinStockBatchResponse
 
-[`fulfillment/v1/fulfillment.proto:20`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L20)
+[`fulfillment/v1/fulfillment.proto:20`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L20)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -102,7 +103,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### CheckBinStockRequest
 
-[`fulfillment/v1/fulfillment.proto:24`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L24)
+[`fulfillment/v1/fulfillment.proto:24`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L24)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -111,7 +112,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### CheckBinStockResponse
 
-[`fulfillment/v1/fulfillment.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L29)
+[`fulfillment/v1/fulfillment.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L29)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -126,7 +127,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### ReserveStockRequest
 
-[`fulfillment/v1/fulfillment.proto:40`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L40)
+[`fulfillment/v1/fulfillment.proto:40`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L40)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -138,7 +139,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### ReserveStockResponse
 
-[`fulfillment/v1/fulfillment.proto:48`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L48)
+[`fulfillment/v1/fulfillment.proto:48`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L48)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -149,7 +150,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### ReleaseStockRequest
 
-[`fulfillment/v1/fulfillment.proto:55`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L55)
+[`fulfillment/v1/fulfillment.proto:55`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L55)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -161,7 +162,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### ReleaseStockResponse
 
-[`fulfillment/v1/fulfillment.proto:63`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L63)
+[`fulfillment/v1/fulfillment.proto:63`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L63)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -172,7 +173,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### CreateOrderRequest
 
-[`fulfillment/v1/fulfillment.proto:76`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L76)
+[`fulfillment/v1/fulfillment.proto:76`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L76)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -188,7 +189,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### CreateOrderResponse
 
-[`fulfillment/v1/fulfillment.proto:88`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L88)
+[`fulfillment/v1/fulfillment.proto:88`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L88)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -202,7 +203,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### GetOrderStatusRequest
 
-[`fulfillment/v1/fulfillment.proto:98`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L98)
+[`fulfillment/v1/fulfillment.proto:98`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L98)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -212,7 +213,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### GetOrderStatusResponse
 
-[`fulfillment/v1/fulfillment.proto:104`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L104)
+[`fulfillment/v1/fulfillment.proto:104`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L104)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -227,7 +228,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### CancelOrderRequest
 
-[`fulfillment/v1/fulfillment.proto:115`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L115)
+[`fulfillment/v1/fulfillment.proto:115`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L115)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -238,7 +239,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### CancelOrderResponse
 
-[`fulfillment/v1/fulfillment.proto:122`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/fulfillment.proto#L122)
+[`fulfillment/v1/fulfillment.proto:122`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/fulfillment.proto#L122)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -248,7 +249,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### RecordCourierAwbRequest
 
-[`fulfillment/v1/task.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/task.proto#L13)
+[`fulfillment/v1/task.proto:15`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L15)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -260,7 +261,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### RecordCourierAwbResponse
 
-[`fulfillment/v1/task.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/task.proto#L21)
+[`fulfillment/v1/task.proto:23`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L23)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -270,7 +271,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### FulfillmentTaskLine
 
-[`fulfillment/v1/task.proto:27`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/task.proto#L27)
+[`fulfillment/v1/task.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L29)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -279,7 +280,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### CreateFulfillmentTaskRequest
 
-[`fulfillment/v1/task.proto:32`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/task.proto#L32)
+[`fulfillment/v1/task.proto:34`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L34)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -290,7 +291,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### CreateFulfillmentTaskResponse
 
-[`fulfillment/v1/task.proto:39`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/task.proto#L39)
+[`fulfillment/v1/task.proto:41`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L41)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -301,7 +302,7 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### CancelFulfillmentTaskRequest
 
-[`fulfillment/v1/task.proto:46`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/task.proto#L46)
+[`fulfillment/v1/task.proto:48`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L48)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -311,12 +312,40 @@ Generated from release [1.8.1](https://www.npmjs.com/package/kinetix-contracts/v
 
 ### CancelFulfillmentTaskResponse
 
-[`fulfillment/v1/task.proto:52`](https://github.com/WildanFrananda/kinetix-contracts/blob/fc35a273a6be4fa42887a88dbec4f51f06f86913/proto/fulfillment/v1/task.proto#L52)
+[`fulfillment/v1/task.proto:54`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L54)
 
 | Field | Number | Type |
 | --- | --- | --- |
 | `success` | 1 | `bool` |
 | `already_cancelled` | 2 | `bool` |
 | `error` | 3 | [`common.v1.ErrorDetail`](/apis/grpc/common-v1/#errordetail) |
+
+### GetWaveSnapshotRequest
+
+[`fulfillment/v1/task.proto:60`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L60)
+
+| Field | Number | Type |
+| --- | --- | --- |
+| `max_tasks` | 1 | `int32` |
+
+### AnonymizedWaveTask
+
+[`fulfillment/v1/task.proto:64`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L64)
+
+| Field | Number | Type |
+| --- | --- | --- |
+| `task_index` | 1 | `int32` |
+| `zone_id` | 2 | `int32` |
+| `urgency_bias` | 3 | `double` |
+
+### GetWaveSnapshotResponse
+
+[`fulfillment/v1/task.proto:70`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/fulfillment/v1/task.proto#L70)
+
+| Field | Number | Type |
+| --- | --- | --- |
+| `tasks` | 1 | `repeated` [`AnonymizedWaveTask`](#anonymizedwavetask) |
+| `total_pending_tasks` | 2 | `int32` |
+| `captured_at` | 3 | `google.protobuf.Timestamp` |
 
 </div>

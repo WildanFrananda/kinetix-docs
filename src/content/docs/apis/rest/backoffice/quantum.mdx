@@ -1,0 +1,81 @@
+---
+title: Quantum lab
+description: How an admin inspects Spark credit budgets and QPU CHSH health, loads anonymized live shadow snapshots, previews QPU quotes, submits quantum workloads, downloads artifacts, and reconciles unknown submissions.
+sidebar:
+  order: 11
+---
+
+import RestEndpoint from "../../../../../components/RestEndpoint.astro";
+
+`kinetix-quantum-service` runs advisory Q# workloads locally by default at zero external cost and allows an admin,
+signed in from Kinetix's staff network as on [Sign in](/apis/rest/backoffice/sign-in/), to opt into real Open Quantum
+QPU runs only after reviewing a live 0-credit quote. Every call travels through the backoffice edge under `/bff/api/v1/quantum/*`.
+
+## 1. Read the 90-day Spark credit ledger
+
+Returns the active 90-day allocation, reserved headroom, spent total, remaining balance and per-job ceiling in exact
+integer millicredits (`1000` millicredits = `1.000` Spark credit).
+
+<RestEndpoint id="quantum.getBudget" via="backoffice" />
+
+## 2. Read QPU calibration and CHSH health
+
+Returns the latest Bell fidelity and CHSH `|S|` probe status for each hardware backend class.
+
+<RestEndpoint id="quantum.listBackendHealth" via="backoffice" />
+
+## 3. List quantum jobs
+
+Lists recent quantum jobs, newest first, with optional filters on `workloadType` and `status`.
+
+<RestEndpoint id="quantum.listJobs" via="backoffice" />
+
+## 4. Read one quantum job
+
+Reads full execution metadata, empirical metrics and the list of archived artifact filenames for a single `jobId`.
+
+<RestEndpoint id="quantum.getJob" via="backoffice" />
+
+## 5. Download an archived artifact
+
+Streams an immutable artifact (`circuit.ll`, `circuit.qasm`, `result.json` or `calibration.json`) archived in VersityGW
+for the job.
+
+<RestEndpoint id="quantum.getArtifact" via="backoffice" />
+
+## 6. Load a live warehouse shadow snapshot (read-only)
+
+Pulls an anonymized live snapshot of pending warehouse fulfillment tasks over mTLS SPIFFE gRPC for
+`WAREHOUSE_WAVE_QAOA`. When fewer than two pending tasks exist, the response reports `sufficientForQaoa: false` and
+`payload: null` rather than inventing synthetic fallback data.
+
+<RestEndpoint id="quantum.getWarehouseShadow" via="backoffice" />
+
+## 7. Load a live matching shadow snapshot (read-only)
+
+Pulls an anonymized live snapshot of active deliveries and online couriers over mTLS SPIFFE gRPC for
+`MATCHING_DISPATCH_QAOA`, with all coordinates rounded to 3 decimal places (~110 m grid cell) before leaving
+`kinetix-matching-service`.
+
+<RestEndpoint id="quantum.getMatchingShadow" via="backoffice" />
+
+## 8. Preview a live QPU quote
+
+Compiles the workload (including any loaded shadow snapshot payload) and queries Open Quantum's scheduler for a live
+0-credit quote against the active budget ledger before any Spark credits are reserved.
+
+<RestEndpoint id="quantum.previewQuote" via="backoffice" />
+
+## 9. Submit a quantum workload
+
+Runs a Q# workload on the local simulator (`LOCAL_SIM`, 0 credits) or, when `confirmQuote: true` and a caller-supplied
+`idempotencyKey` are provided, dispatches a fixed-parameter batch to a real QPU (`REAL_QPU`).
+
+<RestEndpoint id="quantum.submitJob" via="backoffice" />
+
+## 10. Reconcile unknown QPU submissions
+
+Checks Open Quantum by deterministic job name to resolve any jobs left in `SUBMIT_UNKNOWN` after an ambiguous network
+timeout, releasing reserved headroom for submissions that never reached the provider.
+
+<RestEndpoint id="quantum.reconcileUnknownJobs" via="backoffice" />

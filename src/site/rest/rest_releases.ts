@@ -71,5 +71,10 @@ export const restReleases: Readonly<Record<RestService, RestRelease>> = {
     repository: "kinetix-seal-service",
     tag: "v1.7.0",
     commit: "e0dcc6be63591d63c440b282cf8fc38ecef3f9d5"
+  },
+  quantum: {
+    repository: "kinetix-quantum-service",
+    tag: "v1.1.0",
+    commit: "01dcad233ecb2bc34fc6e30e38086f1ce9cfbd5d"
   }
 };

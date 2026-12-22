@@ -12,6 +12,7 @@ import { paymentEndpoints } from "./endpoints/payment";
 import { notaryEndpoints } from "./endpoints/notary";
 import { notificationEndpoints } from "./endpoints/notification";
 import { sealEndpoints } from "./endpoints/seal";
+import { quantumEndpoints } from "./endpoints/quantum";
 import type { RestEndpoint } from "../types/rest_endpoint.type";
 
 export const restEndpoints: readonly RestEndpoint[] = [
@@ -28,7 +29,8 @@ export const restEndpoints: readonly RestEndpoint[] = [
   ...paymentEndpoints,
   ...notaryEndpoints,
   ...notificationEndpoints,
-  ...sealEndpoints
+  ...sealEndpoints,
+  ...quantumEndpoints
 ];
 
 export function restEndpoint(id: string): RestEndpoint {
