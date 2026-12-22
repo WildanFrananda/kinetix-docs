@@ -1,33 +1,33 @@
 ---
 title: "quantum.v1"
-description: "The quantum.v1 gRPC package in kinetix-contracts 1.14.0: its services, messages and enums."
+description: "The quantum.v1 gRPC package in kinetix-contracts 1.15.0: its services, messages and enums."
 editUrl: false
 ---
 
 <div class="grpc-reference">
 
-Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/v/1.14.0) of kinetix-contracts: [`quantum/v1/quantum.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
+Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/v/1.15.0) of kinetix-contracts: [`quantum/v1/quantum.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
 
 ## Services
 
 ### QuantumService
 
-[`quantum/v1/quantum.proto:5`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L5)
+[`quantum/v1/quantum.proto:5`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L5)
 
 | RPC | Request → response | Served by | Called by |
 | --- | --- | --- | --- |
-| [`SubmitJob`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L6) | [`SubmitJobRequest`](#submitjobrequest) → [`SubmitJobResponse`](#submitjobresponse) | — | — |
-| [`GetJob`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L7) | [`GetJobRequest`](#getjobrequest) → [`GetJobResponse`](#getjobresponse) | — | — |
-| [`ListJobs`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L8) | [`ListJobsRequest`](#listjobsrequest) → [`ListJobsResponse`](#listjobsresponse) | — | — |
-| [`GetBudgetSummary`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L9) | [`GetBudgetSummaryRequest`](#getbudgetsummaryrequest) → [`GetBudgetSummaryResponse`](#getbudgetsummaryresponse) | — | — |
-| [`ListBackendHealth`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L10) | [`ListBackendHealthRequest`](#listbackendhealthrequest) → [`ListBackendHealthResponse`](#listbackendhealthresponse) | — | — |
-| [`ReconcileUnknownJobs`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L11) | [`ReconcileUnknownJobsRequest`](#reconcileunknownjobsrequest) → [`ReconcileUnknownJobsResponse`](#reconcileunknownjobsresponse) | — | — |
+| [`SubmitJob`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L6) | [`SubmitJobRequest`](#submitjobrequest) → [`SubmitJobResponse`](#submitjobresponse) | — | — |
+| [`GetJob`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L7) | [`GetJobRequest`](#getjobrequest) → [`GetJobResponse`](#getjobresponse) | — | — |
+| [`ListJobs`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L8) | [`ListJobsRequest`](#listjobsrequest) → [`ListJobsResponse`](#listjobsresponse) | — | — |
+| [`GetBudgetSummary`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L9) | [`GetBudgetSummaryRequest`](#getbudgetsummaryrequest) → [`GetBudgetSummaryResponse`](#getbudgetsummaryresponse) | — | — |
+| [`ListBackendHealth`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L10) | [`ListBackendHealthRequest`](#listbackendhealthrequest) → [`ListBackendHealthResponse`](#listbackendhealthresponse) | — | — |
+| [`ReconcileUnknownJobs`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L11) | [`ReconcileUnknownJobsRequest`](#reconcileunknownjobsrequest) → [`ReconcileUnknownJobsResponse`](#reconcileunknownjobsresponse) | — | — |
 
 ## Messages
 
 ### SubmitJobRequest
 
-[`quantum/v1/quantum.proto:58`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L58)
+[`quantum/v1/quantum.proto:58`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L58)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### SubmitJobResponse
 
-[`quantum/v1/quantum.proto:69`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L69)
+[`quantum/v1/quantum.proto:69`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L69)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetJobRequest
 
-[`quantum/v1/quantum.proto:73`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L73)
+[`quantum/v1/quantum.proto:73`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L73)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetJobResponse
 
-[`quantum/v1/quantum.proto:77`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L77)
+[`quantum/v1/quantum.proto:77`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L77)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ListJobsRequest
 
-[`quantum/v1/quantum.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L81)
+[`quantum/v1/quantum.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L81)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ListJobsResponse
 
-[`quantum/v1/quantum.proto:87`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L87)
+[`quantum/v1/quantum.proto:87`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L87)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### QuantumJob
 
-[`quantum/v1/quantum.proto:91`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L91)
+[`quantum/v1/quantum.proto:91`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L91)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -111,13 +111,13 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetBudgetSummaryRequest
 
-[`quantum/v1/quantum.proto:114`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L114)
+[`quantum/v1/quantum.proto:114`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L114)
 
 No fields.
 
 ### GetBudgetSummaryResponse
 
-[`quantum/v1/quantum.proto:116`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L116)
+[`quantum/v1/quantum.proto:116`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L116)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -132,13 +132,13 @@ No fields.
 
 ### ListBackendHealthRequest
 
-[`quantum/v1/quantum.proto:127`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L127)
+[`quantum/v1/quantum.proto:127`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L127)
 
 No fields.
 
 ### BackendHealthRecord
 
-[`quantum/v1/quantum.proto:129`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L129)
+[`quantum/v1/quantum.proto:129`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L129)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ No fields.
 
 ### ListBackendHealthResponse
 
-[`quantum/v1/quantum.proto:138`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L138)
+[`quantum/v1/quantum.proto:138`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L138)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -159,7 +159,7 @@ No fields.
 
 ### ReconcileUnknownJobsRequest
 
-[`quantum/v1/quantum.proto:142`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L142)
+[`quantum/v1/quantum.proto:142`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L142)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -167,7 +167,7 @@ No fields.
 
 ### ReconcileUnknownJobsResponse
 
-[`quantum/v1/quantum.proto:146`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L146)
+[`quantum/v1/quantum.proto:146`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L146)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -179,7 +179,7 @@ No fields.
 
 ### ExecutionTarget
 
-[`quantum/v1/quantum.proto:14`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L14)
+[`quantum/v1/quantum.proto:14`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L14)
 
 | Name | Number |
 | --- | --- |
@@ -189,7 +189,7 @@ No fields.
 
 ### WorkloadType
 
-[`quantum/v1/quantum.proto:20`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L20)
+[`quantum/v1/quantum.proto:20`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L20)
 
 | Name | Number |
 | --- | --- |
@@ -202,7 +202,7 @@ No fields.
 
 ### JobStatus
 
-[`quantum/v1/quantum.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L29)
+[`quantum/v1/quantum.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L29)
 
 | Name | Number |
 | --- | --- |
@@ -219,7 +219,7 @@ No fields.
 
 ### JobOutcome
 
-[`quantum/v1/quantum.proto:42`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L42)
+[`quantum/v1/quantum.proto:42`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L42)
 
 | Name | Number |
 | --- | --- |
@@ -232,7 +232,7 @@ No fields.
 
 ### BackendHealthStatus
 
-[`quantum/v1/quantum.proto:51`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/quantum/v1/quantum.proto#L51)
+[`quantum/v1/quantum.proto:51`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/quantum/v1/quantum.proto#L51)
 
 | Name | Number |
 | --- | --- |

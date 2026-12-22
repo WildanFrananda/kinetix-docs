@@ -1,21 +1,22 @@
 ---
 title: "Paket gRPC"
-description: "Setiap paket gRPC di kinetix-contracts 1.14.0, beserta service yang melayaninya menurut peta sistem."
+description: "Setiap paket gRPC di kinetix-contracts 1.15.0, beserta service yang melayaninya menurut peta sistem."
 editUrl: false
 sidebar:
   label: "Ikhtisar"
   order: 0
-sourceHash: "3337717f94b7"
+sourceHash: "8ad90bc55914"
 ---
 
 <div class="grpc-reference">
 
-Setiap service dan message gRPC di Kinetix didefinisikan sekali, di [kinetix-contracts](https://github.com/WildanFrananda/kinetix-contracts); tidak ada repository service yang menyimpan file .proto sendiri. Halaman-halaman ini dibuat otomatis dari rilis [1.14.0](https://www.npmjs.com/package/kinetix-contracts/v/1.14.0) paket npm-nya, yang file .proto-nya adalah milik commit [`e88da52`](https://github.com/WildanFrananda/kinetix-contracts/tree/e88da52ca77481dec5bb357e88e23f8b566e7f37), jadi tidak ada isi di bawah yang ditulis tangan. Siapa yang melayani sebuah RPC dan siapa yang memanggilnya diambil dari [peta sistem](/id/architecture/system-map/): setiap pemanggil menautkan ke baris kode yang melakukan panggilan itu, dan tanda pisah berarti peta tidak mencatat apa pun.
+Setiap service dan message gRPC di Kinetix didefinisikan sekali, di [kinetix-contracts](https://github.com/WildanFrananda/kinetix-contracts); tidak ada repository service yang menyimpan file .proto sendiri. Halaman-halaman ini dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contracts/v/1.15.0) paket npm-nya, yang file .proto-nya adalah milik commit [`f8d79a0`](https://github.com/WildanFrananda/kinetix-contracts/tree/f8d79a06aa0579046fc69445488142954ed50bd2), jadi tidak ada isi di bawah yang ditulis tangan. Siapa yang melayani sebuah RPC dan siapa yang memanggilnya diambil dari [peta sistem](/id/architecture/system-map/): setiap pemanggil menautkan ke baris kode yang melakukan panggilan itu, dan tanda pisah berarti peta tidak mencatat apa pun.
 
 | Paket | Dilayani oleh | Service | RPC | Message | Enum |
 | --- | --- | --- | --- | --- | --- |
 | [`catalog.v1`](/id/apis/grpc/catalog-v1/) | [catalog](/id/services/catalog/) | 1 | 3 | 8 | 0 |
 | [`common.v1`](/id/apis/grpc/common-v1/) | — | 0 | 0 | 7 | 3 |
+| [`communication.v1`](/id/apis/grpc/communication-v1/) | — | 0 | 0 | 14 | 1 |
 | [`fleet.v1`](/id/apis/grpc/fleet-v1/) | [matching](/id/services/matching/) | 2 | 5 | 12 | 0 |
 | [`fulfillment.v1`](/id/apis/grpc/fulfillment-v1/) | [matching](/id/services/matching/), [warehouse](/id/services/warehouse/) | 4 | 12 | 27 | 0 |
 | [`geo.v1`](/id/apis/grpc/geo-v1/) | [identity](/id/services/identity/) | 1 | 2 | 4 | 2 |

@@ -11,6 +11,7 @@ import { matchingEndpoints } from "./endpoints/matching";
 import { paymentEndpoints } from "./endpoints/payment";
 import { notaryEndpoints } from "./endpoints/notary";
 import { notificationEndpoints } from "./endpoints/notification";
+import { communicationEndpoints } from "./endpoints/communication";
 import { sealEndpoints } from "./endpoints/seal";
 import { quantumEndpoints } from "./endpoints/quantum";
 import type { RestEndpoint } from "../types/rest_endpoint.type";
@@ -29,6 +30,7 @@ export const restEndpoints: readonly RestEndpoint[] = [
   ...paymentEndpoints,
   ...notaryEndpoints,
   ...notificationEndpoints,
+  ...communicationEndpoints,
   ...sealEndpoints,
   ...quantumEndpoints
 ];

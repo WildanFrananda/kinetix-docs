@@ -1,7 +1,7 @@
 ---
 title: Prinsip arsitektur
 description: Delapan aturan yang menjadi dasar Kinetix, kenapa masing-masing ada, dan baris kode yang menegakkannya.
-sourceHash: "59fca4b22080"
+sourceHash: "a6712dc2a59c"
 sidebar:
   order: 2
 ---
@@ -31,11 +31,13 @@ kecuali dicatat sebagai perubahan yang memang disengaja.
 
 ## 3. Hanya ada satu pintu dari luar
 
-Browser, aplikasi, dan integrasi hanya bisa menjangkau Kinetix lewat
-[Kong gateway](https://github.com/WildanFrananda/kinetix-api-gateway/blob/bb836a1020e40cf739ad7b579d499b79f6245906/config/gateway.pkl),
+Browser, aplikasi, dan integrasi hanya bisa menjangkau Kinetix lewat HTTP melalui
+[API gateway](https://github.com/WildanFrananda/kinetix-api-gateway/blob/50f14754c338c1c1d6e735d60a32b58bd3438bd0/config/envoy/Routes.pkl),
 yang menentukan path mana yang publik, mana yang butuh token, dan seberapa cepat seorang pemanggil boleh
-mengirim. Service yang tidak punya rute di sana — notification, communication — sama sekali tidak bisa
-dijangkau dari internet.
+mengirim. Service yang tidak punya rute di sana sama sekali tidak bisa dijangkau lewat HTTP dari internet.
+Satu-satunya pengecualian adalah chat real-time, tempat client tersambung langsung ke EMQX lewat TLS MQTT 5
+(`8883` dan `8084`) di bawah pemeriksaan token RS256 JWKS yang sama dan ACL per-principal yang menolak secara
+default ([communication](/id/services/communication/)).
 
 ## 4. Hanya identity yang menentukan siapa pemanggilnya
 

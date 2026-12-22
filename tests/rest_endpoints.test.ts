@@ -29,6 +29,7 @@ const gatewayPrefixes: Readonly<Record<RestService, readonly string[]>> = {
   payment: ["/api/v1/payment"],
   notary: ["/api/v1/proofs"],
   notification: ["/api/v1/notifications/devices"],
+  communication: ["/api/v1/conversations"],
   seal: [
     "/api/v1/seal/predicates",
     "/api/v1/seal/cases",

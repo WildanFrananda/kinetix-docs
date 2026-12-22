@@ -312,9 +312,10 @@ const slotBlueprints: readonly HardwareSlotBlueprint[] = [
     languageName: "C++23",
     languageLogo: "cplusplus",
     frameworkName: "Drogon · EMQX",
-    fallbackRelease: "mqtt_cpp 13.2",
+    fallbackRelease: restReleases.communication.tag,
+    restService: "communication",
     mapNodeId: "communication",
-    docPath: "/architecture/tech-stack/"
+    docPath: "/services/communication/"
   },
   {
     id: "warehouse",

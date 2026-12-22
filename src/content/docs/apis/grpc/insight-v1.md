@@ -1,32 +1,32 @@
 ---
 title: "insight.v1"
-description: "The insight.v1 gRPC package in kinetix-contracts 1.14.0: its services, messages and enums."
+description: "The insight.v1 gRPC package in kinetix-contracts 1.15.0: its services, messages and enums."
 editUrl: false
 ---
 
 <div class="grpc-reference">
 
-Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/v/1.14.0) of kinetix-contracts: [`insight/v1/insight.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
+Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/v/1.15.0) of kinetix-contracts: [`insight/v1/insight.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
 
 ## Services
 
 ### InsightService
 
-[`insight/v1/insight.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L7)
+[`insight/v1/insight.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L7)
 
 | RPC | Request → response | Served by | Called by |
 | --- | --- | --- | --- |
-| [`ParseAddress`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L8) | [`ParseAddressRequest`](#parseaddressrequest) → [`ParseAddressResponse`](#parseaddressresponse) | — | — |
-| [`EstimateShippingWeight`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L9) | [`EstimateShippingWeightRequest`](#estimateshippingweightrequest) → [`EstimateShippingWeightResponse`](#estimateshippingweightresponse) | — | — |
-| [`SuggestCategory`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L10) | [`SuggestCategoryRequest`](#suggestcategoryrequest) → [`SuggestCategoryResponse`](#suggestcategoryresponse) | — | — |
-| [`ClassifyReviewEmotion`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L11) | [`ClassifyReviewEmotionRequest`](#classifyreviewemotionrequest) → [`ClassifyReviewEmotionResponse`](#classifyreviewemotionresponse) | — | — |
-| [`ForecastDemand`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L12) | [`ForecastDemandRequest`](#forecastdemandrequest) → [`ForecastDemandResponse`](#forecastdemandresponse) | — | — |
+| [`ParseAddress`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L8) | [`ParseAddressRequest`](#parseaddressrequest) → [`ParseAddressResponse`](#parseaddressresponse) | — | — |
+| [`EstimateShippingWeight`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L9) | [`EstimateShippingWeightRequest`](#estimateshippingweightrequest) → [`EstimateShippingWeightResponse`](#estimateshippingweightresponse) | — | — |
+| [`SuggestCategory`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L10) | [`SuggestCategoryRequest`](#suggestcategoryrequest) → [`SuggestCategoryResponse`](#suggestcategoryresponse) | — | — |
+| [`ClassifyReviewEmotion`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L11) | [`ClassifyReviewEmotionRequest`](#classifyreviewemotionrequest) → [`ClassifyReviewEmotionResponse`](#classifyreviewemotionresponse) | — | — |
+| [`ForecastDemand`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L12) | [`ForecastDemandRequest`](#forecastdemandrequest) → [`ForecastDemandResponse`](#forecastdemandresponse) | — | — |
 
 ## Messages
 
 ### ParsedAddress
 
-[`insight/v1/insight.proto:27`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L27)
+[`insight/v1/insight.proto:27`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L27)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ParseAddressRequest
 
-[`insight/v1/insight.proto:39`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L39)
+[`insight/v1/insight.proto:39`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L39)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ParseAddressResponse
 
-[`insight/v1/insight.proto:43`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L43)
+[`insight/v1/insight.proto:43`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L43)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ShippingWeightEstimate
 
-[`insight/v1/insight.proto:52`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L52)
+[`insight/v1/insight.proto:52`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L52)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### EstimateShippingWeightRequest
 
-[`insight/v1/insight.proto:58`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L58)
+[`insight/v1/insight.proto:58`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L58)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### EstimateShippingWeightResponse
 
-[`insight/v1/insight.proto:67`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L67)
+[`insight/v1/insight.proto:67`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L67)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CategoryCandidate
 
-[`insight/v1/insight.proto:76`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L76)
+[`insight/v1/insight.proto:76`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L76)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### SuggestCategoryRequest
 
-[`insight/v1/insight.proto:82`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L82)
+[`insight/v1/insight.proto:82`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L82)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -122,7 +122,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### SuggestCategoryResponse
 
-[`insight/v1/insight.proto:91`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L91)
+[`insight/v1/insight.proto:91`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L91)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -134,7 +134,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### EmotionScore
 
-[`insight/v1/insight.proto:99`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L99)
+[`insight/v1/insight.proto:99`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L99)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -143,7 +143,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ClassifyReviewEmotionRequest
 
-[`insight/v1/insight.proto:104`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L104)
+[`insight/v1/insight.proto:104`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L104)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ClassifyReviewEmotionResponse
 
-[`insight/v1/insight.proto:108`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L108)
+[`insight/v1/insight.proto:108`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L108)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -166,7 +166,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### DemandForecastPoint
 
-[`insight/v1/insight.proto:119`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L119)
+[`insight/v1/insight.proto:119`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L119)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -178,7 +178,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ForecastDemandRequest
 
-[`insight/v1/insight.proto:127`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L127)
+[`insight/v1/insight.proto:127`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L127)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -193,7 +193,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ForecastDemandResponse
 
-[`insight/v1/insight.proto:138`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L138)
+[`insight/v1/insight.proto:138`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L138)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -208,7 +208,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ScoringOutcome
 
-[`insight/v1/insight.proto:15`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L15)
+[`insight/v1/insight.proto:15`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L15)
 
 | Name | Number |
 | --- | --- |
@@ -218,7 +218,7 @@ Generated from release [1.14.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### UnscoredReason
 
-[`insight/v1/insight.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/insight/v1/insight.proto#L21)
+[`insight/v1/insight.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L21)
 
 | Name | Number |
 | --- | --- |

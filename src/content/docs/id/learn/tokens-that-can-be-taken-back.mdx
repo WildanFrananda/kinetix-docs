@@ -1,7 +1,7 @@
 ---
 title: Token yang bisa ditarik kembali
 description: Cara Kinetix menjaga token bertanda tangan tetap terkendali — access token lima belas menit, refresh token sekali pakai yang membongkar salinan curian, dan klaim jenis token yang dicek setiap service. Dengan dua celah yang ditemukan saat pelajaran ini ditulis, keduanya sudah diperbaiki dan di-deploy.
-sourceHash: "5c3b6f0a0fa4"
+sourceHash: "097d6cd18e4a"
 sidebar:
   order: 9
 ---
@@ -115,10 +115,10 @@ bisa.
 Logout mencabut family refresh token dan mencatat id access token di database milik identity sendiri, dan
 identity
 [menolak access token yang sudah dicabut](https://github.com/WildanFrananda/kinetix-identity-service/blob/332ebf33c0b0038e4c9a748c9120f034add78abc/src/application/services/token.service.ts#L123-L126).
-Service yang memverifikasi sendiri tidak memeriksa daftar itu — hanya communication, yang meminta identity
-memverifikasi untuknya, yang memeriksanya — sehingga access token yang sudah dicabut tetap berlaku di
-sana sampai kedaluwarsa. Itulah harga dari tidak memanggil identity di setiap request — dan alasan access
-token hidup lima belas menit, bukan sehari.
+Setiap service lain memverifikasi access token secara lokal terhadap JWKS yang dipublikasikan identity tanpa
+memeriksa daftar itu, sehingga access token yang sudah dicabut tetap berlaku di sana sampai kedaluwarsa.
+Itulah harga dari tidak memanggil identity di setiap request — dan alasan access token hidup lima belas
+menit, bukan sehari.
 
 ## Intisari
 

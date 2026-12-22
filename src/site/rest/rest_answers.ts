@@ -11,6 +11,7 @@ import { matchingAnswers } from "./endpoints/matching";
 import { paymentAnswers } from "./endpoints/payment";
 import { notaryAnswers } from "./endpoints/notary";
 import { notificationAnswers } from "./endpoints/notification";
+import { communicationAnswers } from "./endpoints/communication";
 import { sealAnswers } from "./endpoints/seal";
 import { quantumAnswers } from "./endpoints/quantum";
 import type { RestCase } from "../types/rest_case.type";
@@ -30,6 +31,7 @@ export const restAnswers: Readonly<Record<RestService, readonly RestCase[]>> = {
   payment: paymentAnswers,
   notary: notaryAnswers,
   notification: notificationAnswers,
+  communication: communicationAnswers,
   seal: sealAnswers,
   quantum: quantumAnswers
 };

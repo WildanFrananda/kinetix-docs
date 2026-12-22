@@ -106,9 +106,9 @@ unit test cannot show it, because a fake has no concurrency; only the database c
 Logging out revokes the refresh family and records the access token's id in identity's own database,
 and identity
 [refuses a revoked access token](https://github.com/WildanFrananda/kinetix-identity-service/blob/332ebf33c0b0038e4c9a748c9120f034add78abc/src/application/services/token.service.ts#L123-L126).
-The services that verify on their own do not consult that list — only communication, which asks identity
-to verify for it, does — so a revoked access token keeps working there until it expires. That is the trade made for not calling identity on every request — and
-the reason the access token lives fifteen minutes rather than a day.
+Every other service verifies access tokens locally against identity's published JWKS without consulting that
+list, so a revoked access token keeps working there until it expires. That is the trade made for not calling
+identity on every request — and the reason the access token lives fifteen minutes rather than a day.
 
 ## Takeaways
 

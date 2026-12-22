@@ -1,0 +1,222 @@
+---
+title: communication
+description: Real-time chat between the two principals on either side of an order. communication owns conversations, messages, and monotonic read cursors in PostgreSQL; clients query over HTTP through the gateway and send or receive live events directly over MQTT 5 through EMQX.
+---
+
+import ServiceCalls from "../../../components/ServiceCalls.astro";
+import ServiceFacts from "../../../components/ServiceFacts.astro";
+import ServiceServes from "../../../components/ServiceServes.astro";
+
+communication owns direct two-party messaging between any two Kinetix principals — typically a buyer and a
+seller, or a buyer and a courier — optionally scoped to an order number. Unlike the other services behind the
+gateway, chat splits reads and live writes across two transports: HTTP behind the gateway opens conversations
+and pages history, while live messages, read receipts, and command replies travel over MQTT 5 through a
+dedicated EMQX 5.9 broker using binary Protocol Buffers from
+[`communication.v1`](/apis/grpc/communication-v1/).
+
+The tables on this page are generated from the same verified data as the
+[system map](/architecture/system-map/), at the commits linked from each row. The prose is checked against
+communication [v1.0.0](https://github.com/WildanFrananda/kinetix-communication-service/tree/b553a6b39850de935fb7588bcfdc71d4cd629fe9)
+and contracts [v1.15.0](https://github.com/WildanFrananda/kinetix-contracts/tree/f8d79a06aa0579046fc69445488142954ed50bd2),
+the releases running in production.
+
+## At a glance
+
+<ServiceFacts service="communication" />
+
+## What it serves
+
+Over HTTP, through the gateway
+([Routes.pkl](https://github.com/WildanFrananda/kinetix-api-gateway/blob/50f14754c338c1c1d6e735d60a32b58bd3438bd0/config/envoy/Routes.pkl#L334-L335)),
+three endpoints under `/api/v1/conversations`
+([CommunicationController.hpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/http/CommunicationController.hpp#L27-L33)):
+
+- `POST /api/v1/conversations` opens a conversation with another principal (optionally scoped to an order
+  number), or returns the existing one idempotently.
+- `GET /api/v1/conversations` lists the caller's conversations ordered by latest activity, enriched with
+  authoritative unread counts and counterpart online presence.
+- `GET /api/v1/conversations/{conversationId}/messages` returns keyset-paginated message history.
+
+Over MQTT 5, clients connect directly to EMQX — native apps on `mqtts://api.wildanfrananda.my.id:8883` and
+browsers on `wss://api.wildanfrananda.my.id:8084/mqtt` — rather than through the HTTP gateway. EMQX enforces
+TLS 1.2+, verifies identity's RS256 access token against JWKS (pinning `sub` to the MQTT username and
+disconnecting on token expiry), and applies a deny-by-default per-principal ACL. communication connects to
+EMQX's internal mutual-TLS listener as both a shared-subscription command consumer and a QoS 1 fan-out
+broadcaster.
+
+communication serves no gRPC API; see [Chat](/apis/rest/buyer-app/chat/) for the complete HTTP and MQTT 5
+client contract.
+
+<ServiceServes service="communication" />
+
+## What it calls
+
+One outbound gRPC call: identity's `GetPrincipal`, over mutual TLS with a configured deadline
+([GrpcPrincipalDirectory.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/grpc/GrpcPrincipalDirectory.cpp#L28)),
+called only when creating a new conversation to confirm that both principals exist.
+
+Access tokens are never verified by calling identity over gRPC: communication fetches identity's JWKS over
+HTTP, refreshes keys in the background and on unknown `kid`, and verifies every RS256 signature locally with
+OpenSSL
+([JwksPrincipalAuthenticator.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/auth/JwksPrincipalAuthenticator.cpp#L480-L580)).
+
+<ServiceCalls service="communication" />
+
+## Opening a conversation and reading history
+
+A conversation is uniquely identified by its canonical sorted pair of principals plus an optional
+`orderNumber`
+([Conversation.hpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/include/domain/Conversation.hpp#L20-L37),
+[L69-L77](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/include/domain/Conversation.hpp#L69-L77)).
+`OpenConversation` checks for an existing conversation first, confirms both principals via identity
+`GetPrincipal` only if none exists, rejects self-conversations with `400 conversation_with_self`, and resolves
+concurrent first-open races against the database unique index by returning the winning row idempotently
+([OpenConversation.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/OpenConversation.cpp#L66-L131)).
+
+HTTP responses serialize `communication.v1` messages as Proto3 JSON with
+`always_print_fields_with_no_presence` enabled, so `int64` timestamps and unread counts always appear as
+decimal strings (`"0"` included), and `ParseOpenConversationJson` sets `ignore_unknown_fields = false` so
+misspelt request fields fail loudly with `400 malformed_input`
+([ChatWire.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/wire/ChatWire.cpp#L87-L115)).
+
+History reads use keyset pagination on `(sent_at, id)` (`ORDER BY sent_at DESC, id DESC LIMIT ?`), then
+reverse the page in memory so messages arrive oldest-first and `nextBefore` points to the oldest message in
+the slice
+([PostgresMessageRepository.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/persistence/PostgresMessageRepository.cpp#L140-L176),
+[CommunicationController.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/http/CommunicationController.cpp#L183-L191)).
+Both `ListConversations` and `ListMessages` default to `50` items and clamp `limit` at `100`
+([ListConversations.hpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/ListConversations.hpp#L18-L20),
+[ListMessages.hpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/ListMessages.hpp#L17-L19)).
+
+Non-participants asking for a conversation receive `404 conversation_not_found`, identical to a missing
+conversation, so callers cannot probe whether a conversation ID exists
+([CommunicationController.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/http/CommunicationController.cpp#L27-L32)).
+When identity's JWKS cannot be fetched and no cached key matches, communication returns
+`503 dependency_unavailable` rather than `401 not_authenticated`
+([JwksPrincipalAuthenticator.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/auth/JwksPrincipalAuthenticator.cpp#L439-L478)).
+
+## Chat over MQTT 5 (store-first and manual PUBACK)
+
+`MqttOutboxConsumer` maintains a persistent MQTT 5 session (`clean_start = false`, 300 s session expiry) with
+manual acknowledgements (`set_auto_pub_response(false)`) and subscribes via shared subscriptions to four
+filters
+([MqttTopics.hpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttTopics.hpp#L44-L58),
+[MqttOutboxConsumer.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttOutboxConsumer.cpp#L64-L69),
+[L230-L234](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttOutboxConsumer.cpp#L230-L234)):
+
+- `$share/communication/kinetix/communication/principals/+/outbox` — inbound `SendMessageCommand` (max 16 KiB)
+- `$share/communication/kinetix/communication/principals/+/read` — inbound `MarkReadCommand` (max 512 B)
+- `$share/communication/$SYS/brokers/+/clients/+/connected` & `.../disconnected` — EMQX lifecycle events for
+  presence tracking
+
+Every inbound command follows the same safety rules
+([MqttCommandDispatcher.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttCommandDispatcher.cpp#L125-L343)):
+
+1. **Identity comes from the topic, never the payload.** EMQX's ACL allows a client to publish only under its
+   own verified JWT `sub`, so communication derives `sender` and `reader` exclusively from the topic segment.
+2. **Store-first idempotent writes.** `SendMessage` appends inside a PostgreSQL transaction with
+   `INSERT ... ON CONFLICT (sender, client_msg_id) DO NOTHING` and updates `conversations.last_message_at`
+   only when a new row is created
+   ([PostgresMessageRepository.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/persistence/PostgresMessageRepository.cpp#L58-L115)).
+   Reusing a `client_msg_id` across a different conversation is refused with `malformed_input`
+   ([SendMessage.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/SendMessage.cpp#L73-L75)).
+3. **Manual PUBACK only after commit or definite refusal.** When PostgreSQL or a required dependency is
+   unavailable (`kDependencyUnavailable`), the dispatcher returns `send_puback = false`, withholds `PUBACK`,
+   and triggers a recovery reconnect so EMQX redelivers the unacknowledged QoS 1 command rather than dropping
+   it
+   ([MqttOutboxConsumer.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttOutboxConsumer.cpp#L338-L370)).
+4. **Correlated replies and QoS 1 fan-out.** Every accepted or definitely refused command publishes a binary
+   `CommandReply` to `.../principals/{caller}/replies` echoing the client's MQTT 5 `Correlation Data` (max
+   256 B, falling back to `client_msg_id` or `client_req_id`). Accepted sends fan out `ChatMessage` at QoS 1
+   to both participants' `.../messages` topics (so multi-device sessions of the sender stay in sync)
+   ([MqttMessageBroadcaster.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttMessageBroadcaster.cpp#L287-L307)).
+5. **Hardened monotonic read cursors.** `MarkConversationRead` validates that the referenced message belongs
+   to the conversation and advances `conversation_read_states` only when
+   `(EXCLUDED.last_read_sent_at, EXCLUDED.last_read_message_id)` strictly exceeds the committed cursor. A
+   `receipt_pending` flag ensures that if EMQX fan-out fails after the cursor advances, redelivery still
+   broadcasts the `ReadReceiptEvent` (with `reader_unread_count` to the reader's other devices and without it
+   to the counterpart) before clearing `receipt_pending`
+   ([PostgresReadStateRepository.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/persistence/PostgresReadStateRepository.cpp#L41-L133),
+   [MarkConversationRead.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/MarkConversationRead.cpp#L62-L96),
+   [MqttMessageBroadcaster.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttMessageBroadcaster.cpp#L309-L343)).
+
+## Presence and unread cache (Redis R4)
+
+Redis holds live multi-device presence and unread counters under `communication:*` keys, mutated exclusively
+through atomic Lua scripts
+([RedisPresenceAndUnreadStore.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/cache/RedisPresenceAndUnreadStore.cpp#L18-L108)):
+
+- `communication:presence:{principal}` and `communication:presence:sessions:{principal}` track active EMQX
+  client IDs per principal with a 300 s TTL refreshed periodically for long-lived connections, so closing one
+  device never marks a multi-device user offline.
+- `communication:unread:{principal}:{conversation}` and `communication:unread_meta:{principal}:{conversation}`
+  store cached unread counts guarded by a monotonic millisecond watermark so out-of-order updates cannot
+  overwrite newer state.
+
+PostgreSQL remains the sole source of truth. `ListConversations` computes authoritative unread counts from
+PostgreSQL, reconciles stale or missing Redis entries, and degrades cleanly (`counterpartOnline: false`) via
+a per-request circuit breaker if Redis is temporarily unreachable
+([ListConversations.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/ListConversations.cpp#L60-L109)).
+
+## How the code is laid out
+
+communication is C++23 (`std::expected` on every fallible boundary) behind a strict hexagonal architecture:
+
+| Directory | Holds |
+| --- | --- |
+| `include/domain/` | header-only value types (`PrincipalId`, `ConversationId`, `MessageId`, `ClientMessageId`, `OrderNumber`, `MessageBody`), `Conversation`, `Message`, `ReadState`, and `CommunicationError` — zero external library imports |
+| `include/ports/` | pure abstract port interfaces (`IConversationRepository`, `IMessageRepository`, `IReadStateRepository`, `IPrincipalDirectory`, `IPrincipalAuthenticator`, `IMessageBroadcaster`, `IPresenceAndUnreadStore`, `IClock`, `IIdentifierSource`) |
+| `src/app/` | the five use cases (`OpenConversation`, `SendMessage`, `MarkConversationRead`, `ListMessages`, `ListConversations`), tested against in-memory fakes without vcpkg or databases |
+| `src/adapters/http/` | Drogon `CommunicationController`, `HealthController`, `HttpStatus`, and bounded `RequestWorkers` pool |
+| `src/adapters/mqtt/` | `MqttOutboxConsumer`, `MqttMessageBroadcaster`, `MqttCommandDispatcher`, `MqttTopics`, and mutual-TLS helper |
+| `src/adapters/auth/` | `JwksPrincipalAuthenticator` (local OpenSSL RS256 verification and background JWKS refresh) |
+| `src/adapters/grpc/` | `GrpcPrincipalDirectory` (`identity.v1.IdentityService/GetPrincipal`) |
+| `src/adapters/persistence/` | TinyORM PostgreSQL repositories, connection pool, and `SqlMigrator` |
+| `src/adapters/cache/` | `RedisPresenceAndUnreadStore` (Lua-backed R4 presence and unread cache) |
+| `src/adapters/wire/` | `ChatWire` (`communication.v1` Protobuf binary and ProtoJSON codecs) |
+| `src/adapters/observability/` | Prometheus text exposition counters and MQTT connection gauges |
+| `src/main.cpp` | single composition root, plus `--migrate` one-shot schema migration entry point |
+
+## Data
+
+PostgreSQL, three domain tables across two migrations:
+[`conversations` and `messages`](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/migrations/0001_communication_tables.sql#L1-L36),
+plus
+[`conversation_read_states` and message idempotency indexes](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/migrations/0002_idempotency_and_read_state.sql#L1-L29).
+
+- `conversations` enforces `first_principal <> second_principal` and a canonical unique index on
+  `(LEAST(first_principal, second_principal), GREATEST(first_principal, second_principal), COALESCE(about_order, ''))`.
+- `messages` enforces `1..4000` trimmed body length, keyset index `(conversation_id, sent_at DESC, id DESC)`,
+  and unique `(sender, client_msg_id)` for idempotent delivery.
+- `conversation_read_states` keys `(conversation_id, principal_id)` with `last_read_message_id`,
+  `last_read_sent_at`, and `receipt_pending`.
+- `SqlMigrator` runs as a one-shot `--migrate` invocation serialized under PostgreSQL advisory lock
+  `727801`, recording applied filenames in `schema_migrations`
+  ([SqlMigrator.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/persistence/SqlMigrator.cpp#L21-L125)).
+
+## Who may do what
+
+- **Any signed-in principal** may open a conversation with another existing principal, list their own
+  conversations, page messages in conversations they belong to, and publish/subscribe only on their own
+  MQTT topics (`.../principals/{sub}/outbox`, `/read`, `/messages`, `/replies`, `/receipts`).
+- **EMQX** rejects any client whose JWT signature, `iss`, `aud`, `token_use: access`, expiry, or
+  `sub == username` fails, and disconnects on any ACL violation (`no_match = deny`).
+- **communication ↔ EMQX** travels exclusively over EMQX's internal mutual-TLS listener, where the client
+  certificate CN grants shared-subscription access to outbox/read/`$SYS` topics and publish rights to
+  messages/replies/receipts.
+- **communication → identity** presents its SPIFFE client certificate and is granted only
+  `identity.v1.IdentityService/GetPrincipal`; see [Who is calling?](/learn/who-is-calling/).
+
+## Operating it
+
+- `/health` answers `200 {"status":"ok"}` while the Drogon event loop runs.
+- [`/health/ready`](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/http/HealthController.cpp#L29-L57)
+  probes all five live dependencies (`postgres`, `jwks`, `mqtt_broadcaster`, `mqtt_consumer`, `redis`) and
+  returns `503` with per-check booleans whenever any check is false.
+- [`/metrics`](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/observability/Metrics.cpp#L7-L60)
+  exposes Prometheus counters for outbox messages, read commands, presence events, worker rejections, Redis
+  errors, and JWKS refreshes, plus `communication_mqtt_connected{role="broadcaster|consumer"}` gauges.
+- Startup is strictly fail-fast: every required connection string, JWT claim, MQTT setting, and PKI path is
+  validated up front in
+  [`Settings::FromEnvironment`](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/system/Settings.cpp#L80-L160)
+  with zero silent fallbacks.

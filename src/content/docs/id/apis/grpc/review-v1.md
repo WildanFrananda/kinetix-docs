@@ -1,29 +1,29 @@
 ---
 title: "review.v1"
-description: "Paket gRPC review.v1 di kinetix-contracts 1.14.0: service, message, dan enum-nya."
+description: "Paket gRPC review.v1 di kinetix-contracts 1.15.0: service, message, dan enum-nya."
 editUrl: false
-sourceHash: "f698b2c4816f"
+sourceHash: "eb8746d2f73b"
 ---
 
 <div class="grpc-reference">
 
-Dibuat otomatis dari rilis [1.14.0](https://www.npmjs.com/package/kinetix-contracts/v/1.14.0) kinetix-contracts: [`review/v1/review.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/review/v1/review.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
+Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contracts/v/1.15.0) kinetix-contracts: [`review/v1/review.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/review/v1/review.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
 
 ## Service
 
 ### ReviewEvidenceService
 
-[`review/v1/review.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/review/v1/review.proto#L8)
+[`review/v1/review.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/review/v1/review.proto#L8)
 
 | RPC | Request → response | Dilayani oleh | Dipanggil oleh |
 | --- | --- | --- | --- |
-| [`ReviewsSince`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/review/v1/review.proto#L9) | [`ReviewsSinceRequest`](#reviewssincerequest) → [`ReviewsSinceResponse`](#reviewssinceresponse) | [review](/id/services/review/) | [notary](https://github.com/WildanFrananda/kinetix-notary-service/blob/8446176813c354716d77ca6591038633871bcda5/internal/feeds/review_feed.go#L50), [seal](https://github.com/WildanFrananda/kinetix-seal-service/blob/653588f8ab8bc77a1e1662df3b35e49e9ecc83cf/src/infrastructure/grpc/grpc_review_feed.adapter.ts#L43-L48) |
+| [`ReviewsSince`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/review/v1/review.proto#L9) | [`ReviewsSinceRequest`](#reviewssincerequest) → [`ReviewsSinceResponse`](#reviewssinceresponse) | [review](/id/services/review/) | [notary](https://github.com/WildanFrananda/kinetix-notary-service/blob/8446176813c354716d77ca6591038633871bcda5/internal/feeds/review_feed.go#L50), [seal](https://github.com/WildanFrananda/kinetix-seal-service/blob/653588f8ab8bc77a1e1662df3b35e49e9ecc83cf/src/infrastructure/grpc/grpc_review_feed.adapter.ts#L43-L48) |
 
 ## Message
 
 ### ReviewEvidence
 
-[`review/v1/review.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/review/v1/review.proto#L18)
+[`review/v1/review.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/review/v1/review.proto#L18)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ Dibuat otomatis dari rilis [1.14.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ReviewsSinceRequest
 
-[`review/v1/review.proto:31`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/review/v1/review.proto#L31)
+[`review/v1/review.proto:31`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/review/v1/review.proto#L31)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ Dibuat otomatis dari rilis [1.14.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ReviewsSinceResponse
 
-[`review/v1/review.proto:36`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/review/v1/review.proto#L36)
+[`review/v1/review.proto:36`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/review/v1/review.proto#L36)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Dibuat otomatis dari rilis [1.14.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ReviewKind
 
-[`review/v1/review.proto:12`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/review/v1/review.proto#L12)
+[`review/v1/review.proto:12`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/review/v1/review.proto#L12)
 
 | Nama | Nomor |
 | --- | --- |

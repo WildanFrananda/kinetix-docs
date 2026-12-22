@@ -1,29 +1,29 @@
 ---
 title: "shipping.v1"
-description: "Paket gRPC shipping.v1 di kinetix-contracts 1.14.0: service, message, dan enum-nya."
+description: "Paket gRPC shipping.v1 di kinetix-contracts 1.15.0: service, message, dan enum-nya."
 editUrl: false
-sourceHash: "82588cc5ee1e"
+sourceHash: "82cbe8a2077a"
 ---
 
 <div class="grpc-reference">
 
-Dibuat otomatis dari rilis [1.14.0](https://www.npmjs.com/package/kinetix-contracts/v/1.14.0) kinetix-contracts: [`shipping/v1/shipping.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/shipping/v1/shipping.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
+Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contracts/v/1.15.0) kinetix-contracts: [`shipping/v1/shipping.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/shipping/v1/shipping.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
 
 ## Service
 
 ### ShippingService
 
-[`shipping/v1/shipping.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/shipping/v1/shipping.proto#L7)
+[`shipping/v1/shipping.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/shipping/v1/shipping.proto#L7)
 
 | RPC | Request → response | Dilayani oleh | Dipanggil oleh |
 | --- | --- | --- | --- |
-| [`EstimateShippingOptions`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/shipping/v1/shipping.proto#L8) | [`EstimateShippingOptionsRequest`](#estimateshippingoptionsrequest) → [`EstimateShippingOptionsResponse`](#estimateshippingoptionsresponse) | [matching](/id/services/matching/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/ShippingGrpcClient.cs#L34) |
+| [`EstimateShippingOptions`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/shipping/v1/shipping.proto#L8) | [`EstimateShippingOptionsRequest`](#estimateshippingoptionsrequest) → [`EstimateShippingOptionsResponse`](#estimateshippingoptionsresponse) | [matching](/id/services/matching/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/ShippingGrpcClient.cs#L34) |
 
 ## Message
 
 ### EstimateShippingOptionsRequest
 
-[`shipping/v1/shipping.proto:11`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/shipping/v1/shipping.proto#L11)
+[`shipping/v1/shipping.proto:11`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/shipping/v1/shipping.proto#L11)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Dibuat otomatis dari rilis [1.14.0](https://www.npmjs.com/package/kinetix-contra
 
 ### CourierOption
 
-[`shipping/v1/shipping.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/shipping/v1/shipping.proto#L18)
+[`shipping/v1/shipping.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/shipping/v1/shipping.proto#L18)
 
 | Field | Nomor | Tipe | Catatan |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ Dibuat otomatis dari rilis [1.14.0](https://www.npmjs.com/package/kinetix-contra
 
 ### EstimateShippingOptionsResponse
 
-[`shipping/v1/shipping.proto:28`](https://github.com/WildanFrananda/kinetix-contracts/blob/e88da52ca77481dec5bb357e88e23f8b566e7f37/proto/shipping/v1/shipping.proto#L28)
+[`shipping/v1/shipping.proto:28`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/shipping/v1/shipping.proto#L28)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |

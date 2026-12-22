@@ -12,6 +12,7 @@ import matchingEnglish from "../../catalogue/rest/en/matching.json";
 import paymentEnglish from "../../catalogue/rest/en/payment.json";
 import notaryEnglish from "../../catalogue/rest/en/notary.json";
 import notificationEnglish from "../../catalogue/rest/en/notification.json";
+import communicationEnglish from "../../catalogue/rest/en/communication.json";
 import sealEnglish from "../../catalogue/rest/en/seal.json";
 import quantumEnglish from "../../catalogue/rest/en/quantum.json";
 import commonIndonesian from "../../catalogue/rest/id/common.json";
@@ -28,6 +29,7 @@ import matchingIndonesian from "../../catalogue/rest/id/matching.json";
 import paymentIndonesian from "../../catalogue/rest/id/payment.json";
 import notaryIndonesian from "../../catalogue/rest/id/notary.json";
 import notificationIndonesian from "../../catalogue/rest/id/notification.json";
+import communicationIndonesian from "../../catalogue/rest/id/communication.json";
 import sealIndonesian from "../../catalogue/rest/id/seal.json";
 import quantumIndonesian from "../../catalogue/rest/id/quantum.json";
 import type { Locale } from "../../diagrams/types/locale.type";
@@ -48,6 +50,7 @@ export const restEnglish = {
   ...paymentEnglish,
   ...notaryEnglish,
   ...notificationEnglish,
+  ...communicationEnglish,
   ...sealEnglish,
   ...quantumEnglish
 };
@@ -67,6 +70,7 @@ const restIndonesian = {
   ...paymentIndonesian,
   ...notaryIndonesian,
   ...notificationIndonesian,
+  ...communicationIndonesian,
   ...sealIndonesian,
   ...quantumIndonesian
 };

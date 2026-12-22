@@ -250,9 +250,9 @@ export const architectureNodes: readonly MapNode[] = [
     logo: "cplusplus",
     repository: `${github}/kinetix-communication-service`,
     serves: [],
-    routes: [],
-    stores: [postgres],
-    deployed: false
+    routes: ["/api/v1/conversations"],
+    stores: [postgres, "Redis"],
+    deployed: true
   },
   {
     id: "search",

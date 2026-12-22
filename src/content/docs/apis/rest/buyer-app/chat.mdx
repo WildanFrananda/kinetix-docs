@@ -1,0 +1,116 @@
+---
+title: Chat
+description: Open conversations and read history over HTTP through the gateway, then send messages, advance read cursors, and receive real-time events directly over MQTT 5 through EMQX.
+sidebar:
+  order: 14
+---
+
+import RestEndpoint from "../../../../../components/RestEndpoint.astro";
+
+Real-time chat uses two transports by design:
+
+1. **HTTP through the gateway (`https://api.wildanfrananda.my.id`)** opens conversations, lists the caller's
+   threads with unread counts and counterpart online presence, and pages historical messages.
+2. **MQTT 5 directly to EMQX (`mqtts://api.wildanfrananda.my.id:8883` for native apps,
+   `wss://api.wildanfrananda.my.id:8084/mqtt` for browsers)** carries live writes (`SendMessageCommand`,
+   `MarkReadCommand`), correlated replies (`CommandReply`), and real-time fan-out (`ChatMessage`,
+   `ReadReceiptEvent`) encoded as binary Protocol Buffers from
+   [`communication.v1`](/apis/grpc/communication-v1/).
+
+Any signed-in principal (buyer, seller, courier, or admin) uses the same endpoints and MQTT topic contract with
+their identity RS256 access token.
+
+## 1. Open or fetch a conversation
+
+Call `POST /api/v1/conversations` before sending the first message in a thread. Conversations are unique per
+canonical pair of principals and optional `orderNumber`, so repeating the call with the same `counterpart` and
+`orderNumber` returns the existing conversation (`200 OK`) instead of creating a duplicate
+([OpenConversation.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/OpenConversation.cpp#L82-L88)).
+
+<RestEndpoint id="communication.openConversation" />
+
+## 2. List conversations
+
+Load the caller's conversation inbox ordered by most recent message activity. Each entry includes the
+authoritative `unreadCount` (decimal string per Proto3 JSON), `lastReadMessageId` once set, and live
+`counterpartOnline` presence.
+
+<RestEndpoint id="communication.listConversations" />
+
+## 3. Page message history
+
+Load existing messages when opening a thread or scrolling up. Messages in each response arrive **oldest-first**
+so clients can render the initial page directly and prepend older pages by passing the returned `nextBefore`
+cursor back as `before`
+([PostgresMessageRepository.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/persistence/PostgresMessageRepository.cpp#L152-L176)).
+
+<RestEndpoint id="communication.listMessages" />
+
+## 4. Connect to EMQX over MQTT 5
+
+Native mobile apps connect over TLS on TCP port `8883`; browsers connect over TLS WebSocket on port `8084`
+at path `/mqtt`. Plaintext TCP and WebSocket listeners are disabled.
+
+| Setting | Value |
+| --- | --- |
+| Native endpoint | `mqtts://api.wildanfrananda.my.id:8883` (TLS 1.2 / 1.3) |
+| Browser endpoint | `wss://api.wildanfrananda.my.id:8084/mqtt` (TLS 1.2 / 1.3) |
+| Protocol | MQTT 5.0 |
+| `username` | Caller's principal UUID (must match the JWT `sub` claim) |
+| `password` | Identity RS256 access token (`token_use: "access"`) |
+| `client_id` | Unique per device/tab (max 128 chars) so multi-device presence tracks each session |
+| Token expiry | EMQX disconnects the session automatically when `exp` passes; refresh the token via identity and reconnect |
+
+### Topic contract
+
+Replace `{principalId}` with the caller's own JWT `sub`. EMQX enforces a deny-by-default ACL: publishing to or
+subscribing to any other principal's topic immediately disconnects the client.
+
+| Direction | Topic | QoS | Payload (`communication.v1` binary Protobuf) |
+| --- | --- | --- | --- |
+| Publish (client → server) | `kinetix/communication/principals/{principalId}/outbox` | 1 | [`SendMessageCommand`](/apis/grpc/communication-v1/#sendmessagecommand) (max 16 KiB) |
+| Publish (client → server) | `kinetix/communication/principals/{principalId}/read` | 1 | [`MarkReadCommand`](/apis/grpc/communication-v1/#markreadcommand) (max 512 B) |
+| Subscribe (server → client) | `kinetix/communication/principals/{principalId}/messages` | 1 | [`ChatMessage`](/apis/grpc/communication-v1/#chatmessage) |
+| Subscribe (server → client) | `kinetix/communication/principals/{principalId}/replies` | 1 | [`CommandReply`](/apis/grpc/communication-v1/#commandreply) |
+| Subscribe (server → client) | `kinetix/communication/principals/{principalId}/receipts` | 1 | [`ReadReceiptEvent`](/apis/grpc/communication-v1/#readreceiptevent) |
+
+Broker rate and packet limits on both public listeners: **24 KiB** maximum MQTT packet size, **30 messages/s**,
+and **128 KB/s** per connection.
+
+## 5. Send messages and mark conversations read
+
+Subscribe to `/messages`, `/replies`, and `/receipts` at QoS 1 before publishing commands.
+
+### Sending a message
+
+1. Generate a stable `client_msg_id` (1–64 printable ASCII characters, for example a UUIDv4) for the draft and
+   keep it across retries.
+2. Serialize a [`SendMessageCommand`](/apis/grpc/communication-v1/#sendmessagecommand) (`conversation_id`,
+   `client_msg_id`, `body` of 1–4,000 trimmed characters) as binary Protobuf.
+3. Publish to `kinetix/communication/principals/{principalId}/outbox` at QoS 1, optionally setting MQTT 5
+   `Correlation Data` (up to 256 bytes; if omitted, communication falls back to `client_msg_id`).
+4. Await [`CommandReply`](/apis/grpc/communication-v1/#commandreply) on `/replies` matching `correlation_id`:
+   - `COMMAND_STATUS_ACCEPTED`: `send_message.message` carries the committed `ChatMessage`, `duplicate` says
+     whether it replayed an earlier commit for the same `(sender, client_msg_id)`, and `delivered_live` says
+     whether EMQX acknowledged the fan-out.
+   - `COMMAND_STATUS_REFUSED`: `send_message.error` carries the machine error code (`malformed_input` or
+     `conversation_not_found`). Do not retry refused commands unchanged.
+5. Both participants (and all of the sender's connected devices) receive the committed
+   [`ChatMessage`](/apis/grpc/communication-v1/#chatmessage) on `/messages`. Deduplicate rendered messages by
+   `id` (or `client_msg_id`).
+
+### Marking a conversation read
+
+1. Serialize a [`MarkReadCommand`](/apis/grpc/communication-v1/#markreadcommand) (`conversation_id`,
+   `last_read_message_id`, optional `client_req_id`) as binary Protobuf.
+2. Publish to `kinetix/communication/principals/{principalId}/read` at QoS 1 with MQTT 5 `Correlation Data`
+   (falling back to `client_req_id`).
+3. Await `CommandReply.mark_read` on `/replies`:
+   - `COMMAND_STATUS_ACCEPTED`: returns the committed `read_state`, the authoritative remaining
+     `unread_count`, and `advanced` (`false` if a newer cursor was already committed).
+   - `COMMAND_STATUS_REFUSED`: `mark_read.error` is `malformed_input`, `conversation_not_found`, or
+     `message_not_found`.
+4. When the read cursor advances, both participants receive a
+   [`ReadReceiptEvent`](/apis/grpc/communication-v1/#readreceiptevent) on `/receipts`. The reader's sessions
+   receive `reader_unread_count` so badge counts sync across devices; the counterpart receives `read_state`
+   without `reader_unread_count`.

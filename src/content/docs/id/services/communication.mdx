@@ -1,0 +1,230 @@
+---
+title: communication
+description: Chat real-time antara dua principal di kedua sisi sebuah pesanan. communication memiliki percakapan, pesan, dan kursor baca monotonik di PostgreSQL; client melakukan query lewat HTTP melalui gateway dan mengirim atau menerima event live langsung lewat MQTT 5 melalui EMQX.
+sourceHash: "39f22bacd034"
+---
+
+import ServiceCalls from "../../../../components/ServiceCalls.astro";
+import ServiceFacts from "../../../../components/ServiceFacts.astro";
+import ServiceServes from "../../../../components/ServiceServes.astro";
+
+communication memiliki pengiriman pesan langsung dua pihak antara dua principal Kinetix mana pun — biasanya
+pembeli dan penjual, atau pembeli dan kurir — secara opsional terikat pada nomor pesanan. Berbeda dari
+service lain di balik gateway, chat memisahkan pembacaan dan penulisan live di dua transport: HTTP di balik
+gateway membuka percakapan dan mengambil halaman riwayat, sedangkan pesan live, tanda terima baca, dan
+balasan perintah mengalir lewat MQTT 5 melalui broker EMQX 5.9 khusus dengan Protocol Buffers biner dari
+[`communication.v1`](/id/apis/grpc/communication-v1/).
+
+Tabel-tabel di halaman ini dihasilkan dari data terverifikasi yang sama dengan
+[peta sistem](/id/architecture/system-map/), pada commit yang ditautkan dari setiap baris. Prosanya diperiksa
+terhadap communication
+[v1.0.0](https://github.com/WildanFrananda/kinetix-communication-service/tree/b553a6b39850de935fb7588bcfdc71d4cd629fe9)
+dan kontrak
+[v1.15.0](https://github.com/WildanFrananda/kinetix-contracts/tree/f8d79a06aa0579046fc69445488142954ed50bd2),
+rilis yang berjalan di produksi.
+
+## Sekilas
+
+<ServiceFacts service="communication" />
+
+## Apa yang dilayaninya
+
+Lewat HTTP, melalui gateway
+([Routes.pkl](https://github.com/WildanFrananda/kinetix-api-gateway/blob/50f14754c338c1c1d6e735d60a32b58bd3438bd0/config/envoy/Routes.pkl#L334-L335)),
+tiga endpoint di bawah `/api/v1/conversations`
+([CommunicationController.hpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/http/CommunicationController.hpp#L27-L33)):
+
+- `POST /api/v1/conversations` membuka percakapan dengan principal lain (opsional terikat pada nomor
+  pesanan), atau mengembalikan percakapan yang sudah ada secara idempoten.
+- `GET /api/v1/conversations` mendaftar percakapan pemanggil berdasarkan aktivitas terbaru, lengkap dengan
+  hitungan belum dibaca yang otoritatif dan status online lawan bicara.
+- `GET /api/v1/conversations/{conversationId}/messages` mengembalikan riwayat pesan dengan keyset pagination.
+
+Lewat MQTT 5, client tersambung langsung ke EMQX — aplikasi native pada
+`mqtts://api.wildanfrananda.my.id:8883` dan browser pada `wss://api.wildanfrananda.my.id:8084/mqtt` — bukan
+lewat HTTP gateway. EMQX menegakkan TLS 1.2+, memverifikasi access token RS256 dari identity terhadap JWKS
+(mengunci `sub` ke username MQTT dan memutus koneksi saat token kedaluwarsa), serta menerapkan ACL
+per-principal yang menolak secara default. communication tersambung ke listener mutual-TLS internal EMQX
+sebagai consumer perintah berbasis shared subscription sekaligus broadcaster fan-out QoS 1.
+
+communication tidak melayani API gRPC; lihat [Chat](/id/apis/rest/buyer-app/chat/) untuk kontrak lengkap
+client HTTP dan MQTT 5.
+
+<ServiceServes service="communication" />
+
+## Apa yang dipanggilnya
+
+Satu panggilan gRPC keluar: `GetPrincipal` milik identity, lewat mutual TLS dengan deadline terkonfigurasi
+([GrpcPrincipalDirectory.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/grpc/GrpcPrincipalDirectory.cpp#L28)),
+dipanggil hanya ketika membuat percakapan baru untuk memastikan kedua principal benar-benar ada.
+
+Access token tidak pernah diverifikasi dengan memanggil identity lewat gRPC: communication mengambil JWKS
+identity lewat HTTP, menyegarkan kunci di latar belakang serta saat menemukan `kid` tidak dikenal, lalu
+memverifikasi setiap tanda tangan RS256 secara lokal dengan OpenSSL
+([JwksPrincipalAuthenticator.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/auth/JwksPrincipalAuthenticator.cpp#L480-L580)).
+
+<ServiceCalls service="communication" />
+
+## Membuka percakapan dan membaca riwayat
+
+Sebuah percakapan diidentifikasi secara unik oleh pasangan kanonis dua principal yang diurutkan ditambah
+`orderNumber` opsional
+([Conversation.hpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/include/domain/Conversation.hpp#L20-L37),
+[L69-L77](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/include/domain/Conversation.hpp#L69-L77)).
+`OpenConversation` memeriksa percakapan yang sudah ada terlebih dahulu, memastikan kedua principal lewat
+`GetPrincipal` di identity hanya bila belum ada, menolak percakapan dengan diri sendiri lewat
+`400 conversation_with_self`, dan menyelesaikan balapan pembukaan pertama yang bersamaan terhadap unique
+index database dengan mengembalikan baris pemenangnya secara idempoten
+([OpenConversation.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/OpenConversation.cpp#L66-L131)).
+
+Response HTTP menyerialisasi message `communication.v1` sebagai Proto3 JSON dengan
+`always_print_fields_with_no_presence` aktif, sehingga timestamp dan hitungan belum dibaca bertipe `int64`
+selalu muncul sebagai string desimal (termasuk `"0"`), dan `ParseOpenConversationJson` memasang
+`ignore_unknown_fields = false` sehingga field request yang salah eja gagal jelas dengan `400 malformed_input`
+([ChatWire.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/wire/ChatWire.cpp#L87-L115)).
+
+Pembacaan riwayat memakai keyset pagination atas `(sent_at, id)` (`ORDER BY sent_at DESC, id DESC LIMIT ?`),
+lalu membalik urutan halaman di memori sehingga pesan tiba dari terlama ke terbaru dan `nextBefore` menunjuk
+pesan tertua pada potongan tersebut
+([PostgresMessageRepository.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/persistence/PostgresMessageRepository.cpp#L140-L176),
+[CommunicationController.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/http/CommunicationController.cpp#L183-L191)).
+Baik `ListConversations` maupun `ListMessages` memiliki default `50` item dan membatasi `limit` pada `100`
+([ListConversations.hpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/ListConversations.hpp#L18-L20),
+[ListMessages.hpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/ListMessages.hpp#L17-L19)).
+
+Non-peserta yang menanyakan sebuah percakapan menerima `404 conversation_not_found`, identik dengan
+percakapan yang tidak ada, sehingga pemanggil tidak bisa memindai apakah sebuah ID percakapan ada
+([CommunicationController.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/http/CommunicationController.cpp#L27-L32)).
+Saat JWKS identity tidak bisa diambil dan tidak ada kunci cache yang cocok, communication mengembalikan
+`503 dependency_unavailable`, bukan `401 not_authenticated`
+([JwksPrincipalAuthenticator.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/auth/JwksPrincipalAuthenticator.cpp#L439-L478)).
+
+## Chat lewat MQTT 5 (store-first dan manual PUBACK)
+
+`MqttOutboxConsumer` mempertahankan sesi MQTT 5 persisten (`clean_start = false`, masa berlaku sesi 300 detik)
+dengan pengakuan manual (`set_auto_pub_response(false)`) dan men-subscribe empat filter melalui shared
+subscription
+([MqttTopics.hpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttTopics.hpp#L44-L58),
+[MqttOutboxConsumer.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttOutboxConsumer.cpp#L64-L69),
+[L230-L234](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttOutboxConsumer.cpp#L230-L234)):
+
+- `$share/communication/kinetix/communication/principals/+/outbox` — `SendMessageCommand` masuk (maks 16 KiB)
+- `$share/communication/kinetix/communication/principals/+/read` — `MarkReadCommand` masuk (maks 512 B)
+- `$share/communication/$SYS/brokers/+/clients/+/connected` & `.../disconnected` — event lifecycle EMQX untuk
+  pelacakan presence
+
+Setiap perintah masuk mengikuti aturan keamanan yang sama
+([MqttCommandDispatcher.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttCommandDispatcher.cpp#L125-L343)):
+
+1. **Identitas berasal dari topic, tidak pernah dari payload.** ACL EMQX hanya mengizinkan client mem-publish
+   di bawah `sub` JWT terverifikasinya sendiri, sehingga communication mengambil `sender` dan `reader`
+   sepenuhnya dari segmen topic.
+2. **Penulisan idempoten store-first.** `SendMessage` menyisipkan di dalam transaksi PostgreSQL dengan
+   `INSERT ... ON CONFLICT (sender, client_msg_id) DO NOTHING` dan memperbarui
+   `conversations.last_message_at` hanya saat baris baru dibuat
+   ([PostgresMessageRepository.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/persistence/PostgresMessageRepository.cpp#L58-L115)).
+   Pemakaian ulang `client_msg_id` lintas percakapan ditolak dengan `malformed_input`
+   ([SendMessage.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/SendMessage.cpp#L73-L75)).
+3. **Manual PUBACK hanya setelah commit atau penolakan pasti.** Saat PostgreSQL atau dependensi wajib tidak
+   tersedia (`kDependencyUnavailable`), dispatcher mengembalikan `send_puback = false`, menahan `PUBACK`, dan
+   memicu recovery reconnect agar EMQX mengirim ulang perintah QoS 1 yang belum diakui alih-alih menjatuhkannya
+   ([MqttOutboxConsumer.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttOutboxConsumer.cpp#L338-L370)).
+4. **Balasan berkorelasi dan fan-out QoS 1.** Setiap perintah yang diterima atau ditolak pasti mem-publish
+   `CommandReply` biner ke `.../principals/{caller}/replies` sambil mengembalikan MQTT 5 `Correlation Data`
+   milik client (maks 256 B, fallback ke `client_msg_id` atau `client_req_id`). Pengiriman yang diterima
+   di-fan-out sebagai `ChatMessage` QoS 1 ke topic `.../messages` milik kedua peserta (sehingga sesi
+   multi-perangkat pengirim tetap sinkron)
+   ([MqttMessageBroadcaster.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttMessageBroadcaster.cpp#L287-L307)).
+5. **Kursor baca monotonik yang diperkeras.** `MarkConversationRead` memvalidasi bahwa pesan yang dirujuk
+   benar milik percakapan tersebut dan memajukan `conversation_read_states` hanya ketika
+   `(EXCLUDED.last_read_sent_at, EXCLUDED.last_read_message_id)` benar-benar melampaui kursor yang sudah
+   commit. Flag `receipt_pending` memastikan bila fan-out EMQX gagal sesudah kursor maju, pengiriman ulang
+   tetap menyiarkan `ReadReceiptEvent` (dengan `reader_unread_count` ke perangkat lain milik pembaca dan
+   tanpanya ke lawan bicara) sebelum menghapus `receipt_pending`
+   ([PostgresReadStateRepository.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/persistence/PostgresReadStateRepository.cpp#L41-L133),
+   [MarkConversationRead.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/MarkConversationRead.cpp#L62-L96),
+   [MqttMessageBroadcaster.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/mqtt/MqttMessageBroadcaster.cpp#L309-L343)).
+
+## Cache presence dan unread (Redis R4)
+
+Redis menyimpan presence multi-perangkat live dan hitungan belum dibaca di bawah kunci `communication:*`,
+yang hanya diubah lewat skrip Lua atomik
+([RedisPresenceAndUnreadStore.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/cache/RedisPresenceAndUnreadStore.cpp#L18-L108)):
+
+- `communication:presence:{principal}` dan `communication:presence:sessions:{principal}` melacak client ID
+  EMQX aktif per principal dengan TTL 300 detik yang diperpanjang berkala untuk koneksi jangka panjang,
+  sehingga menutup satu perangkat tidak pernah menandai pengguna multi-perangkat sebagai offline.
+- `communication:unread:{principal}:{conversation}` dan `communication:unread_meta:{principal}:{conversation}`
+  menyimpan cache jumlah belum dibaca yang dijaga watermark milidetik monotonik agar pembaruan di luar urutan
+  tidak menimpa state yang lebih baru.
+
+PostgreSQL tetap satu-satunya sumber kebenaran. `ListConversations` menghitung jumlah belum dibaca yang
+otoritatif dari PostgreSQL, menyelaraskan ulang entri Redis yang basi atau hilang, dan turun secara halus
+(`counterpartOnline: false`) melalui circuit breaker per-request bila Redis sementara tidak terjangkau
+([ListConversations.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/ListConversations.cpp#L60-L109)).
+
+## Bagaimana kodenya disusun
+
+communication ditulis dalam C++23 (`std::expected` pada setiap batas yang bisa gagal) di balik arsitektur
+hexagonal ketat:
+
+| Direktori | Isinya |
+| --- | --- |
+| `include/domain/` | tipe nilai header-only (`PrincipalId`, `ConversationId`, `MessageId`, `ClientMessageId`, `OrderNumber`, `MessageBody`), `Conversation`, `Message`, `ReadState`, dan `CommunicationError` — tanpa import library eksternal |
+| `include/ports/` | antarmuka port abstrak murni (`IConversationRepository`, `IMessageRepository`, `IReadStateRepository`, `IPrincipalDirectory`, `IPrincipalAuthenticator`, `IMessageBroadcaster`, `IPresenceAndUnreadStore`, `IClock`, `IIdentifierSource`) |
+| `src/app/` | lima use case (`OpenConversation`, `SendMessage`, `MarkConversationRead`, `ListMessages`, `ListConversations`), diuji terhadap fake in-memory tanpa vcpkg maupun database |
+| `src/adapters/http/` | `CommunicationController`, `HealthController`, `HttpStatus` di Drogon, serta pool `RequestWorkers` berbatas |
+| `src/adapters/mqtt/` | `MqttOutboxConsumer`, `MqttMessageBroadcaster`, `MqttCommandDispatcher`, `MqttTopics`, dan helper mutual-TLS |
+| `src/adapters/auth/` | `JwksPrincipalAuthenticator` (verifikasi RS256 OpenSSL lokal dan penyegaran JWKS latar belakang) |
+| `src/adapters/grpc/` | `GrpcPrincipalDirectory` (`identity.v1.IdentityService/GetPrincipal`) |
+| `src/adapters/persistence/` | repository PostgreSQL TinyORM, connection pool, dan `SqlMigrator` |
+| `src/adapters/cache/` | `RedisPresenceAndUnreadStore` (cache presence dan unread R4 berbasis Lua) |
+| `src/adapters/wire/` | `ChatWire` (codec biner Protobuf dan ProtoJSON `communication.v1`) |
+| `src/adapters/observability/` | counter dan gauge koneksi MQTT dalam format teks Prometheus |
+| `src/main.cpp` | composition root tunggal, plus entry point migrasi skema satu kali jalan `--migrate` |
+
+## Data
+
+PostgreSQL, tiga tabel domain lintas dua migrasi:
+[`conversations` dan `messages`](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/migrations/0001_communication_tables.sql#L1-L36),
+ditambah
+[`conversation_read_states` dan indeks idempotency pesan](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/migrations/0002_idempotency_and_read_state.sql#L1-L29).
+
+- `conversations` menegakkan `first_principal <> second_principal` serta unique index kanonis pada
+  `(LEAST(first_principal, second_principal), GREATEST(first_principal, second_principal), COALESCE(about_order, ''))`.
+- `messages` menegakkan panjang isi setelah trim `1..4000`, indeks keyset `(conversation_id, sent_at DESC, id DESC)`,
+  dan unique `(sender, client_msg_id)` untuk pengiriman idempoten.
+- `conversation_read_states` memakai kunci `(conversation_id, principal_id)` dengan `last_read_message_id`,
+  `last_read_sent_at`, dan `receipt_pending`.
+- `SqlMigrator` berjalan sekali jalan lewat `--migrate` yang diserialisasi di bawah advisory lock PostgreSQL
+  `727801`, mencatat nama berkas yang sudah diterapkan di `schema_migrations`
+  ([SqlMigrator.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/persistence/SqlMigrator.cpp#L21-L125)).
+
+## Siapa boleh melakukan apa
+
+- **Principal mana pun yang sudah masuk** boleh membuka percakapan dengan principal lain yang terdaftar,
+  melihat daftar percakapannya sendiri, mengambil halaman pesan pada percakapan yang ia ikuti, serta
+  publish/subscribe hanya pada topic MQTT miliknya sendiri
+  (`.../principals/{sub}/outbox`, `/read`, `/messages`, `/replies`, `/receipts`).
+- **EMQX** menolak client mana pun yang tanda tangan JWT, `iss`, `aud`, `token_use: access`, masa berlaku,
+  atau `sub == username`-nya gagal, lalu langsung memutus koneksi pada setiap pelanggaran ACL
+  (`no_match = deny`).
+- **communication ↔ EMQX** berjalan khusus lewat listener mutual-TLS internal EMQX, tempat CN sertifikat
+  client memberi izin shared subscription ke topic outbox/read/`$SYS` serta hak publish ke
+  messages/replies/receipts.
+- **communication → identity** menunjukkan sertifikat client SPIFFE miliknya dan hanya diizinkan memanggil
+  `identity.v1.IdentityService/GetPrincipal`; lihat [Siapa yang memanggil?](/id/learn/who-is-calling/).
+
+## Mengoperasikannya
+
+- `/health` menjawab `200 {"status":"ok"}` selama event loop Drogon berjalan.
+- [`/health/ready`](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/http/HealthController.cpp#L29-L57)
+  memeriksa kelima dependensi live (`postgres`, `jwks`, `mqtt_broadcaster`, `mqtt_consumer`, `redis`) dan
+  mengembalikan `503` beserta status boolean per-check bila ada yang bernilai false.
+- [`/metrics`](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/observability/Metrics.cpp#L7-L60)
+  menyajikan counter Prometheus untuk pesan outbox, perintah read, event presence, penolakan worker, error
+  Redis, dan penyegaran JWKS, ditambah gauge `communication_mqtt_connected{role="broadcaster|consumer"}`.
+- Startup bersifat fail-fast ketat: setiap string koneksi wajib, klaim JWT, pengaturan MQTT, dan path PKI
+  divalidasi di muka pada
+  [`Settings::FromEnvironment`](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/system/Settings.cpp#L80-L160)
+  tanpa fallback diam-diam.

@@ -1,0 +1,120 @@
+---
+title: Chat
+description: Membuka percakapan dan membaca riwayat lewat HTTP melalui gateway, lalu mengirim pesan, memajukan kursor baca, dan menerima event real-time langsung lewat MQTT 5 melalui EMQX.
+sidebar:
+  order: 14
+sourceHash: "faa3a625139b"
+---
+
+import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
+
+Chat real-time memakai dua transport sesuai rancangan:
+
+1. **HTTP melalui gateway (`https://api.wildanfrananda.my.id`)** membuka percakapan, mendaftar thread milik
+   pemanggil beserta hitungan belum dibaca dan status online lawan bicara, serta mengambil halaman riwayat
+   pesan.
+2. **MQTT 5 langsung ke EMQX (`mqtts://api.wildanfrananda.my.id:8883` untuk aplikasi native,
+   `wss://api.wildanfrananda.my.id:8084/mqtt` untuk browser)** membawa penulisan live (`SendMessageCommand`,
+   `MarkReadCommand`), balasan berkorelasi (`CommandReply`), dan fan-out real-time (`ChatMessage`,
+   `ReadReceiptEvent`) dalam format biner Protocol Buffers dari
+   [`communication.v1`](/id/apis/grpc/communication-v1/).
+
+Setiap principal yang sudah masuk (pembeli, penjual, kurir, atau admin) memakai endpoint dan kontrak topic
+MQTT yang sama dengan access token RS256 dari identity.
+
+## 1. Membuka atau mengambil percakapan
+
+Panggil `POST /api/v1/conversations` sebelum mengirim pesan pertama dalam sebuah thread. Percakapan bersifat
+unik per pasangan kanonis dua principal dan `orderNumber` opsional, sehingga mengulang panggilan dengan
+`counterpart` dan `orderNumber` yang sama mengembalikan percakapan yang sudah ada (`200 OK`) alih-alih
+membuat duplikat
+([OpenConversation.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/OpenConversation.cpp#L82-L88)).
+
+<RestEndpoint id="communication.openConversation" />
+
+## 2. Mendaftar percakapan
+
+Muat kotak masuk percakapan pemanggil yang diurutkan dari aktivitas pesan terbaru. Setiap entri mencakup
+`unreadCount` yang otoritatif (string desimal sesuai Proto3 JSON), `lastReadMessageId` bila sudah pernah
+disetel, dan status presence live `counterpartOnline`.
+
+<RestEndpoint id="communication.listConversations" />
+
+## 3. Mengambil halaman riwayat pesan
+
+Muat pesan yang sudah ada saat membuka thread atau menggulir ke atas. Pesan pada setiap response tiba dari
+**terlama ke terbaru** sehingga client bisa merender halaman awal langsung dan menyisipkan halaman lebih lama
+di atasnya dengan mengirim kembali kursor `nextBefore` sebagai parameter `before`
+([PostgresMessageRepository.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/persistence/PostgresMessageRepository.cpp#L152-L176)).
+
+<RestEndpoint id="communication.listMessages" />
+
+## 4. Tersambung ke EMQX lewat MQTT 5
+
+Aplikasi mobile native tersambung lewat TLS di port TCP `8883`; browser tersambung lewat WebSocket TLS di
+port `8084` pada path `/mqtt`. Listener TCP dan WebSocket plaintext dinonaktifkan.
+
+| Pengaturan | Nilai |
+| --- | --- |
+| Endpoint native | `mqtts://api.wildanfrananda.my.id:8883` (TLS 1.2 / 1.3) |
+| Endpoint browser | `wss://api.wildanfrananda.my.id:8084/mqtt` (TLS 1.2 / 1.3) |
+| Protokol | MQTT 5.0 |
+| `username` | UUID principal pemanggil (harus cocok dengan klaim `sub` di JWT) |
+| `password` | Access token RS256 dari identity (`token_use: "access"`) |
+| `client_id` | Unik per perangkat/tab (maks 128 karakter) agar presence multi-perangkat melacak tiap sesi |
+| Kedaluwarsa token | EMQX memutus sesi otomatis saat `exp` lewat; perbarui token lewat identity lalu sambung ulang |
+
+### Kontrak topic
+
+Ganti `{principalId}` dengan `sub` JWT milik pemanggil sendiri. EMQX menerapkan ACL deny-by-default:
+mem-publish atau men-subscribe topic milik principal lain langsung memutus koneksi client.
+
+| Arah | Topic | QoS | Payload (`communication.v1` biner Protobuf) |
+| --- | --- | --- | --- |
+| Publish (client → server) | `kinetix/communication/principals/{principalId}/outbox` | 1 | [`SendMessageCommand`](/id/apis/grpc/communication-v1/#sendmessagecommand) (maks 16 KiB) |
+| Publish (client → server) | `kinetix/communication/principals/{principalId}/read` | 1 | [`MarkReadCommand`](/id/apis/grpc/communication-v1/#markreadcommand) (maks 512 B) |
+| Subscribe (server → client) | `kinetix/communication/principals/{principalId}/messages` | 1 | [`ChatMessage`](/id/apis/grpc/communication-v1/#chatmessage) |
+| Subscribe (server → client) | `kinetix/communication/principals/{principalId}/replies` | 1 | [`CommandReply`](/id/apis/grpc/communication-v1/#commandreply) |
+| Subscribe (server → client) | `kinetix/communication/principals/{principalId}/receipts` | 1 | [`ReadReceiptEvent`](/id/apis/grpc/communication-v1/#readreceiptevent) |
+
+Batas rate dan paket broker pada kedua listener publik: ukuran paket MQTT maksimum **24 KiB**, **30 pesan/detik**,
+dan **128 KB/detik** per koneksi.
+
+## 5. Mengirim pesan dan menandai percakapan dibaca
+
+Subscribe ke `/messages`, `/replies`, dan `/receipts` dengan QoS 1 sebelum mem-publish perintah.
+
+### Mengirim pesan
+
+1. Buat `client_msg_id` yang stabil (1–64 karakter ASCII tercetak, misalnya UUIDv4) untuk draf pesan dan
+   pertahankan saat retry.
+2. Serialisasi [`SendMessageCommand`](/id/apis/grpc/communication-v1/#sendmessagecommand) (`conversation_id`,
+   `client_msg_id`, `body` sepanjang 1–4.000 karakter setelah trim) sebagai Protobuf biner.
+3. Publish ke `kinetix/communication/principals/{principalId}/outbox` pada QoS 1, secara opsional memasang
+   MQTT 5 `Correlation Data` (maks 256 byte; bila kosong, communication memakai `client_msg_id`).
+4. Tunggu [`CommandReply`](/id/apis/grpc/communication-v1/#commandreply) pada `/replies` yang cocok dengan
+   `correlation_id`:
+   - `COMMAND_STATUS_ACCEPTED`: `send_message.message` memuat `ChatMessage` yang telah commit, `duplicate`
+     menandakan apakah itu replay dari commit sebelumnya untuk `(sender, client_msg_id)` yang sama, dan
+     `delivered_live` menandakan apakah EMQX mengakui fan-out.
+   - `COMMAND_STATUS_REFUSED`: `send_message.error` membawa kode error mesin (`malformed_input` atau
+     `conversation_not_found`). Jangan ulangi perintah yang ditolak tanpa perubahan.
+5. Kedua peserta (dan seluruh perangkat pengirim yang sedang tersambung) menerima
+   [`ChatMessage`](/id/apis/grpc/communication-v1/#chatmessage) yang telah commit di `/messages`. Deduplikasi
+   pesan yang ditampilkan berdasarkan `id` (atau `client_msg_id`).
+
+### Menandai percakapan dibaca
+
+1. Serialisasi [`MarkReadCommand`](/id/apis/grpc/communication-v1/#markreadcommand) (`conversation_id`,
+   `last_read_message_id`, opsional `client_req_id`) sebagai Protobuf biner.
+2. Publish ke `kinetix/communication/principals/{principalId}/read` pada QoS 1 dengan MQTT 5
+   `Correlation Data` (fallback ke `client_req_id`).
+3. Tunggu `CommandReply.mark_read` pada `/replies`:
+   - `COMMAND_STATUS_ACCEPTED`: mengembalikan `read_state` yang commit, sisa `unread_count` yang otoritatif,
+     dan `advanced` (`false` bila kursor lebih baru sudah ter-commit sebelumnya).
+   - `COMMAND_STATUS_REFUSED`: `mark_read.error` bernilai `malformed_input`, `conversation_not_found`, atau
+     `message_not_found`.
+4. Ketika kursor baca maju, kedua peserta menerima
+   [`ReadReceiptEvent`](/id/apis/grpc/communication-v1/#readreceiptevent) di `/receipts`. Sesi milik pembaca
+   menerima `reader_unread_count` agar angka lencana sinkron di semua perangkat; lawan bicara menerima
+   `read_state` tanpa `reader_unread_count`.

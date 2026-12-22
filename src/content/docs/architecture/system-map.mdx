@@ -15,9 +15,12 @@ box to trace it.
 
 ## Reading the map
 
-**Everything from outside enters through the gateway.** Browsers, integrations and the courier app
-talk only to Kong. Select the gateway to see which services it exposes and on which paths; notification's
-only public route is a handset registering itself, and communication has none at all.
+**Everything from outside enters through the gateway (with one MQTT exception for chat).** Browsers,
+integrations and mobile apps send every HTTP request and event WebSocket through the gateway. Select the
+gateway to see which services it exposes and on which paths; notification's only public route is a handset
+registering itself, and communication exposes `/api/v1/conversations` for opening threads and reading history
+while live chat messages travel directly to EMQX over TLS MQTT 5 on ports `8883` and `8084`
+([communication](/services/communication/)).
 
 **The web apps go through the edge.** The seller web app and the backoffice call only `/bff/` on their own
 hosts, which Kong sends to the edge. The edge keeps their sessions, calls identity directly to sign up, to sign
@@ -54,5 +57,5 @@ see [seal](/services/seal/).
 - Calls made only by one-off data migrations.
 - Traffic inside a single service, such as matching's in-process events, notary's two processes
   approving an epoch between them, or seal asking its sponsor to pay.
-- communication in production. It is built but not deployed; its arrow to identity is the call it makes
-  once it is.
+- Live MQTT 5 broker frames between clients, EMQX, and communication (documented on the
+  [communication](/services/communication/) and [Chat](/apis/rest/buyer-app/chat/) pages).

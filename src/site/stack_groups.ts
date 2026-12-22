@@ -132,9 +132,9 @@ const serviceEntries: readonly StackEntry[] = [
   service("communication", [
     { role: "stack.role.language", techs: [tech("C++23", undefined, "cplusplus")] },
     { role: "stack.role.framework", techs: [tech("Drogon")] },
-    { role: "stack.role.messaging", techs: [tech("mqtt_cpp", "13.2.3")] },
+    { role: "stack.role.messaging", techs: [tech("EMQX", "5.9.0"), tech("mqtt_cpp", "13.2.3")] },
     { role: "stack.role.grpc", techs: [tech("gRPC C++")] },
-    { role: "stack.role.data", techs: [tech("TinyORM", "0.38.1")] },
+    { role: "stack.role.data", techs: [postgres, tech("TinyORM", "0.38.1"), tech("Redis", "7.2", "redis")] },
     { role: "stack.role.tests", techs: [tech("GoogleTest", "1.15.2")] },
     { role: "stack.role.tooling", techs: [tech("CMake", "3.25+"), tech("vcpkg")] }
   ]),

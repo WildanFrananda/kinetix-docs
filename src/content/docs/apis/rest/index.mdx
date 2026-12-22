@@ -34,10 +34,12 @@ not belong to any single endpoint.
 Kinetix answers on four public hosts:
 
 - `api.wildanfrananda.my.id` serves every API endpoint, under `/api/v1/`; identity's public keys, at
-  `/.well-known/jwks.json`; Kong's own two endpoints, `/health` and `/.well-known/security.txt`; and the unified
+  `/.well-known/jwks.json`; Kong's own two endpoints, `/health` and `/.well-known/security.txt`; the unified
   event WebSocket handled by edge, `wss://api.wildanfrananda.my.id/ws/v1/events`, which serves live buyer order
-  tracking directly and relays couriers and sellers to matching's internal socket
-  ([gateway.pkl](https://github.com/WildanFrananda/kinetix-api-gateway/blob/4badbc5eb549e398a9bc99ea538e0e838dbabc1e/config/gateway.pkl#L300-L304),
+  tracking directly and relays couriers and sellers to matching's internal socket; and EMQX's MQTT 5 chat
+  listeners on `mqtts://api.wildanfrananda.my.id:8883` and `wss://api.wildanfrananda.my.id:8084/mqtt`
+  ([Chat](/apis/rest/buyer-app/chat/),
+  [gateway.pkl](https://github.com/WildanFrananda/kinetix-api-gateway/blob/4badbc5eb549e398a9bc99ea538e0e838dbabc1e/config/gateway.pkl#L300-L304),
   [#L572-L584](https://github.com/WildanFrananda/kinetix-api-gateway/blob/4badbc5eb549e398a9bc99ea538e0e838dbabc1e/config/gateway.pkl#L572-L584)).
 - `storage.wildanfrananda.my.id` holds uploaded files. A client sends a file there at a URL a service signed for it;
   the bucket in those URLs is written `example-bucket` in the examples
@@ -85,7 +87,8 @@ route where Kong checks tokens, such a request gets Kong's `401` and never reach
 The token is checked in one of two places:
 
 - **By Kong, then by the service.** On the routes of identity's accounts (`/api/v1/auth`, `/api/v1/users`,
-  `/api/v1/sellers`, `/api/v1/couriers`), matching, payment, the notary's proofs, notification's devices, and
+  `/api/v1/sellers`, `/api/v1/couriers`), matching, payment, the notary's proofs, notification's devices,
+  communication's conversations (`/api/v1/conversations`), and
   seal's courier credentials and predicate writes, Kong checks the signature and the expiry before the request reaches the service. A token it refuses gets one
   of [Kong's answers](#kongs-answers). The service then checks the rest: the audience, the kind of token, the
   role and the owner.
@@ -415,6 +418,10 @@ endpoint links to its service's list. The edge's are in [its own section](#the-e
 ### notification
 
 <RestServiceAnswers service="notification" />
+
+### communication
+
+<RestServiceAnswers service="communication" />
 
 ### seal
 

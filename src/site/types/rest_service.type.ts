@@ -12,5 +12,6 @@ export type RestService =
   | "payment"
   | "notary"
   | "notification"
+  | "communication"
   | "seal"
   | "quantum";
