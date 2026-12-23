@@ -60,7 +60,7 @@
   "service.matching.owns": "Live positions, dispatch, proof of delivery",
   "service.review.owns": "Product reviews, courier ratings",
   "service.notification.owns": "Customer notifications",
-  "service.communication.owns": "Real-time chat",
+  "service.communication.owns": "Real-time chat and active-order voice calling",
   "service.search.owns": "Product search",
   "service.notary.owns": "Proof of liabilities and evidence, anchored on chain",
   "service.edge.owns": "The web apps' sessions, so that no token reaches the browser",

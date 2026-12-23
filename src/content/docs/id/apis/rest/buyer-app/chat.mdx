@@ -1,34 +1,40 @@
 ---
-title: Chat
-description: Membuka percakapan dan membaca riwayat lewat HTTP melalui gateway, lalu mengirim pesan, memajukan kursor baca, dan menerima event real-time langsung lewat MQTT 5 melalui EMQX.
+title: Chat & panggilan suara
+description: Membuka percakapan, membaca riwayat chat dan panggilan, serta menerbitkan kredensial TURN relay-only lewat HTTP melalui gateway, lalu bertukar pesan chat live, tanda terima baca, dan sinyal panggilan suara WebRTC lewat MQTT 5 melalui EMQX.
 sidebar:
   order: 14
-sourceHash: "faa3a625139b"
+sourceHash: "5463383ac13f"
 ---
 
 import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
 
-Chat real-time memakai dua transport sesuai rancangan:
+Chat real-time dan panggilan suara pesanan aktif 1-lawan-1 memakai tiga jalur sesuai rancangan:
 
 1. **HTTP melalui gateway (`https://api.wildanfrananda.my.id`)** membuka percakapan, mendaftar thread milik
-   pemanggil beserta hitungan belum dibaca dan status online lawan bicara, serta mengambil halaman riwayat
-   pesan.
+   pemanggil beserta hitungan belum dibaca dan status online lawan bicara, mengambil halaman riwayat pesan dan
+   panggilan, memulihkan panggilan berdering setelah push wake-up, serta menerbitkan kredensial relay TURN
+   berumur pendek.
 2. **MQTT 5 langsung ke EMQX (`mqtts://api.wildanfrananda.my.id:8883` untuk aplikasi native,
-   `wss://api.wildanfrananda.my.id:8084/mqtt` untuk browser)** membawa penulisan live (`SendMessageCommand`,
-   `MarkReadCommand`), balasan berkorelasi (`CommandReply`), dan fan-out real-time (`ChatMessage`,
-   `ReadReceiptEvent`) dalam format biner Protocol Buffers dari
-   [`communication.v1`](/id/apis/grpc/communication-v1/).
+   `wss://api.wildanfrananda.my.id:8084/mqtt` untuk browser)** membawa penulisan chat live
+   (`SendMessageCommand`, `MarkReadCommand`), pensinyalan panggilan suara (`CallCommand`), balasan berkorelasi
+   (`CommandReply`), dan fan-out real-time (`ChatMessage`, `ReadReceiptEvent`, `CallEvent`) dalam format biner
+   Protocol Buffers dari [`communication.v1`](/id/apis/grpc/communication-v1/).
+3. **Audio WebRTC khusus relay (`turns:turn.wildanfrananda.my.id:443?transport=tcp`,
+   `turn:turn.wildanfrananda.my.id:3478?transport=udp`)** mengalirkan audio Opus DTLS-SRTP terenkripsi
+   end-to-end antar-peer tanpa mengekspos alamat IP kedua pihak dan tanpa perekaman di sisi server.
 
 Setiap principal yang sudah masuk (pembeli, penjual, kurir, atau admin) memakai endpoint dan kontrak topic
-MQTT yang sama dengan access token RS256 dari identity.
+MQTT yang sama dengan access token RS256 dari identity. Panggilan suara mewajibkan percakapan yang terikat
+pada pesanan aktif (`PAID` hingga `DELIVERED`, dengan jendela tenggang 30 menit pasca-pengantaran untuk
+panggilan kurir).
 
 ## 1. Membuka atau mengambil percakapan
 
-Panggil `POST /api/v1/conversations` sebelum mengirim pesan pertama dalam sebuah thread. Percakapan bersifat
-unik per pasangan kanonis dua principal dan `orderNumber` opsional, sehingga mengulang panggilan dengan
-`counterpart` dan `orderNumber` yang sama mengembalikan percakapan yang sudah ada (`200 OK`) alih-alih
+Panggil `POST /api/v1/conversations` sebelum mengirim pesan pertama atau memulai panggilan suara. Percakapan
+bersifat unik per pasangan kanonis dua principal dan `orderNumber` opsional, sehingga mengulang panggilan
+dengan `counterpart` dan `orderNumber` yang sama mengembalikan percakapan yang sudah ada (`200 OK`) alih-alih
 membuat duplikat
-([OpenConversation.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/app/OpenConversation.cpp#L82-L88)).
+([OpenConversation.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/app/OpenConversation.cpp#L82-L88)).
 
 <RestEndpoint id="communication.openConversation" />
 
@@ -45,11 +51,39 @@ disetel, dan status presence live `counterpartOnline`.
 Muat pesan yang sudah ada saat membuka thread atau menggulir ke atas. Pesan pada setiap response tiba dari
 **terlama ke terbaru** sehingga client bisa merender halaman awal langsung dan menyisipkan halaman lebih lama
 di atasnya dengan mengirim kembali kursor `nextBefore` sebagai parameter `before`
-([PostgresMessageRepository.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/persistence/PostgresMessageRepository.cpp#L152-L176)).
+([PostgresMessageRepository.cpp](https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/persistence/PostgresMessageRepository.cpp#L152-L176)).
 
 <RestEndpoint id="communication.listMessages" />
 
-## 4. Tersambung ke EMQX lewat MQTT 5
+## 4. Menerbitkan kredensial TURN untuk panggilan pesanan aktif
+
+Panggil `POST /api/v1/calls/ice-servers` sebelum membuat WebRTC `RTCPeerConnection` (dan ulangi dengan
+`callId` sebelum TTL kredensial 15 menit berakhir bila panggilan berlangsung lebih lama). Teruskan
+`ice.iceServers` ke peer connection dan tegakkan `iceTransportPolicy: "relay"` saat `ice.transportPolicy`
+bernilai `ICE_TRANSPORT_POLICY_RELAY` agar alamat IP peer tidak pernah terekspos.
+
+<RestEndpoint id="communication.mintIceServers" />
+
+## 5. Memeriksa panggilan (pemulihan push wake-up)
+
+Ketika perangkat mobile berada di latar belakang atau mati, communication meminta notification mengirim push
+FCM data-only prioritas tinggi (`type: "call_incoming"` atau `"call_cancelled"`) berisi `call_id`,
+`conversation_id`, `order_number`, `caller_principal_id`, dan `expires_at_ms`. Segera panggil
+`GET /api/v1/calls/{callId}` untuk memastikan panggilan masih berdering serta mengambil `sdpOffer` efemeral
+dari penelepon dan `pendingIceCandidates` awal yang ditampung di Redis sembari perangkat menyambung ulang ke
+EMQX.
+
+<RestEndpoint id="communication.getCall" />
+
+## 6. Mengambil halaman riwayat panggilan
+
+Muat daftar panggilan suara yang sudah berlalu maupun aktif untuk sebuah percakapan. Berbeda dari
+`listMessages`, record panggilan tiba dari **terbaru ke terlama** sehingga log panggilan dapat langsung
+ditampilkan, dan `nextBefore` menunjuk panggilan tertua pada halaman tersebut.
+
+<RestEndpoint id="communication.listCalls" />
+
+## 7. Tersambung ke EMQX lewat MQTT 5
 
 Aplikasi mobile native tersambung lewat TLS di port TCP `8883`; browser tersambung lewat WebSocket TLS di
 port `8084` pada path `/mqtt`. Listener TCP dan WebSocket plaintext dinonaktifkan.
@@ -73,16 +107,18 @@ mem-publish atau men-subscribe topic milik principal lain langsung memutus konek
 | --- | --- | --- | --- |
 | Publish (client → server) | `kinetix/communication/principals/{principalId}/outbox` | 1 | [`SendMessageCommand`](/id/apis/grpc/communication-v1/#sendmessagecommand) (maks 16 KiB) |
 | Publish (client → server) | `kinetix/communication/principals/{principalId}/read` | 1 | [`MarkReadCommand`](/id/apis/grpc/communication-v1/#markreadcommand) (maks 512 B) |
+| Publish (client → server) | `kinetix/communication/principals/{principalId}/call` | 1 | [`CallCommand`](/id/apis/grpc/communication-v1/#callcommand) (maks 16 KiB) |
 | Subscribe (server → client) | `kinetix/communication/principals/{principalId}/messages` | 1 | [`ChatMessage`](/id/apis/grpc/communication-v1/#chatmessage) |
 | Subscribe (server → client) | `kinetix/communication/principals/{principalId}/replies` | 1 | [`CommandReply`](/id/apis/grpc/communication-v1/#commandreply) |
 | Subscribe (server → client) | `kinetix/communication/principals/{principalId}/receipts` | 1 | [`ReadReceiptEvent`](/id/apis/grpc/communication-v1/#readreceiptevent) |
+| Subscribe (server → client) | `kinetix/communication/principals/{principalId}/calls` | 1 | [`CallEvent`](/id/apis/grpc/communication-v1/#callevent) |
 
 Batas rate dan paket broker pada kedua listener publik: ukuran paket MQTT maksimum **24 KiB**, **30 pesan/detik**,
 dan **128 KB/detik** per koneksi.
 
-## 5. Mengirim pesan dan menandai percakapan dibaca
+## 8. Mengirim pesan dan menandai percakapan dibaca
 
-Subscribe ke `/messages`, `/replies`, dan `/receipts` dengan QoS 1 sebelum mem-publish perintah.
+Subscribe ke `/messages`, `/replies`, `/receipts`, dan `/calls` dengan QoS 1 sebelum mem-publish perintah.
 
 ### Mengirim pesan
 
@@ -118,3 +154,46 @@ Subscribe ke `/messages`, `/replies`, dan `/receipts` dengan QoS 1 sebelum mem-p
    [`ReadReceiptEvent`](/id/apis/grpc/communication-v1/#readreceiptevent) di `/receipts`. Sesi milik pembaca
    menerima `reader_unread_count` agar angka lencana sinkron di semua perangkat; lawan bicara menerima
    `read_state` tanpa `reader_unread_count`.
+
+## 9. Memulai dan menjawab panggilan suara
+
+Setiap perintah panggilan berupa [`CallCommand`](/id/apis/grpc/communication-v1/#callcommand) biner yang
+di-publish ke `kinetix/communication/principals/{principalId}/call` pada QoS 1 dengan MQTT 5
+`Correlation Data` (fallback ke `client_req_id`), dijawab lewat `CommandReply.call` (`CallCommandReply`) di
+`/replies`.
+
+### Memulai panggilan (penelepon)
+
+1. Pastikan percakapan terikat pesanan sudah ada (`POST /api/v1/conversations` dengan `orderNumber`), lalu
+   terbitkan kredensial TURN lewat `POST /api/v1/calls/ice-servers`.
+2. Buat WebRTC `RTCPeerConnection` khusus audio (`iceTransportPolicy: "relay"`, track audio Opus, tanpa
+   transceiver video) lalu hasilkan SDP offer khusus audio (communication menolak setiap baris `m=video`
+   dengan `malformed_input`).
+3. Publish `CallCommand.start` (`client_call_id`, `conversation_id`, `caller_session_id`, `sdp_offer`) ke
+   `/call`. Pertahankan `client_call_id` yang sama saat retry.
+4. Tunggu `CommandReply.call` pada `/replies`:
+   - `CALL_COMMAND_STATUS_ACCEPTED`: memuat `CallRecord` yang telah commit (`CALL_STATE_INITIATED`),
+     `duplicate`, dan kredensial `ice` segar.
+   - `CALL_COMMAND_STATUS_REFUSED`: kode error mesin (`malformed_input`, `conversation_not_found`,
+     `call_not_permitted`, `callee_busy`, atau `rate_limited`).
+5. Saat kandidat ICE relay lokal bermunculan, publish `CallCommand.ice_candidate` (`call_id`, `session_id`,
+   `candidate`). Selama penerima belum menjawab, communication menampung hingga 64 kandidat awal di Redis
+   agar perangkat yang dibangunkan push dapat mengambilnya lewat `GET /api/v1/calls/{callId}`.
+
+### Menerima dan menjawab panggilan (penerima)
+
+1. Penerima menerima [`CallEvent`](/id/apis/grpc/communication-v1/#callevent) live
+   (`CALL_EVENT_KIND_INCOMING`, membawa `sdp` dan `expires_at_ms`) di `/calls`, atau push wake-up FCM
+   prioritas tinggi yang diikuti `GET /api/v1/calls/{callId}`.
+2. Publish `CallCommand.ring` (`call_id`, `callee_session_id`) agar penelepon menerima `CALL_EVENT_KIND_RINGING`.
+3. Terbitkan kredensial TURN khusus relay (`POST /api/v1/calls/ice-servers` dengan `conversationId` dan
+   `callId`), terapkan `sdpOffer` remote dan seluruh `pendingIceCandidates`, lalu buat SDP answer khusus
+   audio.
+4. Publish `CallCommand.accept` (`call_id`, `callee_session_id`, `sdp_answer`) — atau `CallCommand.reject`
+   untuk menolak. Menerima panggilan mengirimkan `CALL_EVENT_KIND_ACCEPTED` (berisi SDP answer) ke sesi
+   penelepon dan `CALL_EVENT_KIND_ANSWERED_ELSEWHERE` ke perangkat lain milik penerima agar langsung berhenti
+   berdering.
+5. Salah satu pihak mengakhiri panggilan aktif dengan `CallCommand.end` (`CALL_END_REASON_HANGUP` atau
+   `CALL_END_REASON_FAILED`); penelepon membatalkan panggilan yang masih berdering sebelum diangkat dengan
+   `CallCommand.cancel`. Panggilan yang tidak terjawab otomatis kedaluwarsa menjadi `CALL_STATE_MISSED`
+   setelah **40 detik**, dan panggilan aktif dibatasi maksimum **30 menit** (`CALL_END_REASON_MAX_DURATION`).

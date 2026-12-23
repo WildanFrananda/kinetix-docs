@@ -36,11 +36,14 @@ Kinetix answers on four public hosts:
 - `api.wildanfrananda.my.id` serves every API endpoint, under `/api/v1/`; identity's public keys, at
   `/.well-known/jwks.json`; Kong's own two endpoints, `/health` and `/.well-known/security.txt`; the unified
   event WebSocket handled by edge, `wss://api.wildanfrananda.my.id/ws/v1/events`, which serves live buyer order
-  tracking directly and relays couriers and sellers to matching's internal socket; and EMQX's MQTT 5 chat
-  listeners on `mqtts://api.wildanfrananda.my.id:8883` and `wss://api.wildanfrananda.my.id:8084/mqtt`
-  ([Chat](/apis/rest/buyer-app/chat/),
+  tracking directly and relays couriers and sellers to matching's internal socket; and EMQX's MQTT 5 chat and
+  call-signaling listeners on `mqtts://api.wildanfrananda.my.id:8883` and
+  `wss://api.wildanfrananda.my.id:8084/mqtt` ([Chat & voice calling](/apis/rest/buyer-app/chat/),
   [gateway.pkl](https://github.com/WildanFrananda/kinetix-api-gateway/blob/4badbc5eb549e398a9bc99ea538e0e838dbabc1e/config/gateway.pkl#L300-L304),
   [#L572-L584](https://github.com/WildanFrananda/kinetix-api-gateway/blob/4badbc5eb549e398a9bc99ea538e0e838dbabc1e/config/gateway.pkl#L572-L584)).
+- `turn.wildanfrananda.my.id` serves relay-only WebRTC voice media (`turns:turn.wildanfrananda.my.id:443?transport=tcp`
+  and `turn:turn.wildanfrananda.my.id:3478?transport=udp`) authenticated with short-lived credentials minted via
+  `POST /api/v1/calls/ice-servers` ([Chat & voice calling](/apis/rest/buyer-app/chat/)).
 - `storage.wildanfrananda.my.id` holds uploaded files. A client sends a file there at a URL a service signed for it;
   the bucket in those URLs is written `example-bucket` in the examples
   ([gateway.pkl](https://github.com/WildanFrananda/kinetix-api-gateway/blob/5c31fc4d53c22d0427c72491c2f72bb68c1b5ed7/config/gateway.pkl#L566-L588)).
@@ -88,7 +91,7 @@ The token is checked in one of two places:
 
 - **By Kong, then by the service.** On the routes of identity's accounts (`/api/v1/auth`, `/api/v1/users`,
   `/api/v1/sellers`, `/api/v1/couriers`), matching, payment, the notary's proofs, notification's devices,
-  communication's conversations (`/api/v1/conversations`), and
+  communication's conversations and voice-call endpoints (`/api/v1/conversations`, `/api/v1/calls`), and
   seal's courier credentials and predicate writes, Kong checks the signature and the expiry before the request reaches the service. A token it refuses gets one
   of [Kong's answers](#kongs-answers). The service then checks the rest: the audience, the kind of token, the
   role and the owner.

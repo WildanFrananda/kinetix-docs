@@ -69,8 +69,8 @@ export const restReleases: Readonly<Record<RestService, RestRelease>> = {
   },
   communication: {
     repository: "kinetix-communication-service",
-    tag: "v1.0.0",
-    commit: "b553a6b39850de935fb7588bcfdc71d4cd629fe9"
+    tag: "v1.1.0",
+    commit: "ac1c7b447d80e0922364425dd08845025ce53960"
   },
   seal: {
     repository: "kinetix-seal-service",

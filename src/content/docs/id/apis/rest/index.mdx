@@ -4,7 +4,7 @@ description: Setiap endpoint HTTP yang dipanggil aplikasi Kinetix, dikelompokkan
 sidebar:
   label: Ikhtisar
   order: 0
-sourceHash: "45de5a828403"
+sourceHash: "89a090c1009f"
 ---
 
 import RestEndpoint from "../../../../../components/RestEndpoint.astro";
@@ -38,10 +38,14 @@ Kinetix menjawab di empat host publik:
   `/.well-known/jwks.json`; dua endpoint milik Kong sendiri, `/health` dan `/.well-known/security.txt`;
   WebSocket event terpadu yang ditangani edge, `wss://api.wildanfrananda.my.id/ws/v1/events`, yang melayani pelacakan
   order live untuk pembeli secara langsung sekaligus meneruskan kurir dan seller ke socket internal matching; serta
-  listener chat MQTT 5 milik EMQX pada `mqtts://api.wildanfrananda.my.id:8883` dan
-  `wss://api.wildanfrananda.my.id:8084/mqtt` ([Chat](/id/apis/rest/buyer-app/chat/),
+  listener chat dan pensinyalan panggilan MQTT 5 milik EMQX pada `mqtts://api.wildanfrananda.my.id:8883` dan
+  `wss://api.wildanfrananda.my.id:8084/mqtt` ([Chat & panggilan suara](/id/apis/rest/buyer-app/chat/),
   [gateway.pkl](https://github.com/WildanFrananda/kinetix-api-gateway/blob/4badbc5eb549e398a9bc99ea538e0e838dbabc1e/config/gateway.pkl#L300-L304),
   [#L572-L584](https://github.com/WildanFrananda/kinetix-api-gateway/blob/4badbc5eb549e398a9bc99ea538e0e838dbabc1e/config/gateway.pkl#L572-L584)).
+- `turn.wildanfrananda.my.id` melayani media suara WebRTC khusus relay
+  (`turns:turn.wildanfrananda.my.id:443?transport=tcp` dan
+  `turn:turn.wildanfrananda.my.id:3478?transport=udp`) dengan kredensial berumur pendek yang diterbitkan lewat
+  `POST /api/v1/calls/ice-servers` ([Chat & panggilan suara](/id/apis/rest/buyer-app/chat/)).
 - `storage.wildanfrananda.my.id` menyimpan file yang di-upload. Client mengirim file ke sana di URL yang sudah
   ditandatangani service untuknya; bucket di URL itu ditulis `example-bucket` dalam contoh-contohnya
   ([gateway.pkl](https://github.com/WildanFrananda/kinetix-api-gateway/blob/5c31fc4d53c22d0427c72491c2f72bb68c1b5ed7/config/gateway.pkl#L566-L588)).
@@ -91,7 +95,7 @@ Token diperiksa di salah satu dari dua tempat:
 
 - **Oleh Kong, lalu oleh service.** Pada route akun milik identity (`/api/v1/auth`, `/api/v1/users`,
   `/api/v1/sellers`, `/api/v1/couriers`), matching, payment, proof milik notary, device milik notification,
-  percakapan milik communication (`/api/v1/conversations`), serta
+  percakapan dan panggilan suara milik communication (`/api/v1/conversations`, `/api/v1/calls`), serta
   credential kurir dan penulisan predicate milik seal, Kong memeriksa tanda tangan dan masa berlakunya sebelum request sampai ke service. Token yang ditolaknya
   mendapat salah satu [jawaban Kong](#jawaban-kong). Service lalu memeriksa sisanya: audience, jenis token,
   role dan pemiliknya.

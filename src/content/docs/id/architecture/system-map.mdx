@@ -1,7 +1,7 @@
 ---
 title: Peta sistem
 description: Setiap service, panggilan di antara mereka, dan apa yang masuk dari luar — digambar dari kodenya, dengan setiap panah menautkan baris yang melakukan panggilan itu.
-sourceHash: "8dba13c2f29c"
+sourceHash: "ef2cd6aec76d"
 sidebar:
   order: 1
 ---
@@ -16,12 +16,14 @@ peta ini digambar. Pilih sebuah kotak untuk menelusurinya.
 
 ## Cara membaca peta
 
-**Semua yang datang dari luar masuk lewat gateway (dengan satu pengecualian MQTT untuk chat).** Browser,
-integrasi, dan aplikasi mobile mengirim setiap request HTTP dan WebSocket event melalui gateway. Pilih
-gateway untuk melihat service mana yang dibukanya dan di path apa; satu-satunya rute publik notification
-adalah handset yang mendaftarkan dirinya, dan communication membuka `/api/v1/conversations` untuk membuka
-thread serta membaca riwayat, sementara pesan chat live mengalir langsung ke EMQX lewat TLS MQTT 5 di port
-`8883` dan `8084` ([communication](/id/services/communication/)).
+**Semua yang datang dari luar masuk lewat gateway (dengan transport khusus untuk chat dan panggilan suara).**
+Browser, integrasi, dan aplikasi mobile mengirim setiap request HTTP dan WebSocket event melalui gateway.
+Pilih gateway untuk melihat service mana yang dibukanya dan di path apa; satu-satunya rute publik notification
+adalah handset yang mendaftarkan dirinya, dan communication membuka `/api/v1/conversations` serta
+`/api/v1/calls` untuk membuka thread, membaca riwayat chat dan panggilan, serta menerbitkan kredensial TURN,
+sementara pesan chat dan sinyal panggilan live mengalir langsung ke EMQX lewat TLS MQTT 5 di port `8883` dan
+`8084` dan audio WebRTC di-relay melalui `turn.wildanfrananda.my.id`
+([communication](/id/services/communication/)).
 
 **Web app lewat edge.** Web app penjual dan backoffice hanya memanggil `/bff/` di host mereka sendiri, yang
 diteruskan Kong ke edge. Edge menyimpan sesi mereka, memanggil identity langsung untuk mendaftar, login, dan
@@ -60,5 +62,6 @@ seal membayar fee untuk mencatat bukti tersebut; lihat [seal](/id/services/seal/
 - Panggilan yang hanya dilakukan oleh migrasi data sekali jalan.
 - Lalu lintas di dalam satu service, seperti event in-process milik matching, dua proses notary yang
   saling menyetujui sebuah epoch, atau seal yang meminta sponsornya membayar.
-- Frame broker MQTT 5 live antara client, EMQX, dan communication (didokumentasikan di halaman
-  [communication](/id/services/communication/) dan [Chat](/id/apis/rest/buyer-app/chat/)).
+- Frame broker MQTT 5 live antara client, EMQX, dan communication, serta audio WebRTC DTLS-SRTP khusus relay
+  antar-peer lewat TURN (didokumentasikan di halaman [communication](/id/services/communication/) dan
+  [Chat & panggilan suara](/id/apis/rest/buyer-app/chat/)).

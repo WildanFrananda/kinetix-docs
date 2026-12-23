@@ -1,28 +1,28 @@
 ---
 title: "shipping.v1"
-description: "The shipping.v1 gRPC package in kinetix-contracts 1.15.0: its services, messages and enums."
+description: "The shipping.v1 gRPC package in kinetix-contracts 1.16.0: its services, messages and enums."
 editUrl: false
 ---
 
 <div class="grpc-reference">
 
-Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/v/1.15.0) of kinetix-contracts: [`shipping/v1/shipping.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/shipping/v1/shipping.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
+Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/v/1.16.0) of kinetix-contracts: [`shipping/v1/shipping.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/shipping/v1/shipping.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
 
 ## Services
 
 ### ShippingService
 
-[`shipping/v1/shipping.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/shipping/v1/shipping.proto#L7)
+[`shipping/v1/shipping.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/shipping/v1/shipping.proto#L7)
 
 | RPC | Request → response | Served by | Called by |
 | --- | --- | --- | --- |
-| [`EstimateShippingOptions`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/shipping/v1/shipping.proto#L8) | [`EstimateShippingOptionsRequest`](#estimateshippingoptionsrequest) → [`EstimateShippingOptionsResponse`](#estimateshippingoptionsresponse) | [matching](/services/matching/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/ShippingGrpcClient.cs#L34) |
+| [`EstimateShippingOptions`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/shipping/v1/shipping.proto#L8) | [`EstimateShippingOptionsRequest`](#estimateshippingoptionsrequest) → [`EstimateShippingOptionsResponse`](#estimateshippingoptionsresponse) | [matching](/services/matching/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/ShippingGrpcClient.cs#L34) |
 
 ## Messages
 
 ### EstimateShippingOptionsRequest
 
-[`shipping/v1/shipping.proto:11`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/shipping/v1/shipping.proto#L11)
+[`shipping/v1/shipping.proto:11`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/shipping/v1/shipping.proto#L11)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CourierOption
 
-[`shipping/v1/shipping.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/shipping/v1/shipping.proto#L18)
+[`shipping/v1/shipping.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/shipping/v1/shipping.proto#L18)
 
 | Field | Number | Type | Notes |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### EstimateShippingOptionsResponse
 
-[`shipping/v1/shipping.proto:28`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/shipping/v1/shipping.proto#L28)
+[`shipping/v1/shipping.proto:28`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/shipping/v1/shipping.proto#L28)
 
 | Field | Number | Type |
 | --- | --- | --- |

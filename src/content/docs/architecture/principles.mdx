@@ -31,11 +31,13 @@ unless it is written down as an intended break.
 ## 3. There is one door from outside
 
 Browsers, apps and integrations reach Kinetix over HTTP only through the
-[API gateway](https://github.com/WildanFrananda/kinetix-api-gateway/blob/50f14754c338c1c1d6e735d60a32b58bd3438bd0/config/envoy/Routes.pkl),
+[API gateway](https://github.com/WildanFrananda/kinetix-api-gateway/blob/212299b4c987c62d571f984bc34bc72c98422e92/config/envoy/Routes.pkl),
 which decides which paths are public, which need a token, and how fast a caller may go. A service with
-no route there cannot be reached over HTTP from the internet at all. The sole exception is real-time chat,
-where clients connect directly to EMQX over TLS MQTT 5 (`8883` and `8084`) under the same RS256 JWKS token
-checks and a deny-by-default per-principal ACL ([communication](/services/communication/)).
+no route there cannot be reached over HTTP from the internet at all. Two non-HTTP real-time transports sit
+beside the gateway under the same identity trust model: EMQX over TLS MQTT 5 (`8883` and `8084`) for chat
+and call signaling (RS256 JWKS verification and deny-by-default per-principal ACL), and relay-only TURN
+(`turn.wildanfrananda.my.id`) for active-order WebRTC voice media authenticated with short-lived credentials
+minted by [communication](/services/communication/).
 
 ## 4. Only identity decides who is calling
 

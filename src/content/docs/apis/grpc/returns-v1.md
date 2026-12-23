@@ -1,29 +1,29 @@
 ---
 title: "returns.v1"
-description: "The returns.v1 gRPC package in kinetix-contracts 1.15.0: its services, messages and enums."
+description: "The returns.v1 gRPC package in kinetix-contracts 1.16.0: its services, messages and enums."
 editUrl: false
 ---
 
 <div class="grpc-reference">
 
-Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/v/1.15.0) of kinetix-contracts: [`returns/v1/returns.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/returns/v1/returns.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
+Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/v/1.16.0) of kinetix-contracts: [`returns/v1/returns.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/returns/v1/returns.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
 
 ## Services
 
 ### ReturnService
 
-[`returns/v1/returns.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/returns/v1/returns.proto#L8)
+[`returns/v1/returns.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/returns/v1/returns.proto#L8)
 
 | RPC | Request → response | Served by | Called by |
 | --- | --- | --- | --- |
-| [`SubmitReturnClaim`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/returns/v1/returns.proto#L9) | [`SubmitReturnClaimRequest`](#submitreturnclaimrequest) → [`SubmitReturnClaimResponse`](#submitreturnclaimresponse) | — | — |
-| [`GetReturnStatus`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/returns/v1/returns.proto#L10) | [`GetReturnStatusRequest`](#getreturnstatusrequest) → [`GetReturnStatusResponse`](#getreturnstatusresponse) | — | — |
+| [`SubmitReturnClaim`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/returns/v1/returns.proto#L9) | [`SubmitReturnClaimRequest`](#submitreturnclaimrequest) → [`SubmitReturnClaimResponse`](#submitreturnclaimresponse) | — | — |
+| [`GetReturnStatus`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/returns/v1/returns.proto#L10) | [`GetReturnStatusRequest`](#getreturnstatusrequest) → [`GetReturnStatusResponse`](#getreturnstatusresponse) | — | — |
 
 ## Messages
 
 ### SubmitReturnClaimRequest
 
-[`returns/v1/returns.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/returns/v1/returns.proto#L13)
+[`returns/v1/returns.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/returns/v1/returns.proto#L13)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### SubmitReturnClaimResponse
 
-[`returns/v1/returns.proto:22`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/returns/v1/returns.proto#L22)
+[`returns/v1/returns.proto:22`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/returns/v1/returns.proto#L22)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetReturnStatusRequest
 
-[`returns/v1/returns.proto:30`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/returns/v1/returns.proto#L30)
+[`returns/v1/returns.proto:30`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/returns/v1/returns.proto#L30)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetReturnStatusResponse
 
-[`returns/v1/returns.proto:35`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/returns/v1/returns.proto#L35)
+[`returns/v1/returns.proto:35`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/returns/v1/returns.proto#L35)
 
 | Field | Number | Type |
 | --- | --- | --- |

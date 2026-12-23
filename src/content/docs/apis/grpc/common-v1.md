@@ -1,18 +1,18 @@
 ---
 title: "common.v1"
-description: "The common.v1 gRPC package in kinetix-contracts 1.15.0: its services, messages and enums."
+description: "The common.v1 gRPC package in kinetix-contracts 1.16.0: its services, messages and enums."
 editUrl: false
 ---
 
 <div class="grpc-reference">
 
-Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/v/1.15.0) of kinetix-contracts: [`common/v1/common.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/common/v1/common.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
+Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/v/1.16.0) of kinetix-contracts: [`common/v1/common.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/common/v1/common.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
 
 ## Messages
 
 ### Money
 
-[`common/v1/common.proto:5`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/common/v1/common.proto#L5)
+[`common/v1/common.proto:5`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/common/v1/common.proto#L5)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GeoPoint
 
-[`common/v1/common.proto:46`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/common/v1/common.proto#L46)
+[`common/v1/common.proto:46`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/common/v1/common.proto#L46)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### Address
 
-[`common/v1/common.proto:51`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/common/v1/common.proto#L51)
+[`common/v1/common.proto:51`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/common/v1/common.proto#L51)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### OrderItem
 
-[`common/v1/common.proto:60`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/common/v1/common.proto#L60)
+[`common/v1/common.proto:60`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/common/v1/common.proto#L60)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ErrorDetail
 
-[`common/v1/common.proto:68`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/common/v1/common.proto#L68)
+[`common/v1/common.proto:68`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/common/v1/common.proto#L68)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### IdempotencyKey
 
-[`common/v1/common.proto:74`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/common/v1/common.proto#L74)
+[`common/v1/common.proto:74`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/common/v1/common.proto#L74)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### LogCursor
 
-[`common/v1/common.proto:78`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/common/v1/common.proto#L78)
+[`common/v1/common.proto:78`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/common/v1/common.proto#L78)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### OrderStatus
 
-[`common/v1/common.proto:10`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/common/v1/common.proto#L10)
+[`common/v1/common.proto:10`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/common/v1/common.proto#L10)
 
 | Name | Number |
 | --- | --- |
@@ -104,7 +104,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CourierStatus
 
-[`common/v1/common.proto:26`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/common/v1/common.proto#L26)
+[`common/v1/common.proto:26`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/common/v1/common.proto#L26)
 
 | Name | Number |
 | --- | --- |
@@ -118,7 +118,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ReturnStatus
 
-[`common/v1/common.proto:36`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/common/v1/common.proto#L36)
+[`common/v1/common.proto:36`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/common/v1/common.proto#L36)
 
 | Name | Number |
 | --- | --- |

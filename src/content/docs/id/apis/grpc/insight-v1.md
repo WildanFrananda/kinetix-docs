@@ -1,33 +1,33 @@
 ---
 title: "insight.v1"
-description: "Paket gRPC insight.v1 di kinetix-contracts 1.15.0: service, message, dan enum-nya."
+description: "Paket gRPC insight.v1 di kinetix-contracts 1.16.0: service, message, dan enum-nya."
 editUrl: false
-sourceHash: "0fd2f1c8b3e6"
+sourceHash: "3c910aca3331"
 ---
 
 <div class="grpc-reference">
 
-Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contracts/v/1.15.0) kinetix-contracts: [`insight/v1/insight.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
+Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contracts/v/1.16.0) kinetix-contracts: [`insight/v1/insight.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
 
 ## Service
 
 ### InsightService
 
-[`insight/v1/insight.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L7)
+[`insight/v1/insight.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L7)
 
 | RPC | Request → response | Dilayani oleh | Dipanggil oleh |
 | --- | --- | --- | --- |
-| [`ParseAddress`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L8) | [`ParseAddressRequest`](#parseaddressrequest) → [`ParseAddressResponse`](#parseaddressresponse) | — | — |
-| [`EstimateShippingWeight`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L9) | [`EstimateShippingWeightRequest`](#estimateshippingweightrequest) → [`EstimateShippingWeightResponse`](#estimateshippingweightresponse) | — | — |
-| [`SuggestCategory`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L10) | [`SuggestCategoryRequest`](#suggestcategoryrequest) → [`SuggestCategoryResponse`](#suggestcategoryresponse) | — | — |
-| [`ClassifyReviewEmotion`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L11) | [`ClassifyReviewEmotionRequest`](#classifyreviewemotionrequest) → [`ClassifyReviewEmotionResponse`](#classifyreviewemotionresponse) | — | — |
-| [`ForecastDemand`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L12) | [`ForecastDemandRequest`](#forecastdemandrequest) → [`ForecastDemandResponse`](#forecastdemandresponse) | — | — |
+| [`ParseAddress`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L8) | [`ParseAddressRequest`](#parseaddressrequest) → [`ParseAddressResponse`](#parseaddressresponse) | — | — |
+| [`EstimateShippingWeight`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L9) | [`EstimateShippingWeightRequest`](#estimateshippingweightrequest) → [`EstimateShippingWeightResponse`](#estimateshippingweightresponse) | — | — |
+| [`SuggestCategory`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L10) | [`SuggestCategoryRequest`](#suggestcategoryrequest) → [`SuggestCategoryResponse`](#suggestcategoryresponse) | — | — |
+| [`ClassifyReviewEmotion`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L11) | [`ClassifyReviewEmotionRequest`](#classifyreviewemotionrequest) → [`ClassifyReviewEmotionResponse`](#classifyreviewemotionresponse) | — | — |
+| [`ForecastDemand`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L12) | [`ForecastDemandRequest`](#forecastdemandrequest) → [`ForecastDemandResponse`](#forecastdemandresponse) | — | — |
 
 ## Message
 
 ### ParsedAddress
 
-[`insight/v1/insight.proto:27`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L27)
+[`insight/v1/insight.proto:27`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L27)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ParseAddressRequest
 
-[`insight/v1/insight.proto:39`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L39)
+[`insight/v1/insight.proto:39`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L39)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ParseAddressResponse
 
-[`insight/v1/insight.proto:43`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L43)
+[`insight/v1/insight.proto:43`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L43)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ShippingWeightEstimate
 
-[`insight/v1/insight.proto:52`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L52)
+[`insight/v1/insight.proto:52`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L52)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### EstimateShippingWeightRequest
 
-[`insight/v1/insight.proto:58`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L58)
+[`insight/v1/insight.proto:58`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L58)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### EstimateShippingWeightResponse
 
-[`insight/v1/insight.proto:67`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L67)
+[`insight/v1/insight.proto:67`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L67)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### CategoryCandidate
 
-[`insight/v1/insight.proto:76`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L76)
+[`insight/v1/insight.proto:76`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L76)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### SuggestCategoryRequest
 
-[`insight/v1/insight.proto:82`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L82)
+[`insight/v1/insight.proto:82`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L82)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -123,7 +123,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### SuggestCategoryResponse
 
-[`insight/v1/insight.proto:91`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L91)
+[`insight/v1/insight.proto:91`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L91)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -135,7 +135,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### EmotionScore
 
-[`insight/v1/insight.proto:99`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L99)
+[`insight/v1/insight.proto:99`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L99)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ClassifyReviewEmotionRequest
 
-[`insight/v1/insight.proto:104`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L104)
+[`insight/v1/insight.proto:104`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L104)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ClassifyReviewEmotionResponse
 
-[`insight/v1/insight.proto:108`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L108)
+[`insight/v1/insight.proto:108`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L108)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -167,7 +167,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### DemandForecastPoint
 
-[`insight/v1/insight.proto:119`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L119)
+[`insight/v1/insight.proto:119`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L119)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -179,7 +179,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ForecastDemandRequest
 
-[`insight/v1/insight.proto:127`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L127)
+[`insight/v1/insight.proto:127`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L127)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -194,7 +194,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ForecastDemandResponse
 
-[`insight/v1/insight.proto:138`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L138)
+[`insight/v1/insight.proto:138`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L138)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -209,7 +209,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ScoringOutcome
 
-[`insight/v1/insight.proto:15`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L15)
+[`insight/v1/insight.proto:15`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L15)
 
 | Nama | Nomor |
 | --- | --- |
@@ -219,7 +219,7 @@ Dibuat otomatis dari rilis [1.15.0](https://www.npmjs.com/package/kinetix-contra
 
 ### UnscoredReason
 
-[`insight/v1/insight.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/insight/v1/insight.proto#L21)
+[`insight/v1/insight.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/insight/v1/insight.proto#L21)
 
 | Nama | Nomor |
 | --- | --- |

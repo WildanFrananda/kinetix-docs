@@ -60,7 +60,7 @@
   "service.matching.owns": "Posisi live, dispatch, bukti pengantaran",
   "service.review.owns": "Ulasan produk, rating kurir",
   "service.notification.owns": "Notifikasi pelanggan",
-  "service.communication.owns": "Chat real-time",
+  "service.communication.owns": "Chat real-time dan panggilan suara pesanan aktif",
   "service.search.owns": "Pencarian produk",
   "service.notary.owns": "Proof of liabilities dan evidence, di-anchor di chain",
   "service.edge.owns": "Sesi web app, agar tidak ada token yang sampai ke browser",

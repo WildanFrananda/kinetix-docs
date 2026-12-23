@@ -233,7 +233,31 @@ export const architectureEdges: readonly MapEdge[] = [
     to: "identity",
     kind: "grpc",
     calls: [
-      { operation: "identity.v1.IdentityService/GetPrincipal", source: { label: "GrpcPrincipalDirectory.cpp:28", href: "https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/grpc/GrpcPrincipalDirectory.cpp#L28" } }
+      { operation: "identity.v1.IdentityService/GetPrincipal", source: { label: "GrpcPrincipalDirectory.cpp:28", href: "https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/grpc/GrpcPrincipalDirectory.cpp#L28" } }
+    ]
+  },
+  {
+    from: "communication",
+    to: "order",
+    kind: "grpc",
+    calls: [
+      { operation: "order.v1.OrderService/GetOrderCallContext", source: { label: "GrpcOrderCallAuthorizer.cpp:139", href: "https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/grpc/GrpcOrderCallAuthorizer.cpp#L139" } }
+    ]
+  },
+  {
+    from: "communication",
+    to: "matching",
+    kind: "grpc",
+    calls: [
+      { operation: "fleet.v1.CourierTelemetryService/GetDispatchCallContext", source: { label: "GrpcOrderCallAuthorizer.cpp:173", href: "https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/grpc/GrpcOrderCallAuthorizer.cpp#L173" } }
+    ]
+  },
+  {
+    from: "communication",
+    to: "notification",
+    kind: "grpc",
+    calls: [
+      { operation: "notification.v1.NotificationService/SendCallWakeup", source: { label: "GrpcCallWakeupNotifier.cpp:47", href: "https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/grpc/GrpcCallWakeupNotifier.cpp#L47" } }
     ]
   },
   {

@@ -1,7 +1,7 @@
 ---
 title: Prinsip arsitektur
 description: Delapan aturan yang menjadi dasar Kinetix, kenapa masing-masing ada, dan baris kode yang menegakkannya.
-sourceHash: "a6712dc2a59c"
+sourceHash: "7f539b697f29"
 sidebar:
   order: 2
 ---
@@ -32,12 +32,14 @@ kecuali dicatat sebagai perubahan yang memang disengaja.
 ## 3. Hanya ada satu pintu dari luar
 
 Browser, aplikasi, dan integrasi hanya bisa menjangkau Kinetix lewat HTTP melalui
-[API gateway](https://github.com/WildanFrananda/kinetix-api-gateway/blob/50f14754c338c1c1d6e735d60a32b58bd3438bd0/config/envoy/Routes.pkl),
+[API gateway](https://github.com/WildanFrananda/kinetix-api-gateway/blob/212299b4c987c62d571f984bc34bc72c98422e92/config/envoy/Routes.pkl),
 yang menentukan path mana yang publik, mana yang butuh token, dan seberapa cepat seorang pemanggil boleh
 mengirim. Service yang tidak punya rute di sana sama sekali tidak bisa dijangkau lewat HTTP dari internet.
-Satu-satunya pengecualian adalah chat real-time, tempat client tersambung langsung ke EMQX lewat TLS MQTT 5
-(`8883` dan `8084`) di bawah pemeriksaan token RS256 JWKS yang sama dan ACL per-principal yang menolak secara
-default ([communication](/id/services/communication/)).
+Dua transport real-time non-HTTP berdiri di samping gateway di bawah model kepercayaan identity yang sama:
+EMQX lewat TLS MQTT 5 (`8883` dan `8084`) untuk chat dan pensinyalan panggilan (verifikasi RS256 JWKS serta
+ACL per-principal deny-by-default), dan TURN khusus relay (`turn.wildanfrananda.my.id`) untuk media suara
+WebRTC pesanan aktif dengan kredensial berumur pendek yang diterbitkan oleh
+[communication](/id/services/communication/).
 
 ## 4. Hanya identity yang menentukan siapa pemanggilnya
 

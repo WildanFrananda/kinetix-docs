@@ -15,11 +15,12 @@ box to trace it.
 
 ## Reading the map
 
-**Everything from outside enters through the gateway (with one MQTT exception for chat).** Browsers,
-integrations and mobile apps send every HTTP request and event WebSocket through the gateway. Select the
-gateway to see which services it exposes and on which paths; notification's only public route is a handset
-registering itself, and communication exposes `/api/v1/conversations` for opening threads and reading history
-while live chat messages travel directly to EMQX over TLS MQTT 5 on ports `8883` and `8084`
+**Everything from outside enters through the gateway (with dedicated transports for chat and voice).**
+Browsers, integrations and mobile apps send every HTTP request and event WebSocket through the gateway. Select
+the gateway to see which services it exposes and on which paths; notification's only public route is a handset
+registering itself, and communication exposes `/api/v1/conversations` and `/api/v1/calls` for opening threads,
+reading chat and call history, and minting TURN credentials while live chat and call signals travel directly
+to EMQX over TLS MQTT 5 on ports `8883` and `8084` and WebRTC audio relays through `turn.wildanfrananda.my.id`
 ([communication](/services/communication/)).
 
 **The web apps go through the edge.** The seller web app and the backoffice call only `/bff/` on their own
@@ -57,5 +58,6 @@ see [seal](/services/seal/).
 - Calls made only by one-off data migrations.
 - Traffic inside a single service, such as matching's in-process events, notary's two processes
   approving an epoch between them, or seal asking its sponsor to pay.
-- Live MQTT 5 broker frames between clients, EMQX, and communication (documented on the
-  [communication](/services/communication/) and [Chat](/apis/rest/buyer-app/chat/) pages).
+- Live MQTT 5 broker frames between clients, EMQX, and communication, and relay-only DTLS-SRTP WebRTC audio
+  between peers via TURN (documented on the [communication](/services/communication/) and
+  [Chat & voice calling](/apis/rest/buyer-app/chat/) pages).

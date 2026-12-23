@@ -1,34 +1,34 @@
 ---
 title: "identity.v1"
-description: "The identity.v1 gRPC package in kinetix-contracts 1.15.0: its services, messages and enums."
+description: "The identity.v1 gRPC package in kinetix-contracts 1.16.0: its services, messages and enums."
 editUrl: false
 ---
 
 <div class="grpc-reference">
 
-Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/v/1.15.0) of kinetix-contracts: [`identity/v1/identity.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
+Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/v/1.16.0) of kinetix-contracts: [`identity/v1/identity.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
 
 ## Services
 
 ### IdentityService
 
-[`identity/v1/identity.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L8)
+[`identity/v1/identity.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L8)
 
 | RPC | Request → response | Served by | Called by |
 | --- | --- | --- | --- |
-| [`ResolvePrincipal`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L9) | [`ResolvePrincipalRequest`](#resolveprincipalrequest) → [`ResolvePrincipalResponse`](#resolveprincipalresponse) | [identity](/services/identity/) | — |
-| [`GetPrincipal`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L10) | [`GetPrincipalRequest`](#getprincipalrequest) → [`GetPrincipalResponse`](#getprincipalresponse) | [identity](/services/identity/) | [communication](https://github.com/WildanFrananda/kinetix-communication-service/blob/b553a6b39850de935fb7588bcfdc71d4cd629fe9/src/adapters/grpc/GrpcPrincipalDirectory.cpp#L28) |
-| [`GetUserProfile`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L11) | [`GetUserProfileRequest`](#getuserprofilerequest) → [`GetUserProfileResponse`](#getuserprofileresponse) | [identity](/services/identity/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/IdentityAddressDirectory.cs#L55), [notification](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcIdentityRecipientDirectory.scala#L20) |
-| [`GetMerchantInfo`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L12) | [`GetMerchantInfoRequest`](#getmerchantinforequest) → [`GetMerchantInfoResponse`](#getmerchantinforesponse) | [identity](/services/identity/) | [catalog](https://github.com/WildanFrananda/kinetix-catalog-service/blob/ab557c90cb3230221c5a504def11fa7df26a6f7a/core/infrastructure/grpc/identity_client.py#L54), [pricing](https://github.com/WildanFrananda/kinetix-pricing-service/blob/0ed7db4cd6fb8d40375cab26dd7ac56ebce16a8a/src/clients/identity_merchant_directory.rs#L35), [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/IdentityAddressDirectory.cs#L20), [warehouse](https://github.com/WildanFrananda/kinetix-warehouse-service/blob/07fc2707413de029830bd1364e722a41b8285d81/app/clients/identity/grpc_client.rb#L41) |
-| [`GetCourierStanding`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L13) | [`GetCourierStandingRequest`](#getcourierstandingrequest) → [`GetCourierStandingResponse`](#getcourierstandingresponse) | [identity](/services/identity/) | [matching](https://github.com/WildanFrananda/kinetix-matching-service/blob/461281a718a31994f8697198c469b041dd62128f/lib/kinetix_matching/clients/identity_grpc.ex#L56) |
-| [`ValidateToken`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L14) | [`ValidateTokenRequest`](#validatetokenrequest) → [`ValidateTokenResponse`](#validatetokenresponse) | [identity](/services/identity/) | — |
-| [`MerchantsChangedSince`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L15) | [`MerchantsChangedSinceRequest`](#merchantschangedsincerequest) → [`MerchantsChangedSinceResponse`](#merchantschangedsinceresponse) | [identity](/services/identity/) | [search](https://github.com/WildanFrananda/kinetix-search-service/blob/ba054100e0e91fd9640842c0035b514d923f674e/internal/identityclient/client.go#L54) |
+| [`ResolvePrincipal`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L9) | [`ResolvePrincipalRequest`](#resolveprincipalrequest) → [`ResolvePrincipalResponse`](#resolveprincipalresponse) | [identity](/services/identity/) | — |
+| [`GetPrincipal`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L10) | [`GetPrincipalRequest`](#getprincipalrequest) → [`GetPrincipalResponse`](#getprincipalresponse) | [identity](/services/identity/) | [communication](https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/grpc/GrpcPrincipalDirectory.cpp#L28) |
+| [`GetUserProfile`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L11) | [`GetUserProfileRequest`](#getuserprofilerequest) → [`GetUserProfileResponse`](#getuserprofileresponse) | [identity](/services/identity/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/IdentityAddressDirectory.cs#L55), [notification](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcIdentityRecipientDirectory.scala#L20) |
+| [`GetMerchantInfo`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L12) | [`GetMerchantInfoRequest`](#getmerchantinforequest) → [`GetMerchantInfoResponse`](#getmerchantinforesponse) | [identity](/services/identity/) | [catalog](https://github.com/WildanFrananda/kinetix-catalog-service/blob/ab557c90cb3230221c5a504def11fa7df26a6f7a/core/infrastructure/grpc/identity_client.py#L54), [pricing](https://github.com/WildanFrananda/kinetix-pricing-service/blob/0ed7db4cd6fb8d40375cab26dd7ac56ebce16a8a/src/clients/identity_merchant_directory.rs#L35), [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/IdentityAddressDirectory.cs#L20), [warehouse](https://github.com/WildanFrananda/kinetix-warehouse-service/blob/07fc2707413de029830bd1364e722a41b8285d81/app/clients/identity/grpc_client.rb#L41) |
+| [`GetCourierStanding`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L13) | [`GetCourierStandingRequest`](#getcourierstandingrequest) → [`GetCourierStandingResponse`](#getcourierstandingresponse) | [identity](/services/identity/) | [matching](https://github.com/WildanFrananda/kinetix-matching-service/blob/461281a718a31994f8697198c469b041dd62128f/lib/kinetix_matching/clients/identity_grpc.ex#L56) |
+| [`ValidateToken`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L14) | [`ValidateTokenRequest`](#validatetokenrequest) → [`ValidateTokenResponse`](#validatetokenresponse) | [identity](/services/identity/) | — |
+| [`MerchantsChangedSince`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L15) | [`MerchantsChangedSinceRequest`](#merchantschangedsincerequest) → [`MerchantsChangedSinceResponse`](#merchantschangedsinceresponse) | [identity](/services/identity/) | [search](https://github.com/WildanFrananda/kinetix-search-service/blob/ba054100e0e91fd9640842c0035b514d923f674e/internal/identityclient/client.go#L54) |
 
 ## Messages
 
 ### ServiceLocalId
 
-[`identity/v1/identity.proto:27`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L27)
+[`identity/v1/identity.proto:27`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L27)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ResolvePrincipalRequest
 
-[`identity/v1/identity.proto:32`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L32)
+[`identity/v1/identity.proto:32`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L32)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ResolvePrincipalResponse
 
-[`identity/v1/identity.proto:36`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L36)
+[`identity/v1/identity.proto:36`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L36)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetPrincipalRequest
 
-[`identity/v1/identity.proto:43`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L43)
+[`identity/v1/identity.proto:43`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L43)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetPrincipalResponse
 
-[`identity/v1/identity.proto:47`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L47)
+[`identity/v1/identity.proto:47`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L47)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetUserProfileRequest
 
-[`identity/v1/identity.proto:55`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L55)
+[`identity/v1/identity.proto:55`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L55)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetUserProfileResponse
 
-[`identity/v1/identity.proto:59`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L59)
+[`identity/v1/identity.proto:59`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L59)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -101,7 +101,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetMerchantInfoRequest
 
-[`identity/v1/identity.proto:73`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L73)
+[`identity/v1/identity.proto:73`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L73)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetMerchantInfoResponse
 
-[`identity/v1/identity.proto:77`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L77)
+[`identity/v1/identity.proto:77`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L77)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ValidateTokenRequest
 
-[`identity/v1/identity.proto:98`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L98)
+[`identity/v1/identity.proto:98`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L98)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -133,7 +133,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ValidateTokenResponse
 
-[`identity/v1/identity.proto:102`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L102)
+[`identity/v1/identity.proto:102`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L102)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### MerchantCursor
 
-[`identity/v1/identity.proto:109`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L109)
+[`identity/v1/identity.proto:109`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L109)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### MerchantRecord
 
-[`identity/v1/identity.proto:115`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L115)
+[`identity/v1/identity.proto:115`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L115)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -166,7 +166,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### MerchantsChangedSinceRequest
 
-[`identity/v1/identity.proto:123`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L123)
+[`identity/v1/identity.proto:123`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L123)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -175,7 +175,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### MerchantsChangedSinceResponse
 
-[`identity/v1/identity.proto:128`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L128)
+[`identity/v1/identity.proto:128`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L128)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -186,7 +186,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetCourierStandingRequest
 
-[`identity/v1/identity.proto:142`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L142)
+[`identity/v1/identity.proto:142`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L142)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -194,7 +194,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetCourierStandingResponse
 
-[`identity/v1/identity.proto:146`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L146)
+[`identity/v1/identity.proto:146`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L146)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -209,7 +209,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### PrincipalKind
 
-[`identity/v1/identity.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L18)
+[`identity/v1/identity.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L18)
 
 | Name | Number |
 | --- | --- |
@@ -222,7 +222,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### MerchantStatus
 
-[`identity/v1/identity.proto:90`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L90)
+[`identity/v1/identity.proto:90`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L90)
 
 | Name | Number |
 | --- | --- |
@@ -234,7 +234,7 @@ Generated from release [1.15.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CourierStatus
 
-[`identity/v1/identity.proto:135`](https://github.com/WildanFrananda/kinetix-contracts/blob/f8d79a06aa0579046fc69445488142954ed50bd2/proto/identity/v1/identity.proto#L135)
+[`identity/v1/identity.proto:135`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/identity/v1/identity.proto#L135)
 
 | Name | Number |
 | --- | --- |
