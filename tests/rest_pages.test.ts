@@ -5,6 +5,7 @@ import { bff } from "../src/site/rest/bff";
 import { restAnswers } from "../src/site/rest/rest_answers";
 import { restAwaitingPage } from "../src/site/rest/rest_awaiting_page";
 import { restEndpoint, restEndpoints } from "../src/site/rest/rest_endpoints";
+import { protocolChannels, protocolMessages } from "../src/site/rest/rest_protocols";
 import { restSocketMessages, restSockets } from "../src/site/rest/rest_sockets";
 import type { RestWebApp } from "../src/site/types/rest_web_app.type";
 
@@ -33,6 +34,12 @@ function rendered(path: string): string[] {
 
 function sockets(path: string): string[] {
   const pattern = /<RestSocket(Message)? id="([^"]+)" \/>/g;
+
+  return [...readFileSync(path, "utf8").matchAll(pattern)].map((match) => match[2]!);
+}
+
+function protocols(path: string): string[] {
+  const pattern = /<Protocol(Channel|Message) id="([^"]+)" \/>/g;
 
   return [...readFileSync(path, "utf8").matchAll(pattern)].map((match) => match[2]!);
 }
@@ -72,6 +79,13 @@ describe("REST pages", () => {
   test("every socket and socket message is on at least one page", () => {
     const named = new Set(englishPages.flatMap((page) => sockets(page)));
     const ids = [...restSockets.map((socket) => socket.id), ...restSocketMessages.map((message) => message.id)];
+
+    expect(ids.filter((id) => !named.has(id))).toEqual([]);
+  });
+
+  test("every protocol channel and message is on at least one page", () => {
+    const named = new Set(englishPages.flatMap((page) => protocols(page)));
+    const ids = [...protocolChannels.map((channel) => channel.id), ...protocolMessages.map((message) => message.id)];
 
     expect(ids.filter((id) => !named.has(id))).toEqual([]);
   });
@@ -131,6 +145,7 @@ describe("REST pages", () => {
       expect(existsSync(twin)).toBe(true);
       expect(rendered(twin)).toEqual(rendered(page));
       expect(sockets(twin)).toEqual(sockets(page));
+      expect(protocols(twin)).toEqual(protocols(page));
       expect(mentions(twin, "RestServiceAnswers", "service")).toEqual(
         mentions(page, "RestServiceAnswers", "service")
       );

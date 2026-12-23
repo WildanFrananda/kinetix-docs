@@ -1,10 +1,12 @@
 ---
 title: Chat & voice calling
-description: Open conversations, read chat and call history, and mint relay-only TURN credentials over HTTP through the gateway, then exchange live chat messages, read receipts, and WebRTC voice call signals over MQTT 5 through EMQX.
+description: Open conversations, read chat and call history, and mint relay-only TURN credentials over HTTP through the gateway, then exchange live chat messages, read receipts, and WebRTC voice call signals over MQTT 5 through EMQX and stream relay-only DTLS-SRTP audio over TURN.
 sidebar:
   order: 14
 ---
 
+import ProtocolChannel from "../../../../../components/ProtocolChannel.astro";
+import ProtocolMessage from "../../../../../components/ProtocolMessage.astro";
 import RestEndpoint from "../../../../../components/RestEndpoint.astro";
 
 Real-time chat and 1-on-1 active-order voice calling use three planes by design:
@@ -21,7 +23,7 @@ Real-time chat and 1-on-1 active-order voice calling use three planes by design:
    `turn:turn.wildanfrananda.my.id:3478?transport=udp`)** carries end-to-end encrypted DTLS-SRTP Opus audio
    between peers without exposing either party's IP address and with zero server-side recording.
 
-Any signed-in principal (buyer, seller, courier, or admin) uses the same endpoints and MQTT topic contract with
+Any signed-in principal (buyer, seller, courier, or admin) uses the same endpoints and protocol cards with
 their identity RS256 access token. Voice calling additionally requires an order-scoped conversation on an
 active order (`PAID` through `DELIVERED`, with a 30-minute post-delivery grace window for courier calls).
 
@@ -80,110 +82,45 @@ Load past and active voice calls for a conversation. Unlike `listMessages`, call
 ## 7. Connect to EMQX over MQTT 5
 
 Native mobile apps connect over TLS on TCP port `8883`; browsers connect over TLS WebSocket on port `8084`
-at path `/mqtt`. Plaintext TCP and WebSocket listeners are disabled.
+at path `/mqtt`. Subscribe to `/messages`, `/replies`, `/receipts`, and `/calls` at QoS 1 before publishing
+any command.
 
-| Setting | Value |
-| --- | --- |
-| Native endpoint | `mqtts://api.wildanfrananda.my.id:8883` (TLS 1.2 / 1.3) |
-| Browser endpoint | `wss://api.wildanfrananda.my.id:8084/mqtt` (TLS 1.2 / 1.3) |
-| Protocol | MQTT 5.0 |
-| `username` | Caller's principal UUID (must match the JWT `sub` claim) |
-| `password` | Identity RS256 access token (`token_use: "access"`) |
-| `client_id` | Unique per device/tab (max 128 chars) so multi-device presence tracks each session |
-| Token expiry | EMQX disconnects the session automatically when `exp` passes; refresh the token via identity and reconnect |
+<ProtocolChannel id="communication.mqttBroker" />
 
-### Topic contract
+## 8. Send messages and mark conversations read (MQTT 5)
 
-Replace `{principalId}` with the caller's own JWT `sub`. EMQX enforces a deny-by-default ACL: publishing to or
-subscribing to any other principal's topic immediately disconnects the client.
+Replace `{principalId}` with the caller's own verified JWT `sub`. Every payload on the wire is binary
+Protobuf from [`communication.v1`](/apis/grpc/communication-v1/) (shown below in ProtoJSON view for
+readability).
 
-| Direction | Topic | QoS | Payload (`communication.v1` binary Protobuf) |
-| --- | --- | --- | --- |
-| Publish (client → server) | `kinetix/communication/principals/{principalId}/outbox` | 1 | [`SendMessageCommand`](/apis/grpc/communication-v1/#sendmessagecommand) (max 16 KiB) |
-| Publish (client → server) | `kinetix/communication/principals/{principalId}/read` | 1 | [`MarkReadCommand`](/apis/grpc/communication-v1/#markreadcommand) (max 512 B) |
-| Publish (client → server) | `kinetix/communication/principals/{principalId}/call` | 1 | [`CallCommand`](/apis/grpc/communication-v1/#callcommand) (max 16 KiB) |
-| Subscribe (server → client) | `kinetix/communication/principals/{principalId}/messages` | 1 | [`ChatMessage`](/apis/grpc/communication-v1/#chatmessage) |
-| Subscribe (server → client) | `kinetix/communication/principals/{principalId}/replies` | 1 | [`CommandReply`](/apis/grpc/communication-v1/#commandreply) |
-| Subscribe (server → client) | `kinetix/communication/principals/{principalId}/receipts` | 1 | [`ReadReceiptEvent`](/apis/grpc/communication-v1/#readreceiptevent) |
-| Subscribe (server → client) | `kinetix/communication/principals/{principalId}/calls` | 1 | [`CallEvent`](/apis/grpc/communication-v1/#callevent) |
+<ProtocolMessage id="communication.mqttBroker.sendMessage" />
 
-Broker rate and packet limits on both public listeners: **24 KiB** maximum MQTT packet size, **30 messages/s**,
-and **128 KB/s** per connection.
+<ProtocolMessage id="communication.mqttBroker.markRead" />
 
-## 8. Send messages and mark conversations read
+<ProtocolMessage id="communication.mqttBroker.messages" />
 
-Subscribe to `/messages`, `/replies`, `/receipts`, and `/calls` at QoS 1 before publishing commands.
+<ProtocolMessage id="communication.mqttBroker.receipts" />
 
-### Sending a message
+<ProtocolMessage id="communication.mqttBroker.replies" />
 
-1. Generate a stable `client_msg_id` (1–64 printable ASCII characters, for example a UUIDv4) for the draft and
-   keep it across retries.
-2. Serialize a [`SendMessageCommand`](/apis/grpc/communication-v1/#sendmessagecommand) (`conversation_id`,
-   `client_msg_id`, `body` of 1–4,000 trimmed characters) as binary Protobuf.
-3. Publish to `kinetix/communication/principals/{principalId}/outbox` at QoS 1, optionally setting MQTT 5
-   `Correlation Data` (up to 256 bytes; if omitted, communication falls back to `client_msg_id`).
-4. Await [`CommandReply`](/apis/grpc/communication-v1/#commandreply) on `/replies` matching `correlation_id`:
-   - `COMMAND_STATUS_ACCEPTED`: `send_message.message` carries the committed `ChatMessage`, `duplicate` says
-     whether it replayed an earlier commit for the same `(sender, client_msg_id)`, and `delivered_live` says
-     whether EMQX acknowledged the fan-out.
-   - `COMMAND_STATUS_REFUSED`: `send_message.error` carries the machine error code (`malformed_input` or
-     `conversation_not_found`). Do not retry refused commands unchanged.
-5. Both participants (and all of the sender's connected devices) receive the committed
-   [`ChatMessage`](/apis/grpc/communication-v1/#chatmessage) on `/messages`. Deduplicate rendered messages by
-   `id` (or `client_msg_id`).
+## 9. Place and answer a voice call (MQTT 5 + relay-only TURN)
 
-### Marking a conversation read
+Signaling travels over `/call` (publish) and `/calls` (subscribe) with bounded MQTT 5 expiry intervals, while
+audio-only Opus media flows end-to-end encrypted through the TURN relay.
 
-1. Serialize a [`MarkReadCommand`](/apis/grpc/communication-v1/#markreadcommand) (`conversation_id`,
-   `last_read_message_id`, optional `client_req_id`) as binary Protobuf.
-2. Publish to `kinetix/communication/principals/{principalId}/read` at QoS 1 with MQTT 5 `Correlation Data`
-   (falling back to `client_req_id`).
-3. Await `CommandReply.mark_read` on `/replies`:
-   - `COMMAND_STATUS_ACCEPTED`: returns the committed `read_state`, the authoritative remaining
-     `unread_count`, and `advanced` (`false` if a newer cursor was already committed).
-   - `COMMAND_STATUS_REFUSED`: `mark_read.error` is `malformed_input`, `conversation_not_found`, or
-     `message_not_found`.
-4. When the read cursor advances, both participants receive a
-   [`ReadReceiptEvent`](/apis/grpc/communication-v1/#readreceiptevent) on `/receipts`. The reader's sessions
-   receive `reader_unread_count` so badge counts sync across devices; the counterpart receives `read_state`
-   without `reader_unread_count`.
+1. **Caller:** ensure an order-scoped conversation exists (`POST /api/v1/conversations` with `orderNumber`),
+   mint TURN credentials (`POST /api/v1/calls/ice-servers`), build an audio-only SDP offer with
+   `iceTransportPolicy: "relay"`, publish `CallCommand.start` to `/call`, and trickle relay candidates with
+   `CallCommand.ice_candidate`.
+2. **Callee:** receive `CALL_EVENT_KIND_INCOMING` on `/calls` (or recover via `GET /api/v1/calls/{callId}`
+   after an FCM wake-up push), publish `CallCommand.ring`, mint TURN credentials with `callId`, apply the
+   caller's offer and any `pendingIceCandidates`, and publish `CallCommand.accept` (or `CallCommand.reject`).
+3. **Teardown:** end an active call with `CallCommand.end` or abort while ringing with `CallCommand.cancel`.
+   Unanswered calls expire to `CALL_STATE_MISSED` after **40 seconds**, and active calls end at **30 minutes**
+   (`CALL_END_REASON_MAX_DURATION`).
 
-## 9. Place and answer a voice call
+<ProtocolMessage id="communication.mqttBroker.callCommand" />
 
-Every call command is a binary [`CallCommand`](/apis/grpc/communication-v1/#callcommand) published to
-`kinetix/communication/principals/{principalId}/call` at QoS 1 with MQTT 5 `Correlation Data` (falling back
-to `client_req_id`), answered with `CommandReply.call` (`CallCommandReply`) on `/replies`.
+<ProtocolMessage id="communication.mqttBroker.calls" />
 
-### Starting a call (caller)
-
-1. Ensure an order-scoped conversation exists (`POST /api/v1/conversations` with `orderNumber`), then mint
-   TURN credentials via `POST /api/v1/calls/ice-servers`.
-2. Create an audio-only WebRTC `RTCPeerConnection` (`iceTransportPolicy: "relay"`, Opus audio track, no video
-   transceiver) and produce an audio-only SDP offer (communication rejects any `m=video` line with
-   `malformed_input`).
-3. Publish `CallCommand.start` (`client_call_id`, `conversation_id`, `caller_session_id`, `sdp_offer`) to
-   `/call`. Keep `client_call_id` stable across retries.
-4. Await `CommandReply.call` on `/replies`:
-   - `CALL_COMMAND_STATUS_ACCEPTED`: carries the committed `CallRecord` (`CALL_STATE_INITIATED`), `duplicate`,
-     and fresh `ice` credentials.
-   - `CALL_COMMAND_STATUS_REFUSED`: machine error (`malformed_input`, `conversation_not_found`,
-     `call_not_permitted`, `callee_busy`, or `rate_limited`).
-5. As local relay ICE candidates trickle in, publish `CallCommand.ice_candidate` (`call_id`, `session_id`,
-   `candidate`). While the callee has not yet answered, communication buffers up to 64 early candidates in
-   Redis so push-woken handsets receive them via `GET /api/v1/calls/{callId}`.
-
-### Receiving and answering a call (callee)
-
-1. The callee receives either a live [`CallEvent`](/apis/grpc/communication-v1/#callevent)
-   (`CALL_EVENT_KIND_INCOMING`, carrying `sdp` and `expires_at_ms`) on `/calls`, or a high-priority FCM push
-   wake-up followed by `GET /api/v1/calls/{callId}`.
-2. Publish `CallCommand.ring` (`call_id`, `callee_session_id`) so the caller sees `CALL_EVENT_KIND_RINGING`.
-3. Mint relay-only TURN credentials (`POST /api/v1/calls/ice-servers` with `conversationId` and `callId`),
-   apply the caller's remote `sdpOffer` and any `pendingIceCandidates`, and create an audio-only SDP answer.
-4. Publish `CallCommand.accept` (`call_id`, `callee_session_id`, `sdp_answer`) — or `CallCommand.reject` to
-   decline. Accepting delivers `CALL_EVENT_KIND_ACCEPTED` (with the SDP answer) to the caller's session and
-   `CALL_EVENT_KIND_ANSWERED_ELSEWHERE` to the callee's other devices so they stop ringing immediately.
-5. Either party ends an active call with `CallCommand.end` (`CALL_END_REASON_HANGUP` or
-   `CALL_END_REASON_FAILED`); the caller aborts a ringing call before pickup with `CallCommand.cancel`.
-   Unanswered calls automatically time out to `CALL_STATE_MISSED` after **40 seconds**, and active calls are
-   capped at **30 minutes** (`CALL_END_REASON_MAX_DURATION`).
+<ProtocolChannel id="communication.turnRelay" />

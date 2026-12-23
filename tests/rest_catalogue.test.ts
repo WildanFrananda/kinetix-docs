@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { restAnswers } from "../src/site/rest/rest_answers";
 import { restEndpoints } from "../src/site/rest/rest_endpoints";
+import { protocolChannels, protocolMessages } from "../src/site/rest/rest_protocols";
 import { restSocketMessages, restSockets } from "../src/site/rest/rest_sockets";
 
 const root = join(import.meta.dir, "../src/catalogue/rest");
@@ -41,6 +42,25 @@ function usedKeys(): Set<string> {
   for (const message of restSocketMessages) {
     keys.add(message.summary);
     message.replies.forEach((reply) => keys.add(reply.when));
+  }
+
+  for (const channel of protocolChannels) {
+    keys.add(channel.summary);
+    keys.add(channel.transport);
+    keys.add(channel.access);
+    if (channel.limits !== undefined) {
+      keys.add(channel.limits);
+    }
+    channel.fields.forEach((field) => keys.add(field.rule));
+    channel.snippets.forEach((snippet) => keys.add(snippet.title));
+    channel.outcomes.forEach((outcome) => keys.add(outcome.when));
+  }
+
+  for (const message of protocolMessages) {
+    keys.add(message.summary);
+    keys.add(message.delivery);
+    message.fields.forEach((field) => keys.add(field.rule));
+    message.outcomes.forEach((outcome) => keys.add(outcome.when));
   }
 
   return keys;

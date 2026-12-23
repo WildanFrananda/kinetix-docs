@@ -1,0 +1,101 @@
+---
+import { Code } from "@astrojs/starlight/components";
+import "../styles/rest.css";
+import { localeOf } from "../diagrams/engine/locale_of";
+import { messagePayload } from "../site/rest/message_payload";
+import { directionTone } from "../site/rest/protocol_tone";
+import { releaseTree } from "../site/rest/release_tree";
+import { restCatalogueFor } from "../site/rest/rest_catalogue";
+import { protocolMessage } from "../site/rest/rest_protocols";
+import { restReleases } from "../site/rest/rest_releases";
+import { servicePage } from "../site/rest/service_page";
+import type { ProtocolMessageProps } from "../site/types/protocol_message_props.type";
+import RestFields from "./RestFields.astro";
+import RestText from "./RestText.astro";
+
+type Props = ProtocolMessageProps;
+
+const { id } = Astro.props;
+const locale = localeOf(Astro.locals.starlightRoute.entryMeta.lang);
+const text = restCatalogueFor(locale);
+const prefix = locale === "en" ? "" : `/${locale}`;
+const message = protocolMessage(id);
+const release = restReleases[message.service];
+const page = servicePage(message.service);
+const payload = messagePayload(message);
+const publishes = message.direction === "publish";
+const outcomeTitle = publishes ? text["rest.common.part.reply"] : text["rest.common.part.event"];
+const outcomesLabel = publishes ? text["rest.common.socket.replies"] : text["rest.common.events"];
+---
+
+<section class="rest-endpoint rest-socket-message not-content">
+  <p class="rest-line">
+    <span class={`rest-method rest-tone-${directionTone(message.direction)}`}>
+      {text[`rest.common.direction.${message.direction}`]}
+    </span>
+    <code class="rest-path">{message.address.split("/").map((part, index) => (<>{index > 0 && <>/<wbr /></>}{part}</>))}</code>
+  </p>
+  <p class="rest-summary"><RestText text={text[message.summary]} /></p>
+  <dl class="rest-facts">
+    <dt>{text["rest.common.delivery"]}</dt>
+    <dd><RestText text={text[message.delivery]} /></dd>
+    <dt>{text["rest.common.schema"]}</dt>
+    <dd><a href={`${prefix}${message.schema.href}`}><code>{message.schema.label}</code></a></dd>
+    <dt>{text["rest.common.handler"]}</dt>
+    <dd>
+      <a href={`${prefix}${page}`}>{message.service}</a>{" "}
+      <a href={releaseTree(message.service)}>{release.tag}</a>
+      {" · "}
+      <a class="rest-source" href={message.source.href}>{message.source.label}</a>
+    </dd>
+  </dl>
+  <p class="rest-label">{text["rest.common.fields"]}</p>
+  <RestFields fields={message.fields} />
+  {
+    ((message.properties !== undefined && message.properties.length > 0) || payload !== undefined) && (
+      <div class="rest-parts">
+        {message.properties !== undefined && message.properties.length > 0 && (
+          <Code code={message.properties.join("\n")} lang="text" title={text["rest.common.part.properties"]} />
+        )}
+        {payload !== undefined && (
+          <Code code={payload.code} lang={payload.lang} title={text["rest.common.part.payload"]} />
+        )}
+      </div>
+    )
+  }
+  {
+    message.outcomes.length > 0 && (
+      <>
+        <p class="rest-label">{outcomesLabel}</p>
+        {message.outcomes.map((outcome) => {
+          const outcomePayload = messagePayload(outcome);
+
+          return (
+            <div class="rest-case">
+              <p class="rest-case-head">
+                <span class={`rest-status rest-tone-${outcome.tone}`}>{outcome.badge}</span>
+                <a class="rest-source" href={outcome.source.href}>{outcome.source.label}</a>
+              </p>
+              <p class="rest-when"><RestText text={text[outcome.when]} /></p>
+              {(outcome.topic !== undefined ||
+                (outcome.properties !== undefined && outcome.properties.length > 0) ||
+                outcomePayload !== undefined) && (
+                <div class="rest-parts">
+                  {outcome.topic !== undefined && (
+                    <Code code={outcome.topic} lang="text" title={text["rest.common.replyTopic"]} />
+                  )}
+                  {outcome.properties !== undefined && outcome.properties.length > 0 && (
+                    <Code code={outcome.properties.join("\n")} lang="text" title={text["rest.common.part.properties"]} />
+                  )}
+                  {outcomePayload !== undefined && (
+                    <Code code={outcomePayload.code} lang={outcomePayload.lang} title={outcomeTitle} />
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </>
+    )
+  }
+</section>
