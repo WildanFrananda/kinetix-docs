@@ -11,7 +11,7 @@ Checkout turns the cart into an order and pays for it from the buyer's wallet in
 order that is already `PAID`. Two things must hold before it. The cart holds the products of one merchant
 ([Cart](/apis/rest/buyer-app/cart/)). The wallet holds the order's total, goods and shipping after
 discounts, which checkout works out itself: the saga debits that total from the wallet
-([EscrowService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L421-L424)),
+([EscrowService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L421-L424)),
 and a balance short of it ends the checkout with `409 CHECKOUT_ROLLED_BACK` and a `reason` that starts
 `escrow:`
 ([CheckoutSagaRunner.cs](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Checkout/CheckoutSagaRunner.cs#L237-L260)).

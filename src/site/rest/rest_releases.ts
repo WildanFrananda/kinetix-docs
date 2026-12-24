@@ -54,8 +54,8 @@ export const restReleases: Readonly<Record<RestService, RestRelease>> = {
   },
   payment: {
     repository: "kinetix-payment-service",
-    tag: "v1.3.0",
-    commit: "146892d5305fcafe0e59f1230b6e1c7b5fe7cd27"
+    tag: "v1.3.4",
+    commit: "c7140975d3c259424b44e0bebf18ac16d4dc3c04"
   },
   notary: {
     repository: "kinetix-notary-service",

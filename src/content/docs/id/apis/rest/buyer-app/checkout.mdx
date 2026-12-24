@@ -3,7 +3,7 @@ title: Checkout
 description: Mengubah keranjang menjadi order yang sudah dibayar di order, yang menghitung ulang harga, meminta tarif pengiriman dan mendebit wallet pembeli dalam request yang sama.
 sidebar:
   order: 9
-sourceHash: "68834dc36ec3"
+sourceHash: "24a0bc164e12"
 ---
 
 import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
@@ -12,7 +12,7 @@ Checkout mengubah keranjang menjadi order dan membayarnya dari wallet pembeli da
 order yang sudah `PAID`. Dua hal harus terpenuhi sebelumnya. Keranjang memegang produk dari satu merchant
 ([Keranjang](/id/apis/rest/buyer-app/cart/)). Wallet memegang total order, barang dan ongkos kirim setelah
 diskon, yang dihitung checkout sendiri: saga mendebit total itu dari wallet
-([EscrowService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L421-L424)),
+([EscrowService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L421-L424)),
 dan saldo yang kurang dari total itu mengakhiri checkout dengan `409 CHECKOUT_ROLLED_BACK` dan `reason` yang
 diawali `escrow:`
 ([CheckoutSagaRunner.cs](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Checkout/CheckoutSagaRunner.cs#L237-L260)).

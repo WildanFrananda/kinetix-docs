@@ -62,16 +62,45 @@ const driverWalletNotYet: string = `{
   "currency": "IDR"
 }`;
 
+const topUpPolicy: string = `{
+  "currency": "IDR",
+  "maximumAmount": 2000000.00,
+  "maximumWalletBalance": 2000000.00,
+  "maximumPendingCount": 1,
+  "activePendingCount": 0,
+  "activePendingReferenceNumber": null,
+  "methods": {
+    "MIDTRANS_VA": {
+      "minimumAmount": 20000.00,
+      "adminFeeType": "FLAT",
+      "adminFeeAmount": 4500.00,
+      "adminFeeBps": 0,
+      "expiryMinutes": 120,
+      "supportedBanks": ["BCA", "BNI", "BRI", "CIMB", "PERMATA"]
+    },
+    "MIDTRANS_QRIS": {
+      "minimumAmount": 1000.00,
+      "adminFeeType": "PERCENTAGE_BPS_CEIL",
+      "adminFeeAmount": 0.00,
+      "adminFeeBps": 70,
+      "expiryMinutes": 15,
+      "supportedBanks": []
+    }
+  }
+}`;
+
 const topUpCharged: string = `{
   "referenceNumber": "TOPUP-7c1e2f0a-3b4d-4e5f-9a8b-1c2d3e4f5a6b",
   "status": "PENDING",
   "amount": 150000.00,
+  "adminFee": 4500.00,
+  "totalAmount": 154500.00,
   "paymentMethod": "MIDTRANS_VA",
   "instructions": {
     "bank": "BCA",
     "virtualAccountNumber": "70012845561937",
     "qrCodeUrl": null,
-    "expiresAt": "2026-10-23 10:15:00"
+    "expiresAt": "2026-10-23 12:15:00"
   }
 }`;
 
@@ -79,6 +108,8 @@ const topUpReplayed: string = `{
   "referenceNumber": "TOPUP-7c1e2f0a-3b4d-4e5f-9a8b-1c2d3e4f5a6b",
   "status": "SUCCESS",
   "amount": 150000.00,
+  "adminFee": 4500.00,
+  "totalAmount": 154500.00,
   "paymentMethod": "MIDTRANS_VA",
   "instructions": null
 }`;
@@ -87,6 +118,8 @@ const topUpPending: string = `{
   "referenceNumber": "TOPUP-3c1f9a2e-7b4d-4e8a-9f60-2d5b8c7a1e43",
   "status": "PENDING",
   "amount": 250000.00,
+  "adminFee": 1750.00,
+  "totalAmount": 251750.00,
   "paymentMethod": "MIDTRANS_QRIS",
   "instructions": {
     "bank": null,
@@ -100,7 +133,19 @@ const topUpConcluded: string = `{
   "referenceNumber": "TOPUP-3c1f9a2e-7b4d-4e8a-9f60-2d5b8c7a1e43",
   "status": "EXPIRED",
   "amount": 250000.00,
+  "adminFee": 1750.00,
+  "totalAmount": 251750.00,
   "paymentMethod": "MIDTRANS_QRIS",
+  "instructions": null
+}`;
+
+const topUpCancelled: string = `{
+  "referenceNumber": "TOPUP-7c1e2f0a-3b4d-4e5f-9a8b-1c2d3e4f5a6b",
+  "status": "CANCELLED",
+  "amount": 150000.00,
+  "adminFee": 4500.00,
+  "totalAmount": 154500.00,
+  "paymentMethod": "MIDTRANS_VA",
   "instructions": null
 }`;
 
@@ -114,8 +159,8 @@ export const paymentAnswers: readonly RestCase[] = [
     source: restSource(
       "payment",
       "modules/api/src/main/java/com/kinetix/payment/api/config/GlobalExceptionHandler.java",
-      146,
-      160
+      161,
+      175
     )
   },
   {
@@ -168,8 +213,8 @@ export const paymentAnswers: readonly RestCase[] = [
     source: restSource(
       "payment",
       "modules/api/src/main/java/com/kinetix/payment/api/config/GlobalExceptionHandler.java",
-      162,
-      179
+      177,
+      194
     )
   },
   {
@@ -182,8 +227,8 @@ export const paymentAnswers: readonly RestCase[] = [
     source: restSource(
       "payment",
       "modules/api/src/main/java/com/kinetix/payment/api/config/GlobalExceptionHandler.java",
-      162,
-      179
+      177,
+      194
     )
   },
   {
@@ -196,8 +241,8 @@ export const paymentAnswers: readonly RestCase[] = [
     source: restSource(
       "payment",
       "modules/api/src/main/java/com/kinetix/payment/api/config/GlobalExceptionHandler.java",
-      162,
-      179
+      177,
+      194
     )
   },
   {
@@ -222,8 +267,8 @@ export const paymentAnswers: readonly RestCase[] = [
     source: restSource(
       "payment",
       "modules/api/src/main/java/com/kinetix/payment/api/config/GlobalExceptionHandler.java",
-      116,
-      127
+      131,
+      142
     )
   },
   {
@@ -277,8 +322,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
-          35,
-          37
+          36,
+          38
         )
       },
       {
@@ -290,16 +335,65 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
-          86,
-          95
+          104,
+          113
         )
       }
     ],
     source: restSource(
       "payment",
       "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
-      32,
-      38
+      33,
+      39
+    )
+  },
+  {
+    id: "payment.customerTopUpPolicy",
+    service: "payment",
+    method: "GET",
+    path: "/api/v1/payment/wallet/customer/topup/policy",
+    summary: "rest.payment.customerTopUpPolicy.summary",
+    access: {
+      token: "required",
+      gatewayVerifies: true,
+      who: "rest.payment.customerTopUpPolicy.who"
+    },
+    request: {
+      fields: []
+    },
+    cases: [
+      {
+        status: 200,
+        when: "rest.payment.customerTopUpPolicy.case.policy",
+        headers: ["Cache-Control: no-store"],
+        contentType: "application/json",
+        raw: topUpPolicy,
+        source: restSource(
+          "payment",
+          "modules/api/src/main/java/com/kinetix/payment/api/dto/TopUpPolicyResponse.java",
+          34,
+          68
+        )
+      },
+      {
+        status: 403,
+        when: "rest.payment.customerTopUpPolicy.case.wrongRole",
+        json: {
+          error: "an account whose role is seller holds no customer wallet"
+        },
+        source: restSource(
+          "payment",
+          "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
+          104,
+          113
+        )
+      }
+    ],
+    source: restSource(
+      "payment",
+      "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
+      41,
+      47
     )
   },
   {
@@ -360,8 +454,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          337,
-          355
+          493,
+          511
         )
       },
       {
@@ -372,8 +466,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          425,
-          434
+          579,
+          587
         )
       },
       {
@@ -385,21 +479,21 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/api/src/main/java/com/kinetix/payment/api/config/GlobalExceptionHandler.java",
-          162,
-          179
+          177,
+          194
         )
       },
       {
         status: 400,
         when: "rest.payment.customerTopUp.case.invalid",
         json: {
-          error: "A payment method is required: MIDTRANS_VA or MIDTRANS_QRIS; Minimum top-up amount is IDR 1,000"
+          error: "A payment method is required: MIDTRANS_VA or MIDTRANS_QRIS; Amount must be positive"
         },
         source: restSource(
           "payment",
           "modules/api/src/main/java/com/kinetix/payment/api/config/GlobalExceptionHandler.java",
-          129,
-          144
+          144,
+          159
         )
       },
       {
@@ -411,8 +505,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          462,
-          506
+          616,
+          650
         )
       },
       {
@@ -424,8 +518,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
-          86,
-          95
+          104,
+          113
         )
       },
       {
@@ -437,8 +531,23 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          399,
-          408
+          553,
+          563
+        )
+      },
+      {
+        status: 422,
+        when: "rest.payment.customerTopUp.case.amountBelowMinimum",
+        json: {
+          error: "the minimum virtual-account top-up is IDR 20,000",
+          code: "TOP_UP_AMOUNT_BELOW_MINIMUM",
+          limit: "20000"
+        },
+        source: restSource(
+          "payment",
+          "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
+          652,
+          660
         )
       },
       {
@@ -452,8 +561,24 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          477,
-          483
+          662,
+          669
+        )
+      },
+      {
+        status: 422,
+        when: "rest.payment.customerTopUp.case.pendingLimit",
+        json: {
+          error: "you already have a top-up awaiting payment; pay or cancel it before starting another",
+          code: "PENDING_TOP_UP_LIMIT_EXCEEDED",
+          limit: "1",
+          referenceNumber: "TOPUP-7c1e2f0a-3b4d-4e5f-9a8b-1c2d3e4f5a6b"
+        },
+        source: restSource(
+          "payment",
+          "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
+          469,
+          489
         )
       },
       {
@@ -468,8 +593,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          436,
-          455
+          589,
+          610
         )
       },
       {
@@ -477,15 +602,15 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         when: "rest.payment.customerTopUp.case.walletFullAwaitingPayment",
         json: {
           error:
-            "with IDR 250,000 in top-ups still awaiting payment, this top-up would bring the wallet to IDR 2,150,000, above the IDR 2,000,000 a customer wallet may hold; a top-up that expires or fails stops counting",
+            "with IDR 250,000 in top-ups still awaiting payment, this top-up would bring the wallet to IDR 2,150,000, above the IDR 2,000,000 a customer wallet may hold; a top-up that is cancelled, expires, or fails stops counting",
           code: "WALLET_BALANCE_LIMIT_EXCEEDED",
           limit: "2000000"
         },
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          436,
-          460
+          589,
+          614
         )
       },
       {
@@ -498,8 +623,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          356,
-          377
+          512,
+          531
         )
       },
       {
@@ -513,8 +638,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          378,
-          390
+          532,
+          544
         )
       },
       {
@@ -528,16 +653,16 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          410,
-          416
+          565,
+          571
         )
       }
     ],
     source: restSource(
       "payment",
       "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
-      40,
-      59
+      49,
+      68
     )
   },
   {
@@ -571,8 +696,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          122,
-          132
+          140,
+          143
         )
       },
       {
@@ -583,8 +708,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          428,
-          434
+          581,
+          587
         )
       },
       {
@@ -596,8 +721,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
-          86,
-          95
+          104,
+          113
         )
       },
       {
@@ -609,16 +734,116 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          122,
-          130
+          344,
+          353
         )
       }
     ],
     source: restSource(
       "payment",
       "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
-      61,
-      68
+      70,
+      77
+    )
+  },
+  {
+    id: "payment.customerTopUpCancel",
+    service: "payment",
+    method: "POST",
+    path: "/api/v1/payment/wallet/customer/topup/{referenceNumber}/cancel",
+    summary: "rest.payment.customerTopUpCancel.summary",
+    access: {
+      token: "required",
+      gatewayVerifies: true,
+      who: "rest.payment.customerTopUpCancel.who"
+    },
+    request: {
+      fields: [
+        {
+          name: "referenceNumber",
+          in: "path",
+          type: "string",
+          required: true,
+          rule: "rest.payment.customerTopUpCancel.field.referenceNumber"
+        }
+      ]
+    },
+    cases: [
+      {
+        status: 200,
+        when: "rest.payment.customerTopUpCancel.case.cancelled",
+        contentType: "application/json",
+        raw: topUpCancelled,
+        source: restSource(
+          "payment",
+          "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
+          298,
+          324
+        )
+      },
+      {
+        status: 403,
+        when: "rest.payment.customerTopUpCancel.case.wrongRole",
+        json: {
+          error: "an account whose role is seller holds no customer wallet"
+        },
+        source: restSource(
+          "payment",
+          "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
+          104,
+          113
+        )
+      },
+      {
+        status: 404,
+        when: "rest.payment.customerTopUpCancel.case.notFound",
+        json: {
+          error: "no top-up TOPUP-7c1e2f0a-3b4d-4e5f-9a8b-1c2d3e4f5a6b belongs to this account"
+        },
+        source: restSource(
+          "payment",
+          "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
+          344,
+          353
+        )
+      },
+      {
+        status: 409,
+        when: "rest.payment.customerTopUpCancel.case.notCancellable",
+        json: {
+          error: "top-up TOPUP-7c1e2f0a-3b4d-4e5f-9a8b-1c2d3e4f5a6b is already SUCCESS and cannot be cancelled",
+          code: "TOP_UP_NOT_CANCELLABLE",
+          referenceNumber: "TOPUP-7c1e2f0a-3b4d-4e5f-9a8b-1c2d3e4f5a6b",
+          status: "SUCCESS"
+        },
+        source: restSource(
+          "payment",
+          "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
+          326,
+          362
+        )
+      },
+      {
+        status: 503,
+        when: "rest.payment.customerTopUpCancel.case.gatewayUnknown",
+        json: {
+          error:
+            "the payment gateway could not confirm cancellation of TOPUP-7c1e2f0a-3b4d-4e5f-9a8b-1c2d3e4f5a6b, so it stays pending",
+          referenceNumber: "TOPUP-7c1e2f0a-3b4d-4e5f-9a8b-1c2d3e4f5a6b"
+        },
+        source: restSource(
+          "payment",
+          "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
+          167,
+          179
+        )
+      }
+    ],
+    source: restSource(
+      "payment",
+      "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
+      79,
+      86
     )
   },
   {
@@ -656,8 +881,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
-          73,
-          75
+          91,
+          93
         )
       },
       {
@@ -669,16 +894,16 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
-          86,
-          95
+          104,
+          113
         )
       }
     ],
     source: restSource(
       "payment",
       "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
-      70,
-      76
+      88,
+      94
     )
   },
   {
@@ -716,8 +941,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
-          81,
-          83
+          99,
+          101
         )
       },
       {
@@ -729,16 +954,16 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
-          86,
-          95
+          104,
+          113
         )
       }
     ],
     source: restSource(
       "payment",
       "modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java",
-      78,
-      84
+      96,
+      102
     )
   },
   {
@@ -793,7 +1018,7 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
       json: {
         order_id: "TOPUP-7c1e2f0a-3b4d-4e5f-9a8b-1c2d3e4f5a6b",
         status_code: "200",
-        gross_amount: "150000.00",
+        gross_amount: "154500.00",
         signature_key: "<sha-512 hex digest>",
         transaction_status: "settlement"
       }
@@ -835,8 +1060,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          175,
-          178
+          224,
+          226
         )
       },
       {
@@ -850,8 +1075,8 @@ export const paymentEndpoints: readonly RestEndpoint[] = [
         source: restSource(
           "payment",
           "modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java",
-          183,
-          201
+          233,
+          249
         )
       }
     ],

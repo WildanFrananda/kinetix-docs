@@ -1,6 +1,6 @@
 ---
 title: Top up the wallet
-description: Read the buyer's wallet balance at payment and top it up through Midtrans by bank virtual account or QRIS, the money checkout spends.
+description: Read the buyer's wallet balance and live top-up policy at payment, top it up through Midtrans by bank virtual account or QRIS, and cancel a pending top-up when needed.
 sidebar:
   order: 7
 ---
@@ -9,8 +9,9 @@ import RestEndpoint from "../../../../../components/RestEndpoint.astro";
 
 [Checkout](/apis/rest/buyer-app/checkout/) pays from the buyer's Kinetix wallet, which payment keeps, so a
 buyer tops the wallet up first. The wallet endpoints accept only a `customer`. The app reads the balance
-(step 1) and starts a top-up (step 2); the buyer pays outside Kinetix (step 3); Midtrans tells payment
-(step 4); the app reads the top-up's outcome (step 5).
+(step 1) and the live top-up policy (step 2), then starts a top-up (step 3); the buyer pays outside Kinetix
+(step 4) or cancels the pending top-up to switch amount or method (step 5); Midtrans tells payment (step 6);
+the app reads the top-up's outcome (step 7).
 
 ## 1. Read the balance
 
@@ -19,52 +20,98 @@ at zero rather than an error.
 
 <RestEndpoint id="payment.customerBalance" />
 
-## 2. Start a top-up
+## 2. Read the top-up policy
+
+Before showing the top-up screen, the app reads payment's live top-up policy so the buyer sees exact
+server-owned rules rather than hardcoded numbers
+([TopUpService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L75-L85),
+[TopUpLimits.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpLimits.java#L84-L116)).
+The answer carries `Cache-Control: no-store` and lists each method's minimum amount (IDR 1,000 for
+`MIDTRANS_QRIS`, IDR 20,000 for `MIDTRANS_VA`), the single top-up and customer wallet balance caps (both
+IDR 2,000,000), the additive buyer-paid admin fee rule (`FLAT` IDR 4,500 for virtual accounts;
+`PERCENTAGE_BPS_CEIL` 70 bps = 0.7% rounded up to whole rupiah for QRIS), supported virtual-account banks,
+Midtrans expiry windows (120 minutes for VA, 15 minutes for QRIS), and whether the caller already holds a
+pending top-up (`activePendingCount` and `activePendingReferenceNumber`).
+
+<RestEndpoint id="payment.customerTopUpPolicy" />
+
+## 3. Start a top-up
 
 The app makes a new `Idempotency-Key` for each top-up the buyer starts, stores it before sending, and sends
 it again with the same body when a request gets no answer: payment answers from the top-up that key started,
-if there is one, so nothing is charged twice. From the `202` the app keeps `referenceNumber` for step 5 and
-shows `instructions` to the buyer. A `503` that carries `referenceNumber` names a top-up that stays `PENDING`
-and may still be paid, so the app follows it in step 5 instead of starting another.
+if there is one, so nothing is charged twice. From the `202` the app keeps `referenceNumber` for steps 5 and
+7 and shows `amount`, `adminFee`, `totalAmount`, and `instructions` to the buyer. A `503` that carries
+`referenceNumber` names a top-up that stays `PENDING` and may still be paid, so the app follows it in step 7
+instead of starting another.
 
-A top-up may not take the wallet above IDR 2,000,000, and every top-up still `PENDING` counts against that
-as if it were paid, until it leaves `PENDING`
-([TopUpService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L436-L449)).
-A top-up cannot be cancelled. So the app keeps the `referenceNumber` of each top-up until it leaves `PENDING`,
-and on a `422 WALLET_BALANCE_LIMIT_EXCEEDED` while one is pending, it takes the buyer back to that top-up's
-`instructions` (step 5) rather than offering a new one.
+`amount` is the net whole rupiah that will credit the wallet; payment computes the buyer-paid `adminFee` on
+the server and charges Midtrans `totalAmount` (`amount + adminFee`)
+([TopUpLimits.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpLimits.java#L92-L99),
+[TopUpService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L100-L109)).
+Only `amount` counts toward the wallet balance limit.
 
-The limit is checked here only. A top-up the buyer has paid is credited in full, even when a refund raised the
-balance while it waited
-([TopUpService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L276-L299)),
+A buyer may hold only one `PENDING` top-up at a time (`maximumPendingCount: 1`): starting another is answered
+`422 PENDING_TOP_UP_LIMIT_EXCEEDED` with the active top-up's `referenceNumber`
+([TopUpService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L469-L480)).
+A top-up also may not take the wallet above IDR 2,000,000, and any top-up still `PENDING` counts against that
+as if it were paid, until it is paid, cancelled, expires, or fails
+([TopUpService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L590-L614)).
+When either limit stops a new top-up while one is awaiting payment, the app uses that `referenceNumber` to
+return the buyer to its `instructions` (step 7) or cancel it first (step 5).
+
+The wallet limit is checked here only. A top-up the buyer has paid is credited in full (`amount`), even when
+a refund raised the balance while it waited
+([TopUpService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L400-L430)),
 so the balance of step 1 can stand above IDR 2,000,000. Such a wallet takes no new top-up until checkout has
 spent it below the limit: every amount is answered `422 WALLET_BALANCE_LIMIT_EXCEEDED`.
 
 <RestEndpoint id="payment.customerTopUp" />
 
-## 3. The buyer pays
+## 4. The buyer pays
 
-This happens outside the API. The buyer transfers the amount from a bank to the virtual account in
-`instructions.virtualAccountNumber`, or scans the QR code at `instructions.qrCodeUrl` with a payment app
-that takes QRIS, before `instructions.expiresAt`. Midtrans issued these details when payment created the
-charge, with the top-up's `referenceNumber` as Midtrans' `order_id`
-([MidtransPaymentGatewayAdapter.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/gateway/MidtransPaymentGatewayAdapter.java#L191-L225),
-[instructions](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/gateway/MidtransPaymentGatewayAdapter.java#L326-L350)).
+This happens outside the API. The buyer transfers `totalAmount` (`amount + adminFee`) from a bank to the
+virtual account in `instructions.virtualAccountNumber`, or scans the QR code at `instructions.qrCodeUrl` with
+a payment app that takes QRIS, before `instructions.expiresAt`. Midtrans issued these details when payment
+created the charge, with the top-up's `referenceNumber` as Midtrans' `order_id`, `totalAmount` as
+`gross_amount`, and a `custom_expiry` of 120 minutes for a virtual account or 15 minutes for QRIS
+([MidtransPaymentGatewayAdapter.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/gateway/MidtransPaymentGatewayAdapter.java#L223-L268),
+[instructions](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/gateway/MidtransPaymentGatewayAdapter.java#L426-L450)).
 
-## 4. Midtrans notifies payment
+## 5. Cancel a pending top-up
+
+If the buyer wants a different amount or payment method before paying, the app cancels the pending top-up by
+its `referenceNumber` to free the pending slot and wallet headroom. payment calls Midtrans
+`POST /v2/{reference}/cancel` and marks the top-up `CANCELLED` only once Midtrans confirms it
+([TopUpService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L145-L180),
+[MidtransPaymentGatewayAdapter.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/gateway/MidtransPaymentGatewayAdapter.java#L145-L170)).
+
+Repeating cancel on an already `CANCELLED` top-up answers `200` idempotently. If Midtrans refuses the cancel
+because the charge has already moved out of pending (HTTP `412`), payment queries Midtrans' status API
+immediately, settles or concludes the top-up in the ledger, and answers `409 TOP_UP_NOT_CANCELLABLE` with its
+terminal `status`
+([TopUpService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L326-L342)).
+If Midtrans cannot be reached or does not confirm, payment answers `503` and leaves the top-up `PENDING`.
+
+<RestEndpoint id="payment.customerTopUpCancel" />
+
+## 6. Midtrans notifies payment
 
 Midtrans sends this request to payment; the app never calls it. Its `order_id` is the top-up's
-`referenceNumber`. payment checks the signature, asks Midtrans for the transaction's status and credits the
-wallet once it has settled
-([MidtransNotificationController.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/api/src/main/java/com/kinetix/payment/api/controller/MidtransNotificationController.java#L30-L55)).
-It is listed here because it is what moves the top-up out of `PENDING`.
+`referenceNumber` and its `gross_amount` is `totalAmount`. payment checks the signature, asks Midtrans for
+the transaction's status, verifies that `gross_amount` matches `totalAmount`, and credits the wallet with the
+net `amount` once it has settled
+([MidtransNotificationController.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/java/com/kinetix/payment/api/controller/MidtransNotificationController.java#L30-L55),
+[TopUpService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L400-L430)).
+It is listed here because it is what moves a paid top-up out of `PENDING`.
 
 <RestEndpoint id="payment.midtransNotification" />
 
-## 5. Read the top-up's outcome
+## 7. Read the top-up's outcome
 
-`{referenceNumber}` is the one from step 2. This reads payment's own record, so the app reads it again until
-`status` is no longer `PENDING`; while it is, the answer carries the `instructions` the buyer pays by. On
-`SUCCESS` the amount is in the wallet, and the app reads the balance again as in step 1.
+`{referenceNumber}` is the one from step 3 (or `activePendingReferenceNumber` from step 2). This reads
+payment's own record, so the app reads it again until `status` is no longer `PENDING` (`SUCCESS`,
+`CANCELLED`, `FAILED`, `EXPIRED` or `NEEDS_ATTENTION`); while it is, the answer carries the `instructions`
+the buyer pays by. On `SUCCESS` the net `amount` is in the wallet, and the app reads the balance again as in
+step 1.
 
 <RestEndpoint id="payment.customerTopUpStatus" />

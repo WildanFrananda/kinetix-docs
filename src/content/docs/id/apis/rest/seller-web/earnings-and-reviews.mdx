@@ -3,7 +3,7 @@ title: Pendapatan dan ulasan
 description: Cara penjual membaca dompet merchant-nya di payment dan ulasan yang ditinggalkan pembeli untuk produknya di review.
 sidebar:
   order: 9
-sourceHash: "6585d237d033"
+sourceHash: "cd7366583c01"
 ---
 
 import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
@@ -19,7 +19,7 @@ edge setiap panggilan tetap memerlukan session.
 Payment menahan bagian penjual dari setiap pesanan yang dibayar dan melepaskannya saat pesanan itu selesai;
 jawabannya menampilkan kedua jumlah itu. Saldo adalah satu-satunya yang ditampilkan API REST payment kepada
 penjual: tidak ada endpoint yang mendaftar pembayaran di baliknya
-([WalletController.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java#L21-L84)).
+([WalletController.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java#L24-L114)).
 
 <RestEndpoint id="payment.merchantBalance" via="seller-web" />
 

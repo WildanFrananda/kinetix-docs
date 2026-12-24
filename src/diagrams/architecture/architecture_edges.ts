@@ -51,8 +51,9 @@ export const architectureEdges: readonly MapEdge[] = [
     to: "midtrans",
     kind: "external",
     calls: [
-      { operation: "POST /v2/charge", source: { label: "MidtransPaymentGatewayAdapter.java:85", href: "https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/gateway/MidtransPaymentGatewayAdapter.java#L85" } },
-      { operation: "GET /v2/{reference}/status", source: { label: "MidtransPaymentGatewayAdapter.java:116", href: "https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/gateway/MidtransPaymentGatewayAdapter.java#L116" } }
+      { operation: "POST /v2/charge", source: { label: "MidtransPaymentGatewayAdapter.java:87", href: "https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/gateway/MidtransPaymentGatewayAdapter.java#L87" } },
+      { operation: "GET /v2/{reference}/status", source: { label: "MidtransPaymentGatewayAdapter.java:118", href: "https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/gateway/MidtransPaymentGatewayAdapter.java#L118" } },
+      { operation: "POST /v2/{reference}/cancel", source: { label: "MidtransPaymentGatewayAdapter.java:148", href: "https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/gateway/MidtransPaymentGatewayAdapter.java#L148" } }
     ]
   },
   {

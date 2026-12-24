@@ -1,7 +1,7 @@
 ---
 title: payment
 description: Wallet, top-up, dan escrow — service yang menahan uang checkout sampai order menyebut ke mana uang itu pergi, mengkreditkan top-up hanya setelah Midtrans memastikan pembayarannya, dan memberi tahu notary persis apa yang ia utangkan.
-sourceHash: "cc1f5dda1837"
+sourceHash: "f09138552e7e"
 ---
 
 import ServiceCalls from "../../../../components/ServiceCalls.astro";
@@ -17,7 +17,7 @@ uang persis sebanyak itu, sekali saja, dan menolak apa pun yang tidak klop.
 Tabel di halaman ini dibangkitkan dari data terverifikasi yang sama dengan
 [peta sistem](/id/architecture/system-map/), pada commit yang ditautkan dari setiap baris. Teksnya
 dicek terhadap payment
-[v1.3.0](https://github.com/WildanFrananda/kinetix-payment-service/tree/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27),
+[v1.3.4](https://github.com/WildanFrananda/kinetix-payment-service/tree/c7140975d3c259424b44e0bebf18ac16d4dc3c04),
 versi yang berjalan di production.
 
 ## Sekilas
@@ -36,54 +36,54 @@ payment juga menyajikan dua tampilan baca-saja atas apa yang ia utangkan, keduan
 
 ## Yang dipanggil
 
-payment hanya memanggil Midtrans: untuk membuat tagihan top-up, dan untuk menanyakan apakah tagihan itu
-sudah dibayar.
+payment hanya memanggil Midtrans: untuk membuat tagihan top-up, untuk menanyakan apakah tagihan itu
+sudah dibayar, dan untuk membatalkan tagihan yang masih pending ketika pembeli berubah pikiran.
 
 <ServiceCalls service="payment" />
 
 ## Bagaimana uang checkout bergerak
 
 1. **Ditahan saat checkout.** `CreateEscrowHold`
-   [mendebit wallet pelanggan sebesar total order](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L380-L455)
+   [mendebit wallet pelanggan sebesar total order](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L380-L455)
    — atau menolak dengan `INSUFFICIENT_BALANCE` — dan menambahkan bagian merchant ke saldo pending
    merchant. Ongkir menjadi pending untuk kurir; saat checkout belum ada kurir yang dikirim, jadi ongkir
    menunggu di akun penampung ongkir kurir yang belum ditentukan. Sebuah hold
-   [harus seimbang](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/domain/src/main/java/com/kinetix/payment/domain/entity/EscrowHold.java#L50-L83):
+   [harus seimbang](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/domain/src/main/java/com/kinetix/payment/domain/entity/EscrowHold.java#L50-L83):
    total sama dengan bagian merchant ditambah ongkir, atau tidak ada yang ditahan.
 2. **Kurir dibayar saat pengantaran.** Ketika matching melaporkan pengantaran, order memanggil
    `SettleShippingFee` dengan menyebut kurir yang mengantar, dan
-   [ongkir pindah ke wallet kurir itu](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L161-L249)
+   [ongkir pindah ke wallet kurir itu](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L161-L249)
    dari mana pun ongkir itu ditahan. Ongkir yang sudah dibayar tidak bisa dialihkan ke kurir kedua, dan
    order yang sudah di-refund tidak punya ongkir lagi untuk dibayar. Kalau merchant sudah dibayar sebelum
    laporan kurir tiba, ongkirnya menunggu di akun penampung, dan
-   [hanya ongkir yang memang ditaruh order di sana](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L251-L263)
+   [hanya ongkir yang memang ditaruh order di sana](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L251-L263)
    yang dibayarkan darinya — akun itu menampung ongkir semua order bersama-sama, dan membayar ongkir yang
    tidak pernah ditaruh di sana berarti memakai ongkir milik kurir lain.
 3. **Barang yang diretur di-refund dari bagian merchant.** `RefundGoods`
-   [mengurangi saldo pending merchant dan mengkredit pelanggan](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L325-L374),
+   [mengurangi saldo pending merchant dan mengkredit pelanggan](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L325-L374),
    hanya selama uangnya masih ditahan, dan
-   [tidak pernah lebih dari yang masih menjadi hak merchant](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/domain/src/main/java/com/kinetix/payment/domain/entity/EscrowHold.java#L93-L126).
+   [tidak pernah lebih dari yang masih menjadi hak merchant](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/domain/src/main/java/com/kinetix/payment/domain/entity/EscrowHold.java#L93-L126).
    Ongkir tidak pernah ikut di dalamnya. Berapa nilai sebuah retur dihitung oleh order — lihat
    [retur di order](/id/services/order/#retur).
 4. **Merchant dibayar saat order selesai.** `ReleaseEscrow`
-   [memindahkan sisa bagian merchant ke saldo yang bisa dipakai](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L547-L621),
+   [memindahkan sisa bagian merchant ke saldo yang bisa dipakai](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L547-L621),
    dan ongkir yang belum diklaim kurir mana pun menjadi saldo tersedia di akun penampung. payment tidak
    punya timer sendiri: order meminta pelepasan setelah masa retur ditutup — lihat
    [Kapan merchant dibayar](/id/services/order/#kapan-merchant-dibayar).
 5. **Order yang dibatalkan di-refund utuh.** `RefundEscrow`
-   [mengembalikan ke pelanggan apa yang masih ditahan](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L703-L704)
+   [mengembalikan ke pelanggan apa yang masih ditahan](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L703-L704)
    — total dikurangi barang yang sudah di-refund — dan membatalkan jumlah pending merchant dan kurir.
    Refund ini ditolak setelah merchant dibayar, dan
-   [setelah kurir dibayar](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L685-L692)
+   [setelah kurir dibayar](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L685-L692)
    untuk pengantaran yang sudah terjadi: me-refund ongkir saat itu berarti mengambilnya dari akun yang
    tidak ada.
 
 Wallet tidak pernah dibiarkan turun di bawah nol supaya sebuah pergerakan muat. Memindahkan uang dari
 saldo yang tidak memilikinya
-[melempar exception](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/domain/src/main/java/com/kinetix/payment/domain/entity/EscrowAmount.java#L17-L26)
+[melempar exception](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/domain/src/main/java/com/kinetix/payment/domain/entity/EscrowAmount.java#L17-L26)
 alih-alih dipotong ke nol, karena pemotongan mengubah kesalahan pembukuan menjadi uang yang diam-diam
 lenyap. Setiap pergerakan juga menulis baris ledger dengan
-[referensi yang menamainya](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L798-L819)
+[referensi yang menamainya](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L799-L820)
 — `escrow:hold:{order}`, `escrow:release:{order}`, `escrow:goods:{order}:{refunded so far}`,
 dan seterusnya — dan referensinya unik, sehingga satu pergerakan tidak bisa tercatat dua kali.
 
@@ -93,61 +93,81 @@ Setiap panggilan escrow bisa di-retry, jadi setiap panggilan bersifat idempoten:
 
 - **Sebuah key dan sebuah fingerprint.** order mengirim idempotency key di setiap panggilan; panggilan
   yang datang tanpa key
-  [diberi key dari nomor order-nya](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L886-L898).
+  [diberi key dari nomor order-nya](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L887-L899).
   payment mencatat fingerprint request bersama key-nya, dan pengulangan dengan fingerprint yang sama
   menjawab `already_applied` tanpa memindahkan apa pun. Key yang sama dengan request berbeda
-  [ditolak](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L821-L841)
+  [ditolak](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L822-L842)
   sebagai `IDEMPOTENCY_KEY_REUSED` — lihat [Request yang sama, dua kali](/id/learn/idempotency/).
 - **Pembayaran ongkir tidak butuh key.** Hold ingat kurir mana yang sudah dibayar, jadi pengulangan
   untuk kurir yang sama tidak berbuat apa-apa dan permintaan untuk kurir lain ditolak.
 - **Refund yang mendahului hold-nya tidak hilang.** Kalau `RefundEscrow` datang sebelum hold yang ingin
   ia batalkan, refund itu diingat: hold yang commit sesudahnya dibatalkan oleh retry refund tersebut, dan
   hold yang datang lebih belakang lagi
-  [ditolak](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L396-L401).
+  [ditolak](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L396-L401).
   Inilah kasus yang dihasilkan [saga checkout](/id/learn/checkout-saga/) ketika sebuah kompensasi balapan
   dengan langkah yang ia kompensasi.
 - **Satu order dalam satu waktu.** Semua pekerjaan untuk satu order berjalan dalam transaksi yang lebih
   dulu mengambil
-  [advisory lock PostgreSQL pada nomor order](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L76-L81),
+  [advisory lock PostgreSQL pada nomor order](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L76-L81),
   sehingga dua panggilan untuk order yang sama tidak pernah bersilangan. Wallet yang disentuhnya lalu
   dikunci per pemilik
-  [dalam urutan yang tetap](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L878-L884),
+  [dalam urutan yang tetap](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/EscrowService.java#L879-L885),
   sehingga dua order yang berbagi merchant tidak bisa saling deadlock.
 
 ## Top-up
 
 Pelanggan membayar checkout dari wallet-nya, dan mengisinya lewat Midtrans:
 
-1. **Request-nya** menyebut jumlah —
-   [rupiah bulat, minimal Rp1.000 dan paling banyak sebesar batas](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L473-L491)
-   — dan metode: virtual account bank, yang butuh nama bank, atau QRIS, yang tidak. Header
-   `Idempotency-Key` wajib ada.
-2. **Wallet-nya harus masih muat.** Sebelum apa pun dicatat, payment
-   [menjumlahkan saldo wallet, setiap top-up yang masih menunggu pembayaran, dan top-up ini](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L436-L449),
-   di bawah lock pada wallet itu, dan menolak dengan `422` kalau hasilnya melewati saldo terbesar yang boleh
-   dipegang wallet pelanggan. Kedua batas itu Rp2.000.000 sebagaimana Kinetix menjalankannya; wallet
-   merchant dan kurir tidak punya batas. Batas itu dicek saat top-up dimulai dan tidak di tempat lain: top-up
-   yang sudah dibayar selalu dikredit penuh, begitu juga refund, meski melewatinya.
+1. **Kebijakan dan request.** Client membaca aturan aktif milik server dari
+   `GET /api/v1/payment/wallet/customer/topup/policy` (`Cache-Control: no-store`)
+   ([TopUpService.java](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L75-L85)).
+   Request top-up menyebut nominal kredit bersih `amount` —
+   [rupiah bulat, minimal Rp1.000 untuk QRIS atau Rp20.000 untuk virtual account, dan paling banyak Rp2.000.000](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L616-L669)
+   — serta metode: virtual account bank, yang butuh nama bank, atau QRIS, yang tidak. Header
+   `Idempotency-Key` wajib ada. payment menghitung
+   [biaya admin aditif dari konfigurasinya sendiri](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpLimits.java#L92-L99)
+   (Rp4.500 flat untuk virtual account; 0,7% dibulatkan ke atas ke rupiah bulat untuk QRIS) yang ditanggung
+   pembeli, lalu menagih Midtrans sebesar `totalAmount` (`amount + adminFee`) dengan `custom_expiry` per
+   metode
+   ([120 menit untuk virtual account, 15 menit untuk QRIS](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/gateway/MidtransPaymentGatewayAdapter.java#L247-L266)).
+2. **Satu top-up pending dan ruang di wallet.** Sebelum apa pun dicatat, di bawah advisory lock pada
+   pemilik wallet, payment memastikan pelanggan belum memiliki
+   [top-up `PENDING` lain](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L469-L480)
+   (`maximumPendingCount: 1`) lalu
+   [menjumlahkan saldo wallet, setiap top-up yang masih menunggu pembayaran, dan `amount` bersih ini](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L590-L614),
+   dan menolak dengan `422` kalau salah satu batas terlampaui. Kedua batas itu Rp2.000.000 sebagaimana
+   Kinetix menjalankannya
+   ([`application.yml`](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/resources/application.yml#L80-L89));
+   wallet merchant dan kurir tidak punya batas. Biaya admin tidak ikut dihitung terhadap batas saldo wallet,
+   dan batas itu dicek saat top-up dimulai dan tidak di tempat lain: top-up yang sudah dibayar selalu
+   dikredit penuh, begitu juga refund, meski melewatinya.
 3. **Top-up dicatat sebagai `PENDING` sebelum Midtrans dipanggil**, atas nama pelanggan dan key-nya,
    sehingga
-   [retry mengembalikan top-up yang sama](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L75-L120)
-   beserta instruksi pembayarannya, bukan menagih dua kali. Kalau Midtrans tidak memberi jawaban pasti,
-   top-up tetap pending: tagihannya mungkin sudah ada, jadi client diminta menanyakan statusnya, bukan
-   memulai top-up lain.
-4. **Notifikasi Midtrans adalah pemicu, bukan fakta.** Tanda tangannya
-   [dicek dalam waktu konstan](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/gateway/MidtransPaymentGatewayAdapter.java#L148-L168),
+   [retry mengembalikan top-up yang sama](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L87-L138)
+   beserta `adminFee`, `totalAmount`, dan instruksi pembayarannya, bukan menagih dua kali. Kalau Midtrans
+   tidak memberi jawaban pasti, top-up tetap pending: tagihannya mungkin sudah ada, jadi client diminta
+   menanyakan statusnya, bukan memulai top-up lain.
+4. **Top-up yang masih pending bisa dibatalkan.** Sebelum pembayaran settle, pelanggan bisa memanggil
+   `POST /api/v1/payment/wallet/customer/topup/{referenceNumber}/cancel` untuk mengosongkan slot pending
+   dan ruang saldo wallet. payment memanggil endpoint cancel Midtrans dan
+   [menandai barisnya `CANCELLED` hanya setelah Midtrans mengonfirmasi](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L145-L180);
+   jika Midtrans menolak dengan HTTP `412` karena tagihan sudah keluar dari pending, payment
+   [merekonsiliasinya ke API status Midtrans](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L326-L342)
+   dan menjawab `409` dengan status akhirnya supaya tagihan yang sudah dibayar tidak pernah hilang.
+5. **Notifikasi Midtrans adalah pemicu, bukan fakta.** Tanda tangannya
+   [dicek dalam waktu konstan](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/gateway/MidtransPaymentGatewayAdapter.java#L179-L199),
    dan notifikasi yang sah pun hanya
-   [membuat payment bertanya ke API status Midtrans](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L175-L238).
-   Wallet dikredit hanya ketika Midtrans menyatakan tagihan itu lunas
-   [persis sebesar jumlah yang ditagih](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L276-L299);
+   [membuat payment bertanya ke API status Midtrans](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L223-L296).
+   Wallet dikredit sebesar `amount` bersih hanya ketika Midtrans menyatakan tagihan itu lunas
+   [persis sebesar `totalAmount` yang ditagih](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L400-L430);
    jumlah lain tidak mengkredit apa pun dan diserahkan ke manusia. Lihat
    [Jangan percaya angka yang bisa diketik client](/id/learn/trust-boundaries/).
-5. **Notifikasi yang tak pernah datang** tidak membuat uangnya menggantung. Setiap lima menit,
-   [top-up yang pending lebih dari sepuluh menit ditanyakan](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/api/src/main/resources/application.yml#L86-L94),
+6. **Notifikasi yang tak pernah datang** tidak membuat uangnya menggantung. Setiap lima menit,
+   [top-up yang pending lebih dari sepuluh menit ditanyakan](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/resources/application.yml#L96-L112),
    seratus sekaligus. Kalau Midtrans tidak bisa dijangkau, tidak ada yang diputuskan dan top-up itu
    ditanyakan lagi — lihat [Tidak tahu bukan berarti tidak](/id/learn/unknown-is-not-no/). Tagihan yang
    satu jam setelah dibuat masih tidak tercatat di Midtrans
-   [diakhiri](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L240-L274):
+   [diakhiri](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L364-L398):
    sebagai gagal kalau Midtrans tidak pernah menjawab saat tagihan dibuat, dan disisihkan untuk manusia
    kalau Midtrans sempat menerimanya.
 
@@ -157,24 +177,24 @@ Pelanggan membayar checkout dari wallet-nya, dan mengisinya lewat Midtrans:
 `StreamLiabilitySnapshot`: setiap saldo wallet dalam satu mata uang, sebagai
 [tujuh jenis akun](https://github.com/WildanFrananda/kinetix-contracts/blob/26984a992109936bbd3ce775a509eca4a028fe63/proto/payment/v1/liability.proto#L12-L21) — saldo pelanggan, saldo tersedia dan
 tertunda milik merchant dan kurir, serta dua saldo akun penampung. Saldo nol ikut dimasukkan, dan
-[saldo negatif menghentikan snapshot](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/domain/src/main/java/com/kinetix/payment/domain/entity/LiabilityAccount.java#L21-L25):
+[saldo negatif menghentikan snapshot](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/domain/src/main/java/com/kinetix/payment/domain/entity/LiabilityAccount.java#L21-L25):
 liability tidak pernah negatif.
 
 Saldo-saldo itu dibaca
-[dalam satu transaction baca-saja pada repeatable read](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/persistence/PostgresLiabilitySnapshot.java#L57-L60),
+[dalam satu transaction baca-saja pada repeatable read](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/persistence/PostgresLiabilitySnapshot.java#L57-L60),
 dan snapshot-nya
-[menolak berjalan di bawah isolasi yang lebih lemah](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/persistence/PostgresLiabilitySnapshot.java#L87-L102),
+[menolak berjalan di bawah isolasi yang lebih lemah](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/persistence/PostgresLiabilitySnapshot.java#L87-L102),
 sehingga ia melihat satu titik waktu: uang yang sedang berpindah antar-wallet tidak pernah terhitung dua
 kali atau terlewat. Snapshot dialirkan sebagai header, batch akun, dan trailer berisi jumlah akun, total, dan
 digest SHA-256. Sebelum mengirim trailer, payment
-[mencatat snapshot itu](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/LiabilitySnapshotService.java#L42-L52) — id, waktu, mata uang, jumlah, total,
+[mencatat snapshot itu](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/LiabilitySnapshotService.java#L42-L52) — id, waktu, mata uang, jumlah, total,
 dan digest — di tabel yang hanya pernah ia tambahi baris. Snapshot yang catatannya gagal ditulis tidak
 mendapat trailer, dan tanpa trailer ia bukan snapshot.
 
 `GetLiabilitySnapshotRecord` menjawab catatan itu berdasarkan id. Proses kedua notary memakainya untuk
 mengecek snapshot yang diterima proses pertama terhadap catatan payment sendiri sebelum menyetujui sebuah
 epoch. Ledger yang tidak bisa dibaca dijawab
-[`UNAVAILABLE`, dan data yang tidak cocok dijawab `FAILED_PRECONDITION`](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/grpc/LiabilityGrpcServerService.java#L93-L104);
+[`UNAVAILABLE`, dan data yang tidak cocok dijawab `FAILED_PRECONDITION`](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/grpc/LiabilityGrpcServerService.java#L93-L104);
 snapshot kosong tidak pernah menjadi jawaban atas gangguan.
 
 ## Bagaimana kodenya disusun
@@ -184,7 +204,7 @@ snapshot kosong tidak pernah menjadi jawaban atas gangguan.
 | `modules/domain/` | wallet, escrow hold, entri ledger, akun liability dan catatan snapshot, port yang dibutuhkan aplikasi, serta exception domain — tanpa Spring, tanpa JPA |
 | `modules/application/` | `EscrowService`, `TopUpService`, `WalletService`, dan dua service liability: aturan di halaman ini, di atas port tersebut |
 | `modules/infrastructure/` | yang mengimplementasikan port: persistence JPA, pembaca snapshot, advisory lock, adapter Midtrans, dan server gRPC beserta pengecekan pemanggilnya |
-| `modules/api/` | aplikasi Spring Boot: controller HTTP, validasi token, jadwal rekonsiliasi, health dan metrics, changelog Liquibase |
+| `modules/api/` | aplikasi Spring Boot: controller HTTP, validasi token, startup warmup, access logging, jadwal rekonsiliasi, health dan metrics, changelog Liquibase |
 
 Aturan escrow diuji dengan tiruan port-port itu, lalu sekali lagi di database PostgreSQL sungguhan, tempat
 unique constraint, row lock, dan advisory lock berperilaku seperti di production.
@@ -193,25 +213,26 @@ unique constraint, row lock, dan advisory lock berperilaku seperti di production
 
 PostgreSQL, lewat JPA, menyimpan wallet pelanggan, merchant, dan kurir, akun penampung ongkir kurir yang
 belum ditentukan, escrow hold, idempotency key dan fingerprint panggilan escrow, satu ledger transaksi —
-top-up dan setiap pergerakan escrow — serta catatan setiap snapshot liability. Skemanya adalah
-[changelog Liquibase](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/api/src/main/resources/db/changelog/db.changelog-master.yaml)
+top-up (termasuk `admin_fee` yang tercatat) dan setiap pergerakan escrow — serta catatan setiap snapshot
+liability. Skemanya adalah
+[changelog Liquibase](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/resources/db/changelog/db.changelog-master.yaml)
 yang dibangkitkan dari entity JPA, diterapkan oleh image yang sama dengan
-[profil `migrate`](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/api/src/main/resources/application-migrate.yml)
+[profil `migrate`](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/resources/application-migrate.yml)
 di container sekali jalan yang harus selesai sebelum service dimulai. Service-nya sendiri hanya
 memvalidasi skema yang ia temukan.
 
 ## Siapa boleh melakukan apa
 
 - **Route wallet** memerlukan access token dari identity —
-  [RS256, dari key set identity, untuk audience Kinetix, dan hanya access token](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/api/src/main/java/com/kinetix/payment/api/security/SecurityConfig.java#L74-L97);
+  [RS256, dari key set identity, untuk audience Kinetix, dan hanya access token](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/java/com/kinetix/payment/api/security/SecurityConfig.java#L79-L102);
   lihat [Token yang bisa ditarik kembali](/id/learn/tokens-that-can-be-taken-back/).
 - **Setiap route membaca wallet pemanggilnya sendiri.** Tidak ada yang menerima akun untuk dilihat:
   wallet-nya adalah milik principal di token, sehingga tidak ada token yang bisa membaca saldo orang lain.
   Perannya
-  [menentukan route mana yang bisa dijangkau](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java#L86-L95)
-  — pelanggan ke saldo dan top-up pelanggan, seller ke saldo merchant, kurir ke saldo kurir. Status
-  sebuah top-up
-  [hanya ditunjukkan ke pelanggan yang memulainya](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L122-L132).
+  [menentukan route mana yang bisa dijangkau](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java#L104-L113)
+  — pelanggan ke saldo, kebijakan top-up, pembuatan top-up, status, dan pembatalan top-up; seller ke saldo
+  merchant; kurir ke saldo kurir. Status dan pembatalan sebuah top-up
+  [hanya dibuka untuk pelanggan yang memulainya](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L344-L353).
 - **Notifikasi Midtrans** tidak memerlukan token, karena Midtrans yang mengirimnya. Tanda tangannya yang
   membuatnya diterima, dan yang bisa ia lakukan hanyalah membuat payment bertanya ke Midtrans.
 - **Tidak ada route HTTP yang memindahkan uang escrow.** Menahan, membayar ongkir, me-refund, dan
@@ -219,35 +240,54 @@ memvalidasi skema yang ia temukan.
   order — bahwa paketnya sampai, bahwa masa returnya sudah ditutup. Ucapan seseorang lewat HTTP akan
   memutuskan fakta itu di tempat yang salah.
 - **Service lain** menjangkau port gRPC hanya dengan sertifikat dari CA Kinetix —
-  [handshake mewajibkannya](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/api/src/main/resources/application.yml#L106-L112)
+  [handshake mewajibkannya](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/resources/application.yml#L128-L134)
   — dan hanya jika sertifikat itu menyebut
-  [service di daftar izin payment](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/grpc/PeerAuthorizationInterceptor.java#L88-L104),
+  [service di daftar izin payment](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/grpc/PeerAuthorizationInterceptor.java#L88-L104),
   dan hanya untuk service gRPC yang diberikan daftar izinnya. Notary hanya diizinkan ke `LiabilityService`,
   dan proses keduanya hanya ke `LiabilityRecordService`, jadi tidak satu pun bisa menjangkau RPC escrow; lihat
-  [Siapa yang memanggil?](/id/learn/who-is-calling/).
+  [Siapa yang memanggil?](/id/learn/who-is-calling/). Refleksi server gRPC tetap
+  [diaktifkan secara eksplisit](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/resources/application.yml#L119-L122)
+  di balik gerbang mTLS dan daftar izin yang sama untuk pemeriksaan permukaan saat deploy.
 
 ## Mengoperasikannya
 
 - `/health` menjawab ketika prosesnya hidup; `/health/ready`
-  [menjalankan query sungguhan](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/api/src/main/java/com/kinetix/payment/api/controller/HealthController.java#L31-L48)
+  [menjalankan query sungguhan](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/java/com/kinetix/payment/api/controller/HealthController.java#L31-L48)
   dan menjadi `503` selama instance di-drain setelah `SIGTERM`.
-- `/metrics` menyajikan teks Prometheus dengan nama-nama yang diberikan kontrak platform untuk payment.
+- `/metrics` menyajikan teks Prometheus dengan nama-nama yang diberikan kontrak platform untuk payment, dan
+  [`HttpRequestMetricsFilter`](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/java/com/kinetix/payment/api/observability/HttpRequestMetricsFilter.java#L95-L127)
+  menulis satu access log JSON terstruktur per request HTTP (mencakup `http_method`, `http_route`,
+  `http_status`, `duration_ms`, dan `request_id`), sambil tetap senyap untuk probe `/health`, `/health/ready`,
+  dan `/metrics` yang cepat dan bukan 5xx.
+- Saat startup, `spring.mvc.servlet.load-on-startup: 1`
+  ([`application.yml`](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/resources/application.yml#L12-L14))
+  menginisialisasi `DispatcherServlet` Tomcat sejak awal dan
+  [`PaymentWarmup`](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/java/com/kinetix/payment/api/lifecycle/PaymentWarmup.java#L41-L95)
+  melakukan prefetch JWKS identity, menyiapkan codec Jackson untuk wallet dan top-up, serta menjalankan
+  lookup wallet baca-saja agar request pembeli pertama tidak menanggung latensi cold-start.
 - Token yang ditandatangani kunci yang tidak dipegang payment membuatnya
-  [mengambil ulang key set identity paling banyak dua kali dalam sepuluh detik](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/api/src/main/java/com/kinetix/payment/api/security/RateLimitedKeys.java#L43-L64);
+  [mengambil ulang key set identity paling banyak dua kali dalam sepuluh detik](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/java/com/kinetix/payment/api/security/RateLimitedKeys.java#L44-L69);
   lebih dari itu token-nya langsung ditolak, sehingga token dengan key id karangan tidak bisa membuat identity
   menjawab sekali per request. Kalau kunci identity sama sekali tidak bisa diambil, jawabannya
-  [`503`, bukan `401`](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/api/src/main/java/com/kinetix/payment/api/security/AuthenticationRefusals.java#L54-L65).
+  [`503`, bukan `401`](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/java/com/kinetix/payment/api/security/AuthenticationRefusals.java#L54-L65).
 - Database yang tidak bisa dijangkau payment
-  [dijawab `503`](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/api/src/main/java/com/kinetix/payment/api/config/GlobalExceptionHandler.java#L116-L127)
-  lewat HTTP, tidak pernah sebagai penolakan.
+  [dijawab `503`](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/java/com/kinetix/payment/api/config/GlobalExceptionHandler.java#L131-L142)
+  lewat HTTP, tidak pernah sebagai penolakan. Hikari menjaga koneksi pool tetap hidup setiap 30 detik dan
+  membatasi query normal dengan PostgreSQL `statement_timeout=8000` serta JDBC `socketTimeout: 130`
+  ([`application.yml`](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/resources/application.yml#L31-L40));
+  snapshot liability yang berjalan lebih lama
+  ([`PostgresLiabilitySnapshot.java`](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/persistence/PostgresLiabilitySnapshot.java#L28-L29))
+  dan profil sekali jalan `migrate`
+  ([`application-migrate.yml`](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/resources/application-migrate.yml#L10-L13))
+  menaikkan `statement_timeout` masing-masing ke 120 detik.
 - Transaksi escrow
-  [menunggu lock paling lama tiga detik dan berjalan paling lama empat detik](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/persistence/SpringTransactionRunner.java#L15-L16).
+  [menunggu lock paling lama tiga detik dan berjalan paling lama empat detik](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/persistence/SpringTransactionRunner.java#L15-L16).
   Panggilan yang kalah dalam perebutan itu
-  [dijawab `ABORTED`](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/grpc/PaymentGrpcServerService.java#L240-L278),
+  [dijawab `ABORTED`](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/infrastructure/src/main/java/com/kinetix/payment/infrastructure/grpc/PaymentGrpcServerService.java#L240-L278),
   yang berarti coba lagi. Penolakan berupa `FAILED_PRECONDITION`, `NOT_FOUND`, atau `INVALID_ARGUMENT`,
   dengan alasannya di error detail, dan mencoba lagi tidak akan mengubahnya. Alasannya selalu kalimat
   payment sendiri: teks database, atau teks sebuah library, tidak pernah ikut terkirim.
 - Kinetix memakai sandbox Midtrans, di production juga. Pindah ke environment lain cukup dengan
-  [base URL dan server key](https://github.com/WildanFrananda/kinetix-payment-service/blob/146892d5305fcafe0e59f1230b6e1c7b5fe7cd27/modules/api/src/main/resources/application.yml#L37-L46),
+  [base URL dan server key](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/resources/application.yml#L48-L57),
   tidak ada yang lain, dan setiap panggilan ke Midtrans dibatasi — lima detik untuk terhubung, lima belas
   untuk menjawab.

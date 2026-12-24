@@ -36,7 +36,7 @@ export const services: readonly Service[] = [
     repository: `${github}/kinetix-payment-service`,
     owns: "service.payment.owns",
     language: { name: "Java", logo: "java" },
-    framework: { name: "Spring Boot", logo: "spring", version: "4.1.2" }
+    framework: { name: "Spring Boot", logo: "spring", version: "4.2.1" }
   },
   {
     name: "warehouse",

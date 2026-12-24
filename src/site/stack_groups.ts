@@ -79,7 +79,7 @@ const serviceEntries: readonly StackEntry[] = [
   ]),
   service("payment", [
     { role: "stack.role.language", techs: [tech("Java", "21", "java")] },
-    { role: "stack.role.framework", techs: [tech("Spring Boot", "4.1.2", "spring"), tech("Tomcat", "11.0.26")] },
+    { role: "stack.role.framework", techs: [tech("Spring Boot", "4.2.1", "spring"), tech("Tomcat", "11.0.30")] },
     { role: "stack.role.grpc", techs: [tech("grpc-java", "1.85.1")] },
     { role: "stack.role.data", techs: [postgres, tech("Spring Data JPA"), tech("Liquibase")] },
     { role: "stack.role.tests", techs: [tech("JUnit Jupiter", "6.1.3"), tech("Mockito", "5.24.0")] },
