@@ -15,7 +15,7 @@ it again from the owners at any time.
 
 The tables on this page are generated from the same verified data as the
 [system map](/architecture/system-map/), at the commits linked from each row. The prose is checked
-against search [v1.1.0](https://github.com/WildanFrananda/kinetix-search-service/tree/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2),
+against search [v1.3.0](https://github.com/WildanFrananda/kinetix-search-service/tree/17b844c1f7e653ccba0008b72bb35b9dc2eea10f),
 the version in production.
 
 ## At a glance
@@ -28,7 +28,9 @@ Over HTTP, through the gateway,
 [two routes](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/httpapi/router.go#L20-L32),
 and neither needs a token: `/api/v1/products/search` finds products and `/api/v1/products/suggest`
 completes what a shopper is typing. What they return is what a shop window shows anyway — a product's
-title, description, category, list price and the principal of the merchant selling it.
+title, description, image URL, category, list price, the principal of the merchant selling it and that
+merchant's store name (resolved from search's own merchants collection by
+[`ProductSearcher`](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/typesense/product_searcher.go#L27-L62)).
 
 search serves the same two operations over gRPC, but nothing may call them. Its list of callers
 [is empty unless one is named](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/config/config.go#L42),
@@ -46,23 +48,24 @@ checks its work.
 
 ## Finding products
 
-A search takes `q`, any number of `category`, a `sort` of `relevance`, `newest` or `price_asc`, and an
-`offset` and `limit`.
-[The query is checked before Typesense sees it](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/search/query.go#L71-L85):
+A search takes `q`, any number of `category`, a `sort` of `relevance`, `newest`, `price_asc` or `price_desc`,
+and an `offset` and `limit`.
+[The query is checked before Typesense sees it](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/search/query.go#L68-L115):
 text longer than 256 bytes, or holding a control character, is `400 malformed_query`. A page holds 24
 products unless the request asks otherwise, and
-[never more than 100](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/search/query.go#L60-L69).
+[never more than 100](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/search/query.go#L117-L126).
 
 Typesense matches the words against
-[the title, the category and the description, weighted four, two and one](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/typesense/schema.go#L26-L37),
+[the title, the category and the description, weighted four, two and one](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/typesense/schema.go#L34-L45),
 puts an exact match first, and counts the matches
-[by category, merchant and currency](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/typesense/schema.go#L39-L50),
+[by category, merchant and currency](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/typesense/schema.go#L47-L58),
 so a shop can show filters with a number beside each. A product in any of the categories asked for
 matches. Every value placed in a filter is
-[quoted, with backticks removed first](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/typesense/query.go#L10-L39),
-so a category cannot close the quote and add a clause of its own. Typesense pages by number rather than by
-offset, so
-[an offset is rounded down to the start of its page](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/typesense/query.go#L57-L63).
+[quoted, and any value containing a backtick or backslash or ending in `*` is refused](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/typesense/query.go#L10-L22)
+as `400 malformed_query`, so a category cannot close the quote or turn an exact match into a prefix match.
+`offset` and `limit` are
+[passed directly to Typesense](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/typesense/searcher.go#L36-L44)
+for exact offset paging.
 
 The price in a hit is catalog's list price as of the last sync. search moves no money: what a buyer pays is
 worked out again at checkout, by [pricing](/services/pricing/), from what catalog holds at that moment.

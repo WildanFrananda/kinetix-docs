@@ -1,17 +1,18 @@
 ---
 title: Masuk
-description: Kurir masuk di identity, menyelesaikan autentikasi dua faktor bila akunnya mengaktifkannya, dan membaca dari matching driver id yang dibutuhkan driver socket.
+description: Kurir masuk di identity, menyelesaikan autentikasi dua faktor bila akunnya mengaktifkannya, dan membaca status kurir dari matching sebelum membuka driver socket.
 sidebar:
   order: 2
-sourceHash: "8aef17ff970b"
+sourceHash: "e8058100aeb5"
 ---
 
 import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
 
 Kurir yang akunnya sudah disetujui admin masuk dengan email dan password. identity menjawab sepasang token, atau
-sebuah challenge bila akunnya mengaktifkan autentikasi dua faktor; aplikasi kurir lalu meminta data kurir ke
-matching, yang `id`-nya dibutuhkan [driver socket](/id/apis/rest/courier-app/deliver/). Urutan panggilannya:
-masuk, menyelesaikan faktor kedua bila identity memintanya, membaca data kurir. Akunnya berasal dari
+sebuah challenge bila akunnya mengaktifkan autentikasi dua faktor; aplikasi kurir lalu meminta status kurir
+(`courier_principal_id`, kendaraan, dan status persetujuan) ke matching sebelum membuka
+[driver socket](/id/apis/rest/courier-app/deliver/). Urutan panggilannya:
+masuk, menyelesaikan faktor kedua bila identity memintanya, membaca status kurir. Akunnya berasal dari
 [registrasi](/id/apis/rest/courier-app/register/).
 
 ## 1. Masuk dengan email dan password
@@ -64,15 +65,16 @@ langkah password
 
 ## 3. Baca data kurir
 
-Kirim access token dari langkah 1 atau langkah 2. `data.id` adalah driver id: channel kurir di driver socket
-adalah `driver:<data.id>`. Jawaban `403` dengan `pending_approval` berarti admin belum menyetujui kurir itu, dan
-`404` berarti akunnya belum mendaftarkan kendaraan; [registrasi](/id/apis/rest/courier-app/register/) membahas
-keduanya. Aplikasi kurir menentukan apa yang disimpannya dari jawaban ini
+Kirim access token dari langkah 1 atau langkah 2. `data.courier_principal_id` adalah principal ID identity milik
+kurir (socket event terpadu otomatis terikat ke `sub` token, tanpa join topic). Jawaban `403` dengan
+`pending_approval` berarti admin belum menyetujui kurir itu, dan `404` berarti akunnya belum mendaftarkan
+kendaraan; [registrasi](/id/apis/rest/courier-app/register/) membahas keduanya. Aplikasi kurir menentukan apa yang
+disimpannya dari jawaban ini
 ([session_repository_impl.dart](https://github.com/WildanFrananda/kinetix-courier-mobile/blob/29a96d33884f3ee9ff2831043e34aee2da235088/lib/repositories/session_repository_impl.dart#L316-L354)):
 
-- pada `200`, aplikasi menyimpan pasangan token bersama `data.id`, lalu membuka socket;
-- pada `403` `pending_approval`, aplikasi menyimpan pasangan token tanpa driver id dan menampilkan layar tunggu;
-  pembacaan data ini berikutnya setelah disetujui akan mengisi id-nya;
+- pada `200`, aplikasi menyimpan pasangan token bersama `data.courier_principal_id`, lalu membuka socket;
+- pada `403` `pending_approval`, aplikasi menyimpan pasangan token tanpa data kurir yang disetujui dan menampilkan
+  layar tunggu; pembacaan data ini berikutnya setelah disetujui menutup layar tunggu;
 - pada jawaban lain, atau bila tidak ada jawaban, aplikasi mengirim pasangan baru itu ke
   [keluar](/id/apis/rest/courier-app/stay-signed-in/), menunggu paling lama lima detik, dan tidak menyimpan apa
   pun, sehingga tidak ada refresh token yang masih berlaku di server tetapi terlupakan di ponsel.

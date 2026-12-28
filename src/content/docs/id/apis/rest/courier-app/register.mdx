@@ -1,19 +1,20 @@
 ---
 title: Mendaftar sebagai kurir
-description: Kurir membuat akun dan mendaftarkan kendaraan di identity, menunggu matching mengizinkannya bekerja setelah admin menyetujui, lalu me-refresh session-nya untuk mendapatkan role kurir.
+description: Kurir membuat akun dan mendaftarkan kendaraan di identity, menunggu persetujuan admin agar matching mengizinkannya bekerja, lalu me-refresh session-nya untuk mendapatkan role kurir.
 sidebar:
   order: 1
-sourceHash: "10588a095dbf"
+sourceHash: "cbe92e032d5e"
 ---
 
 import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
 
-Kurir mendaftar dari aplikasi kurir dengan satu panggilan ke identity, yang membuat akun, mendaftarkan
-kendaraannya ke matching, dan membuat kurir langsung masuk. Akunnya tetap `customer`, dan matching belum
-mengizinkan kurir bekerja, sampai admin menyetujui kurir itu di [backoffice](/id/apis/rest/backoffice/courier-applications/).
-Urutan panggilannya: mendaftar di identity, menanyakan ke matching apakah kurir boleh bekerja, dan, setelah
-disetujui, me-refresh session untuk mendapatkan role `courier`. Tidak ada yang harus terjadi sebelumnya: email baru
-membuat akun, dan akun customer yang sudah ada dipakai ulang dengan password-nya sendiri. Sejak disetujui, kurir
+Kurir mendaftar dari aplikasi kurir dengan satu panggilan ke identity, yang membuat akun, mencatat
+kendaraannya pada pengajuan kurir di identity, dan membuat kurir langsung masuk. Akunnya tetap `customer`,
+dan matching belum mengizinkan kurir bekerja, sampai admin menyetujui kurir itu di
+[backoffice](/id/apis/rest/backoffice/courier-applications/). Urutan panggilannya: mendaftar di identity,
+menanyakan ke matching apakah kurir boleh bekerja, dan, setelah disetujui, me-refresh session untuk
+mendapatkan role `courier`. Tidak ada yang harus terjadi sebelumnya: email baru membuat akun, dan akun
+customer yang sudah ada dipakai ulang dengan password-nya sendiri. Sejak disetujui, kurir
 [masuk](/id/apis/rest/courier-app/sign-in/) seperti biasa.
 
 ## 1. Daftarkan akun dan kendaraan
@@ -24,10 +25,10 @@ mengirim nomor telepon tanpa spasi, tanda hubung, titik atau tanda kurung
 [#L112-L158](https://github.com/WildanFrananda/kinetix-courier-mobile/blob/29a96d33884f3ee9ff2831043e34aee2da235088/lib/viewmodels/register_view_model.dart#L112-L158)).
 Aplikasi mengirim `X-Kinetix-Client: courier-app`, sehingga session-nya terikat ke nama itu dan setiap refresh-nya
 juga harus menyebutnya, serta `X-Firebase-AppCheck`, yang tidak dibaca identity sesuai konfigurasi production;
-[masuk](/id/apis/rest/courier-app/sign-in/) menjelaskan keduanya lebih lanjut. Simpan kedua token dan `driverId`
-dari jawaban `201`: token itu adalah session yang sudah masuk untuk langkah berikutnya, dan `driverId` adalah id
-kurir di matching, topic dari [driver socket](/id/apis/rest/courier-app/deliver/). Aplikasi kurir menyimpan
-ketiganya bersama-sama dan menampilkan layar tunggu
+[masuk](/id/apis/rest/courier-app/sign-in/) menjelaskan keduanya lebih lanjut. Simpan kedua token dari jawaban
+`201`, yang juga mengembalikan `vehiclePlate` yang sudah dinormalisasi dan `capacityKg` yang tersimpan pada
+pengajuan: token itu adalah session yang sudah masuk untuk langkah berikutnya, dan `user.principalId` menjadi
+identitas kurir di matching. Aplikasi kurir menyimpan session itu dan menampilkan layar tunggu
 ([session_repository_impl.dart](https://github.com/WildanFrananda/kinetix-courier-mobile/blob/29a96d33884f3ee9ff2831043e34aee2da235088/lib/repositories/session_repository_impl.dart#L197-L250),
 [register_view_model.dart](https://github.com/WildanFrananda/kinetix-courier-mobile/blob/29a96d33884f3ee9ff2831043e34aee2da235088/lib/viewmodels/register_view_model.dart#L70-L86)).
 Jawaban yang membawa `accountExists` berarti akunnya sudah ada; masing-masing menyebutkan apa yang harus dikirim
@@ -56,7 +57,7 @@ Bila access token-nya ditolak, aplikasi melakukan refresh sekali (langkah 3) lal
 ## 3. Refresh setelah disetujui
 
 Persetujuan menjadikan akun itu `courier` di identity
-([courier_onboarding_usecase.service.ts](https://github.com/WildanFrananda/kinetix-identity-service/blob/14a5d4291f2e4987e2ef774f68dc3888c509617c/src/application/services/courier_onboarding_usecase.service.ts#L76-L87)),
+([courier_onboarding_usecase.service.ts](https://github.com/WildanFrananda/kinetix-identity-service/blob/91839fd8b8309b645f210395ab4fba7097cd6f26/src/application/services/courier_onboarding_usecase.service.ts#L94-L98)),
 tetapi token tetap membawa role saat ia diterbitkan, jadi token dari langkah 1 masih menyebut `customer`. Driver
 socket hanya menerima role `courier` dan `admin`
 ([event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket_plug.ex#L90-L111))

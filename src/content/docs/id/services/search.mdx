@@ -1,7 +1,7 @@
 ---
 title: search
 description: Pencarian produk di atas salinan data milik service lain. search tidak memiliki produk, merchant, atau order; ia mengikuti change feed setiap pemiliknya, membangun ulang salinannya kapan pun diminta, dan menjawab pembeli tanpa token.
-sourceHash: "9ebc4c3b76fc"
+sourceHash: "5a22af6c5c15"
 ---
 
 import ServiceCalls from "../../../../components/ServiceCalls.astro";
@@ -18,7 +18,7 @@ kapan saja.
 Tabel-tabel di halaman ini dihasilkan dari data terverifikasi yang sama dengan
 [peta sistem](/id/architecture/system-map/), pada commit yang ditautkan dari setiap baris. Prosanya
 diperiksa terhadap search
-[v1.1.0](https://github.com/WildanFrananda/kinetix-search-service/tree/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2),
+[v1.3.0](https://github.com/WildanFrananda/kinetix-search-service/tree/17b844c1f7e653ccba0008b72bb35b9dc2eea10f),
 versi yang berjalan di production.
 
 ## Sekilas
@@ -31,8 +31,10 @@ Lewat HTTP, melalui gateway,
 [dua route](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/httpapi/router.go#L20-L32),
 dan keduanya tidak memerlukan token: `/api/v1/products/search` mencari produk dan
 `/api/v1/products/suggest` melengkapi apa yang sedang diketik pembeli. Yang dikembalikan keduanya memang
-sudah tampil di etalase toko — judul, deskripsi, kategori, harga daftar sebuah produk, dan principal
-merchant yang menjualnya.
+sudah tampil di etalase toko — judul, deskripsi, URL gambar, kategori, harga daftar sebuah produk,
+principal merchant yang menjualnya, serta nama toko merchant tersebut (diambil dari collection merchant milik
+search sendiri oleh
+[`ProductSearcher`](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/typesense/product_searcher.go#L27-L62)).
 
 search menyajikan dua operasi yang sama lewat gRPC, tetapi tidak ada yang boleh memanggilnya. Daftar
 pemanggilnya
@@ -51,23 +53,24 @@ ketika sebuah rebuild memeriksa hasil kerjanya.
 
 ## Mencari produk
 
-Sebuah pencarian menerima `q`, `category` sebanyak apa pun, `sort` berupa `relevance`, `newest`, atau
-`price_asc`, serta `offset` dan `limit`.
-[Query diperiksa sebelum Typesense melihatnya](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/search/query.go#L71-L85):
+Sebuah pencarian menerima `q`, `category` sebanyak apa pun, `sort` berupa `relevance`, `newest`,
+`price_asc`, atau `price_desc`, serta `offset` dan `limit`.
+[Query diperiksa sebelum Typesense melihatnya](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/search/query.go#L68-L115):
 teks yang lebih panjang dari 256 byte, atau yang memuat karakter kontrol, dijawab `400 malformed_query`.
 Satu halaman berisi 24 produk kecuali request meminta lain, dan
-[tidak pernah lebih dari 100](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/search/query.go#L60-L69).
+[tidak pernah lebih dari 100](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/search/query.go#L117-L126).
 
 Typesense mencocokkan kata-katanya dengan
-[judul, kategori, dan deskripsi, berbobot empat, dua, dan satu](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/typesense/schema.go#L26-L37),
+[judul, kategori, dan deskripsi, berbobot empat, dua, dan satu](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/typesense/schema.go#L34-L45),
 menaruh kecocokan persis di urutan pertama, dan menghitung hasilnya
-[per kategori, merchant, dan mata uang](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/typesense/schema.go#L39-L50),
+[per kategori, merchant, dan mata uang](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/typesense/schema.go#L47-L58),
 sehingga toko bisa menampilkan filter dengan angka di samping masing-masing. Produk yang berada di salah
 satu kategori yang diminta dianggap cocok. Setiap nilai yang dimasukkan ke filter
-[dikutip, setelah backtick-nya dibuang lebih dulu](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/typesense/query.go#L10-L39),
-sehingga sebuah kategori tidak bisa menutup kutipannya lalu menambahkan klausa miliknya sendiri. Typesense
-membagi hasil per nomor halaman, bukan per offset, sehingga
-[offset dibulatkan ke bawah ke awal halamannya](https://github.com/WildanFrananda/kinetix-search-service/blob/9d0994b7a46011b4889bba4a7dc3b3e7a56028e2/internal/typesense/query.go#L57-L63).
+[dikutip, dan nilai yang mengandung backtick, backslash, atau diakhiri `*` ditolak](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/typesense/query.go#L10-L22)
+dengan `400 malformed_query`, sehingga sebuah kategori tidak bisa menutup kutipan atau mengubah pencocokan
+persis menjadi pencocokan awalan. `offset` dan `limit`
+[diteruskan langsung ke Typesense](https://github.com/WildanFrananda/kinetix-search-service/blob/17b844c1f7e653ccba0008b72bb35b9dc2eea10f/internal/typesense/searcher.go#L36-L44)
+untuk paging berdasarkan offset yang presisi.
 
 Harga di sebuah hasil adalah harga daftar catalog pada sync terakhir. search tidak menggerakkan uang: apa
 yang dibayar pembeli dihitung ulang saat checkout, oleh [pricing](/id/services/pricing/), dari apa yang

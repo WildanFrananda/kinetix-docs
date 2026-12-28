@@ -1,7 +1,7 @@
 ---
 title: review
 description: Ulasan produk dan rating kurir — apa kata pembeli tentang barang yang mereka beli dan tentang kurir yang mengantarnya. review bertanya ke order untuk setiap ulasan yang ia terima, tidak menyimpan order sendiri, dan menyimpan log append-only dari setiap ulasan untuk di-anchor oleh notary.
-sourceHash: "d9e591870f6f"
+sourceHash: "7b6f1c3bdc29"
 ---
 
 import ServiceCalls from "../../../../components/ServiceCalls.astro";
@@ -16,7 +16,7 @@ siapa yang mengantarnya — dan review mencatat ulasan tepat atas nama mereka.
 Tabel di halaman ini dibangkitkan dari data terverifikasi yang sama dengan
 [peta sistem](/id/architecture/system-map/), pada commit yang ditautkan dari setiap baris. Teksnya
 dicek terhadap review
-[v1.4.0](https://github.com/WildanFrananda/kinetix-review-service/tree/e3ca897c68947dd7ba4a47f04355e5e91da9afa8),
+[v1.5.0](https://github.com/WildanFrananda/kinetix-review-service/tree/0daa89793145ed5dbe1ab869adc42688ab9799dd),
 versi yang berjalan di production.
 
 ## Sekilas
@@ -26,9 +26,10 @@ versi yang berjalan di production.
 ## Yang dilayani
 
 Lewat HTTP, melalui gateway,
-[dua route menulis dan tiga membaca](https://github.com/WildanFrananda/kinetix-review-service/blob/e3ca897c68947dd7ba4a47f04355e5e91da9afa8/routes/api.php#L16-L25):
-pembeli mengirim ulasan produk atau rating kurir dengan access token, dan siapa pun boleh membaca ulasan
-sebuah produk, ulasan sebuah merchant, atau rating seorang kurir tanpa token.
+[dua route menulis dan empat membaca](https://github.com/WildanFrananda/kinetix-review-service/blob/0daa89793145ed5dbe1ab869adc42688ab9799dd/routes/api.php#L17-L27):
+pembeli mengirim ulasan produk atau rating kurir dengan access token, membaca ulasan yang sudah ia kirim
+untuk sebuah order (`GET /api/v1/reviews/orders/{orderId}/mine`) dengan access token, dan siapa pun boleh
+membaca ulasan sebuah produk, ulasan sebuah merchant, atau rating seorang kurir tanpa token.
 
 Lewat gRPC, review melayani satu operasi: log dari setiap ulasan yang ditulis, dibaca halaman demi halaman
 oleh notary, yang meng-anchor-nya di chain. Operasi ini dilayani proses kedua dari image yang sama, yang
@@ -91,14 +92,19 @@ mencari tahu apakah order sudah kembali.
 
 ## Membaca ulasan
 
-Tiga route baca tidak butuh token: pembeli membaca ulasan sebelum memutuskan membeli. Masing-masing menjawab
-rata-rata rating, jumlahnya, dan
-[lima belas ulasan terbaru per halaman](https://github.com/WildanFrananda/kinetix-review-service/blob/e3ca897c68947dd7ba4a47f04355e5e91da9afa8/app/Repositories/EloquentProductReviewRepository.php#L22-L27),
+Tiga route baca publik tidak butuh token: pembeli membaca ulasan sebelum memutuskan membeli. Masing-masing
+menjawab rata-rata rating, jumlahnya, dan
+[lima belas ulasan terbaru per halaman](https://github.com/WildanFrananda/kinetix-review-service/blob/0daa89793145ed5dbe1ab869adc42688ab9799dd/app/Repositories/EloquentProductReviewRepository.php#L22-L27),
 dengan dua ulasan yang ditulis pada saat yang sama tetap dalam satu urutan menurut id-nya. Halaman adalah
-[angka dari 1 sampai 10.000](https://github.com/WildanFrananda/kinetix-review-service/blob/e3ca897c68947dd7ba4a47f04355e5e91da9afa8/app/Http/Controllers/Controller.php#L12-L24); selain itu `422`.
+[angka dari 1 sampai 10.000](https://github.com/WildanFrananda/kinetix-review-service/blob/0daa89793145ed5dbe1ab869adc42688ab9799dd/app/Http/Controllers/Controller.php#L12-L24); selain itu `422`.
 Sebuah ulasan menampilkan rating, komentar, produk, dan waktunya, dan
-[tidak pernah siapa penulisnya atau order mana](https://github.com/WildanFrananda/kinetix-review-service/blob/e3ca897c68947dd7ba4a47f04355e5e91da9afa8/app/Models/ProductReview.php#L25-L28):
+[tidak pernah siapa penulisnya atau order mana](https://github.com/WildanFrananda/kinetix-review-service/blob/0daa89793145ed5dbe1ab869adc42688ab9799dd/app/Models/ProductReview.php#L25-L28):
 halaman publik bukan tempat untuk memberi tahu dunia apa yang dibeli seseorang.
+
+Pembeli yang sudah masuk juga dapat memanggil
+[`GET /api/v1/reviews/orders/{orderId}/mine`](https://github.com/WildanFrananda/kinetix-review-service/blob/0daa89793145ed5dbe1ab869adc42688ab9799dd/app/Services/OrderReviewStatusService.php#L17-L25)
+untuk melihat ulasan produk dan rating kurir mana yang sudah ia kirim untuk satu order, dijawab langsung dari
+database review sendiri yang dibatasi pada `sub` token.
 
 ## Log evidence
 

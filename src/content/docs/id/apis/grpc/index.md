@@ -1,16 +1,16 @@
 ---
 title: "Paket gRPC"
-description: "Setiap paket gRPC di kinetix-contracts 1.16.0, beserta service yang melayaninya menurut peta sistem."
+description: "Setiap paket gRPC di kinetix-contracts 1.17.0, beserta service yang melayaninya menurut peta sistem."
 editUrl: false
 sidebar:
   label: "Ikhtisar"
   order: 0
-sourceHash: "191e10ab0bd7"
+sourceHash: "77dd949f1eda"
 ---
 
 <div class="grpc-reference">
 
-Setiap service dan message gRPC di Kinetix didefinisikan sekali, di [kinetix-contracts](https://github.com/WildanFrananda/kinetix-contracts); tidak ada repository service yang menyimpan file .proto sendiri. Halaman-halaman ini dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contracts/v/1.16.0) paket npm-nya, yang file .proto-nya adalah milik commit [`cf8c783`](https://github.com/WildanFrananda/kinetix-contracts/tree/cf8c783eabc29032adafbfeabcd58c5286e155c0), jadi tidak ada isi di bawah yang ditulis tangan. Siapa yang melayani sebuah RPC dan siapa yang memanggilnya diambil dari [peta sistem](/id/architecture/system-map/): setiap pemanggil menautkan ke baris kode yang melakukan panggilan itu, dan tanda pisah berarti peta tidak mencatat apa pun.
+Setiap service dan message gRPC di Kinetix didefinisikan sekali, di [kinetix-contracts](https://github.com/WildanFrananda/kinetix-contracts); tidak ada repository service yang menyimpan file .proto sendiri. Halaman-halaman ini dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contracts/v/1.17.0) paket npm-nya, yang file .proto-nya adalah milik commit [`b7d56ee`](https://github.com/WildanFrananda/kinetix-contracts/tree/b7d56eef8a2010605a0a7aef99bfab718bb0a05f), jadi tidak ada isi di bawah yang ditulis tangan. Siapa yang melayani sebuah RPC dan siapa yang memanggilnya diambil dari [peta sistem](/id/architecture/system-map/): setiap pemanggil menautkan ke baris kode yang melakukan panggilan itu, dan tanda pisah berarti peta tidak mencatat apa pun.
 
 | Paket | Dilayani oleh | Service | RPC | Message | Enum |
 | --- | --- | --- | --- | --- | --- |

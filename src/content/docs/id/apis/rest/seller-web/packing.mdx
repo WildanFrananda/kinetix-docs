@@ -3,7 +3,7 @@ title: Mengemas pesanan
 description: Cara penjual mengerjakan antrean pengemasan di warehouse, dari pesanan yang dibayar sampai label pengiriman tercetak, dan mendengar dari socket merchant milik matching kapan sebuah paket mendapat kurir.
 sidebar:
   order: 7
-sourceHash: "7cf7e7915451"
+sourceHash: "f2252e108efb"
 ---
 
 import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
@@ -36,13 +36,13 @@ saat itu yang terlewat. Socket ini memakai session `seller` yang sama dengan pan
 mengirim cookie session dan `Origin` bersama upgrade-nya dengan sendirinya, tanpa mengirim token. Edge memeriksa
 session dan exact origin, lalu membuka socket event terpadu milik matching ke upstream dengan access token milik
 session serta `X-Edge-Role: seller`
-([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L564-L599),
-[event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L331-L360),
-[session_use.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/session_use.tl#L22-L70)).
+([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L682-L721),
+[event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L346-L375),
+[session_use.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/session_use.tl#L22-L70)).
 matching memverifikasi token itu lagi dan otomatis membatasi aliran event pada `principalId` di token — tanpa join
 topic Phoenix
-([event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket_plug.ex#L94-L100),
-[event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket.ex#L77-L98)).
+([event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket_plug.ex#L94-L100),
+[event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket.ex#L77-L98)).
 
 <RestSocket id="matching.merchantSocket" />
 
@@ -51,13 +51,13 @@ gagal dan tertutup. Halaman lalu membaca session ([Masuk](/id/apis/rest/seller-w
 `authenticated: false` menampilkan halaman masuk, dan akun yang disetujui setelah sign-in mendapat role `seller`
 begitu edge memperbarui token session atau setelah login ulang. WebSocket upstream matching menutup koneksi setelah
 60 detik tanpa lalu lintas
-([event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket_plug.ex#L45-L48)).
+([event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket_plug.ex#L45-L48)).
 
 ## 3. Menerima snapshot awal
 
 Setiap frame adalah objek JSON `camelCase` (`event`, `schemaVersion`, `eventId`, `requestId`, `orderId`, `sequence`,
 `occurredAt`, dan `data`)
-([envelope.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/events/envelope.ex#L24-L70)).
+([envelope.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/events/envelope.ex#L24-L70)).
 Tepat saat upgrade, matching langsung mem-push `matching.job.snapshot` berisi semua job seller yang belum selesai.
 Halaman menganggap `data.orders` sebagai state terkini, baik saat pertama tersambung maupun setelah reconnect, karena
 perubahan saat socket terputus tidak dikirim ulang:
@@ -65,7 +65,7 @@ perubahan saat socket terputus tidak dikirim ulang:
 <RestSocketMessage id="matching.merchantSocket.snapshot" />
 
 Baik edge maupun matching menutup socket yang diam selama 60 detik
-([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L28)),
+([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L36)),
 jadi halaman mengirim `system.ping` tiap ~30 detik:
 
 <RestSocketMessage id="matching.merchantSocket.heartbeat" />
@@ -117,7 +117,7 @@ Order menyimpan satu pemesanan kurir per pesanan, jadi laporan yang dikirim ulan
 
 Order meminta kurir untuk paket itu ke matching. matching langsung memesan job-nya, yang di-push socket sebagai
 `pending`, tetapi baru menjawab order dengan nomor resi (AWB) paket itu setelah seorang kurir ditugaskan padanya
-([courier_telemetry_server.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/servers/courier_telemetry_server.ex#L24-L45));
+([courier_telemetry_server.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/servers/courier_telemetry_server.ex#L25-L50));
 sampai saat itu order bertanya lagi nanti
 ([CourierDispatcher.cs](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Fulfillment/CourierDispatcher.cs#L73-L109)).
 Dengan jawaban itu, order mencatat nomor resi di warehouse lewat gRPC

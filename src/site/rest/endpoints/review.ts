@@ -233,7 +233,7 @@ export const reviewEndpoints: readonly RestEndpoint[] = [
           message: "Order not found.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("review", "app/Services/ProductReviewService.php", 20, 24)
+        source: restSource("review", "app/Services/ProductReviewService.php", 23, 27)
       },
       {
         status: 422,
@@ -243,7 +243,7 @@ export const reviewEndpoints: readonly RestEndpoint[] = [
           message: "Order does not belong to this customer.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("review", "app/Services/ProductReviewService.php", 26, 28)
+        source: restSource("review", "app/Services/ProductReviewService.php", 29, 31)
       },
       {
         status: 422,
@@ -253,7 +253,7 @@ export const reviewEndpoints: readonly RestEndpoint[] = [
           message: "A merchant cannot review its own product.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("review", "app/Services/ProductReviewService.php", 30, 32)
+        source: restSource("review", "app/Services/ProductReviewService.php", 33, 35)
       },
       {
         status: 422,
@@ -263,7 +263,7 @@ export const reviewEndpoints: readonly RestEndpoint[] = [
           message: "Reviews are only allowed for DELIVERED or COMPLETED orders.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("review", "app/Services/ProductReviewService.php", 34, 36)
+        source: restSource("review", "app/Services/ProductReviewService.php", 37, 39)
       },
       {
         status: 422,
@@ -273,7 +273,7 @@ export const reviewEndpoints: readonly RestEndpoint[] = [
           message: "Product was not purchased in this order.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("review", "app/Services/ProductReviewService.php", 38, 40)
+        source: restSource("review", "app/Services/ProductReviewService.php", 41, 43)
       }
     ],
     source: restSource("review", "app/Http/Controllers/ProductReviewController.php", 20, 44)
@@ -412,6 +412,82 @@ export const reviewEndpoints: readonly RestEndpoint[] = [
     source: restSource("review", "app/Http/Controllers/DriverRatingController.php", 20, 43)
   },
   {
+    id: "review.myOrderReviews",
+    service: "review",
+    method: "GET",
+    path: "/api/v1/reviews/orders/{orderId}/mine",
+    summary: "rest.review.myOrderReviews.summary",
+    access: {
+      token: "required",
+      gatewayVerifies: false,
+      who: "rest.review.myOrderReviews.who"
+    },
+    request: {
+      fields: [
+        {
+          name: "orderId",
+          in: "path",
+          type: "string (uuid)",
+          required: true,
+          rule: "rest.review.myOrderReviews.field.orderId"
+        }
+      ]
+    },
+    cases: [
+      {
+        status: 200,
+        when: "rest.review.myOrderReviews.case.found",
+        json: {
+          order_id: "8d4f2a6c-1b3e-4c7d-9a5f-0e2b4c6d8f1a",
+          product_reviews: [
+            {
+              id: "019a0b4e-6f2d-7c3a-9b1e-4d5f6a7b8c9d",
+              product_id: "KOPI-GAYO-250G",
+              merchant_principal_id: "5b2e8c1d-7a4f-4e6b-8c9d-1f3a5b7c9e2d",
+              rating: 5,
+              comment: "Kopinya segar, kemasan rapi.",
+              created_at: "2026-10-22T03:15:00.000000Z",
+              updated_at: "2026-10-22T03:15:00.000000Z"
+            }
+          ],
+          driver_rating: {
+            id: "019a0b4f-0a1b-7c2d-8e3f-5a6b7c8d9e0f",
+            driver_principal_id: "a3c5e7f9-2b4d-4f6a-8c1e-3d5f7a9b1c2e",
+            rating: 4,
+            comment: "Kurir ramah dan tepat waktu.",
+            created_at: "2026-10-22T03:15:00.000000Z",
+            updated_at: "2026-10-22T03:15:00.000000Z"
+          }
+        },
+        source: restSource("review", "app/Services/OrderReviewStatusService.php", 17, 25)
+      },
+      {
+        status: 200,
+        when: "rest.review.myOrderReviews.case.none",
+        json: {
+          order_id: "8d4f2a6c-1b3e-4c7d-9a5f-0e2b4c6d8f1a",
+          product_reviews: [],
+          driver_rating: null
+        },
+        source: restSource("review", "app/Services/OrderReviewStatusService.php", 17, 25)
+      },
+      {
+        status: 422,
+        when: "rest.review.myOrderReviews.case.invalidOrderId",
+        json: {
+          error: "VALIDATION_FAILED",
+          message: "The order id field must be a valid UUID.",
+          errors: {
+            order_id: ["The order id field must be a valid UUID."]
+          },
+          traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
+        },
+        source: restSource("review", "app/Http/Controllers/OrderReviewController.php", 21, 24)
+      }
+    ],
+    source: restSource("review", "app/Http/Controllers/OrderReviewController.php", 18, 27)
+  },
+  {
     id: "review.listProductReviews",
     service: "review",
     method: "GET",
@@ -471,7 +547,7 @@ export const reviewEndpoints: readonly RestEndpoint[] = [
           current_page: 1,
           last_page: 1
         },
-        source: restSource("review", "app/Services/ProductReviewService.php", 52, 65)
+        source: restSource("review", "app/Services/ProductReviewService.php", 64, 77)
       },
       {
         status: 200,
@@ -571,7 +647,7 @@ export const reviewEndpoints: readonly RestEndpoint[] = [
           current_page: 1,
           last_page: 1
         },
-        source: restSource("review", "app/Services/ProductReviewService.php", 67, 80)
+        source: restSource("review", "app/Services/ProductReviewService.php", 79, 92)
       },
       {
         status: 200,

@@ -16,7 +16,7 @@ one (step 2), and tracks an active delivery live over WebSocket (step 3). The or
 ## 1. List the orders
 
 Newest first, and orders placed at the same instant by `id`, so every order has one place in the list
-([OrderService.cs](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Services/OrderService.cs#L637-L642)).
+([OrderService.cs](https://github.com/WildanFrananda/kinetix-order-service/blob/9f128ceb2a585b2afc8128e38db0e7a422eed6fe/Application/Services/OrderService.cs#L845-L850)).
 `status` narrows the list to one status. The app asks for the next `page` while `page` × `pageSize` is below
 `totalCount`, up to `page` 10,000, the last one order serves (`maxPage`). Pages are cut by position, so an
 order placed while the app pages makes the next page repeat orders already shown: the app drops repeats by
@@ -33,35 +33,46 @@ history [proven](/apis/rest/buyer-app/proofs/#5-fetch-an-orders-evidence).
 
 <RestEndpoint id="order.getOrder" />
 
-## 3. Track courier location live
+## 3. Track courier location and delivery milestones live
 
-While an order is assigned or picked up, the buyer app opens the unified event socket at
+While an order is active, the buyer app opens the unified event socket at
 `wss://api.wildanfrananda.my.id/ws/v1/events` with its Bearer access token
-([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L601-L630)).
+([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L723-L756)).
 Unlike couriers and sellers, a buyer connects only to edge — no upstream socket is opened to matching
-([#L331-L334](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L331-L334)).
+([#L346-L349](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L346-L349)).
 
 <RestSocket id="edge.buyerSocket" />
 
 Send `subscription.subscribe` with the order's `id` from step 1 or 2 (`orderId` UUID). Edge asks order
 `GET /api/v1/orders/{orderId}` using the buyer's token to confirm ownership and resolve `orderNumber`, then
 subscribes to matching's Redis Pub/Sub channel for that order number
-([#L222-L305](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L222-L305)).
+([#L237-L320](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L237-L320)).
 
 <RestSocketMessage id="edge.buyerSocket.subscribe" />
 
 On each accepted `courier.location.ping` for that job, matching publishes `courier.location.updated` onto Redis
 Pub/Sub
-([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket.ex#L385-L401)),
-and edge coalesces readings per channel so at most one frame reaches the client every 250 ms
-([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L117-L151)):
+([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket.ex#L388-L405)),
+and edge coalesces `courier.location.updated` readings per channel so at most one frame reaches the client every
+250 ms
+([event_protocol.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_protocol.tl#L193-L205),
+[event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L128-L162)):
 
 <RestSocketMessage id="edge.buyerSocket.locationUpdated" />
 
+Whenever the dispatch job is created or changes status (`pending`, `assigned`, `picked_up`, `delivered`, or
+`cancelled`), matching publishes `order.status.updated` onto the same `matching:position:{orderNumber}` channel
+([events.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch/events.ex#L43-L87)).
+Edge forwards every non-location event immediately without coalescing
+([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L216-L221)),
+so buyers see courier assignment, pickup, and delivery transitions in real time without polling:
+
+<RestSocketMessage id="edge.buyerSocket.orderStatusUpdated" />
+
 Keep the connection inside edge's 60-second idle timeout with `system.ping`
-([#L419-L422](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L419-L422)),
+([#L481-L484](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L481-L484)),
 and send `subscription.unsubscribe` when leaving the tracking screen
-([#L307-L329](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L307-L329)):
+([#L322-L344](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L322-L344)):
 
 <RestSocketMessage id="edge.buyerSocket.heartbeat" />
 

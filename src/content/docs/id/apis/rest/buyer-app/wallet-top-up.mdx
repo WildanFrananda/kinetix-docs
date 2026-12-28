@@ -3,7 +3,7 @@ title: Top-up wallet
 description: Membaca saldo wallet pembeli dan kebijakan top-up aktif di payment, menambahnya lewat Midtrans dengan virtual account bank atau QRIS, serta membatalkan top-up pending bila perlu.
 sidebar:
   order: 7
-sourceHash: "1691bc73555c"
+sourceHash: "54f4e374f874"
 ---
 
 import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
@@ -12,7 +12,8 @@ import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
 payment, jadi pembeli mengisi wallet itu lebih dulu. Endpoint wallet hanya menerima `customer`. Aplikasi
 membaca saldo (langkah 1) dan kebijakan top-up aktif (langkah 2), lalu memulai top-up (langkah 3); pembeli
 membayar di luar Kinetix (langkah 4) atau membatalkan top-up yang masih pending untuk mengganti nominal atau
-metode (langkah 5); Midtrans memberi tahu payment (langkah 6); aplikasi membaca hasil top-up (langkah 7).
+metode (langkah 5); Midtrans memberi tahu payment (langkah 6); aplikasi membaca hasil top-up (langkah 7) dan
+dapat menampilkan riwayat top-up (langkah 8).
 
 ## 1. Membaca saldo
 
@@ -122,3 +123,11 @@ membawa `instructions` yang dipakai pembeli untuk membayar. Pada `SUCCESS`, `amo
 wallet, dan aplikasi membaca saldo lagi seperti di langkah 1.
 
 <RestEndpoint id="payment.customerTopUpStatus" />
+
+## 8. Membaca riwayat top-up
+
+Untuk menampilkan daftar top-up terbaru di layar wallet, aplikasi meminta riwayat top-up per halaman (terbaru
+lebih dulu, filter `status` opsional, `Cache-Control: no-store`). Instruksi pembayaran tidak disertakan dalam
+daftar: ketika sebuah baris masih `PENDING`, aplikasi mengambil `instructions`-nya menggunakan langkah 7.
+
+<RestEndpoint id="payment.customerTopUps" />

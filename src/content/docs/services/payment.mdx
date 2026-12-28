@@ -15,7 +15,7 @@ exactly that money, once, and to refuse anything that would not add up.
 
 The tables on this page are generated from the same verified data as the
 [system map](/architecture/system-map/), at the commits linked from each row. The prose is checked
-against payment [v1.3.4](https://github.com/WildanFrananda/kinetix-payment-service/tree/c7140975d3c259424b44e0bebf18ac16d4dc3c04),
+against payment [v1.4.0](https://github.com/WildanFrananda/kinetix-payment-service/tree/8e5ce2f717fcabe2558b3d2c85abcd8b084d9383),
 the version in production.
 
 ## At a glance
@@ -220,10 +220,12 @@ the schema it finds.
   see [Tokens that can be taken back](/learn/tokens-that-can-be-taken-back/).
 - **Each route reads the caller's own wallet.** None takes an account to look at: the wallet is the one
   belonging to the principal in the token, so no token reads anyone else's balance. The role
-  [decides which routes it reaches](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java#L104-L113)
-  — a customer the customer balance, top-up policy, top-up creation, status, and cancellation; a seller the
-  merchant balance; a courier the courier balance. A top-up's status and cancellation are
-  [restricted to the customer who started it](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L344-L353).
+  [decides which routes it reaches](https://github.com/WildanFrananda/kinetix-payment-service/blob/8e5ce2f717fcabe2558b3d2c85abcd8b084d9383/modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java#L126-L135)
+  — a customer the customer balance, top-up policy, top-up creation, paginated top-up history
+  ([`GET /api/v1/payment/wallet/customer/topups`](https://github.com/WildanFrananda/kinetix-payment-service/blob/8e5ce2f717fcabe2558b3d2c85abcd8b084d9383/modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java#L75-L91)),
+  status, and cancellation; a seller the merchant balance; a courier the courier balance. A top-up's status and
+  cancellation are
+  [restricted to the customer who started it](https://github.com/WildanFrananda/kinetix-payment-service/blob/8e5ce2f717fcabe2558b3d2c85abcd8b084d9383/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L369-L378).
 - **Midtrans's notification** needs no token, because Midtrans sends it. Its signature is what admits
   it, and all it can do is make payment ask Midtrans.
 - **No HTTP route moves escrow money.** Holding, settling, refunding and releasing are order's to ask

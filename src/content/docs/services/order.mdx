@@ -14,7 +14,7 @@ facts are not its own.
 
 The tables on this page are generated from the same verified data as the
 [system map](/architecture/system-map/), at the commits linked from each row. The prose is checked
-against order [v1.6.0](https://github.com/WildanFrananda/kinetix-order-service/tree/a0167a3ec43e857e85401924b4bee486e596d4fd),
+against order [v1.7.0](https://github.com/WildanFrananda/kinetix-order-service/tree/9f128ceb2a585b2afc8128e38db0e7a422eed6fe),
 the version in production.
 
 ## At a glance
@@ -86,9 +86,16 @@ holds what was agreed:
 
 An `Idempotency-Key` header makes a retried checkout return the first order instead of creating a second
 — see [The same request, twice](/learn/idempotency/). The key belongs to the buyer, and
-[a repeat is compared with the first request](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Services/OrderService.cs#L246-L278):
+[a repeat is compared with the first request](https://github.com/WildanFrananda/kinetix-order-service/blob/9f128ceb2a585b2afc8128e38db0e7a422eed6fe/Application/Services/OrderService.cs#L395-L427):
 the same key on a different checkout is refused with `422`, and a repeat that arrives while the first is still
 running gets `409` and is asked to come back.
+
+Before placing an order, a buyer app can call
+[`POST /api/v1/orders/quote`](https://github.com/WildanFrananda/kinetix-order-service/blob/9f128ceb2a585b2afc8128e38db0e7a422eed6fe/Application/Services/OrderService.cs#L235-L381),
+which runs steps 1–4 read-only and returns every shipping tier with its availability, fee and estimated final
+total without reserving stock or debiting the wallet. Both cart items and placed order items also snapshot
+each product's `imageUrl` and the merchant's `merchantStoreName` from catalog and identity so clients can
+render carts and order histories without extra fan-out calls.
 
 ## When the merchant is paid
 

@@ -90,8 +90,10 @@ export const searchEndpoints: readonly RestEndpoint[] = [
             {
               id: "KAOS-HITAM-M",
               merchant_id: "3b2f8c1d-6e4a-4f7b-9c2d-5a1e8f0b7c3d",
+              merchant_store_name: "Toko Nusantara",
               title: "Kaos Polos Hitam M",
               description: "Kaos katun combed 30s, potongan reguler.",
+              image_url: "https://images.example.com/kaos-hitam-m.jpg",
               categories: ["pakaian"],
               price_minor: 8900000,
               currency: "IDR",
@@ -101,6 +103,7 @@ export const searchEndpoints: readonly RestEndpoint[] = [
             {
               id: "KAOS-HITAM-XL",
               merchant_id: "9d4e1a7b-2c5f-4e8a-b3d6-0f1c2a3b4c5d",
+              merchant_store_name: "Studio Garment",
               title: "Kaos Hitam Oversize XL",
               categories: ["pakaian"],
               price_minor: 11500000,
@@ -139,7 +142,7 @@ export const searchEndpoints: readonly RestEndpoint[] = [
             stale: false
           }
         },
-        source: restSource("search", "internal/httpapi/wire.go", 48, 87)
+        source: restSource("search", "internal/httpapi/wire.go", 50, 91)
       },
       {
         status: 200,
@@ -151,8 +154,10 @@ export const searchEndpoints: readonly RestEndpoint[] = [
             {
               id: "KAOS-HITAM-M",
               merchant_id: "3b2f8c1d-6e4a-4f7b-9c2d-5a1e8f0b7c3d",
+              merchant_store_name: "Toko Nusantara",
               title: "Kaos Polos Hitam M",
               description: "Kaos katun combed 30s, potongan reguler.",
+              image_url: "https://images.example.com/kaos-hitam-m.jpg",
               categories: ["pakaian"],
               price_minor: 8900000,
               currency: "IDR",
@@ -198,8 +203,10 @@ export const searchEndpoints: readonly RestEndpoint[] = [
             {
               id: "KAOS-HITAM-M",
               merchant_id: "3b2f8c1d-6e4a-4f7b-9c2d-5a1e8f0b7c3d",
+              merchant_store_name: "Toko Nusantara",
               title: "Kaos Polos Hitam M",
               description: "Kaos katun combed 30s, potongan reguler.",
+              image_url: "https://images.example.com/kaos-hitam-m.jpg",
               categories: ["pakaian"],
               price_minor: 8900000,
               currency: "IDR",
@@ -233,7 +240,7 @@ export const searchEndpoints: readonly RestEndpoint[] = [
             stale: true
           }
         },
-        source: restSource("search", "internal/httpapi/wire.go", 89, 103)
+        source: restSource("search", "internal/httpapi/wire.go", 93, 107)
       },
       {
         status: 400,
@@ -251,7 +258,7 @@ export const searchEndpoints: readonly RestEndpoint[] = [
         json: {
           error: "malformed_query"
         },
-        source: restSource("search", "internal/search/query.go", 67, 146)
+        source: restSource("search", "internal/search/query.go", 68, 147)
       },
       {
         status: 400,
@@ -278,7 +285,7 @@ export const searchEndpoints: readonly RestEndpoint[] = [
         json: {
           error: "corrupt_record"
         },
-        source: restSource("search", "internal/typesense/documents.go", 79, 88)
+        source: restSource("search", "internal/typesense/documents.go", 80, 89)
       },
       {
         status: 503,

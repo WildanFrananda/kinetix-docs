@@ -1,19 +1,19 @@
 ---
 title: "communication.v1"
-description: "Paket gRPC communication.v1 di kinetix-contracts 1.16.0: service, message, dan enum-nya."
+description: "Paket gRPC communication.v1 di kinetix-contracts 1.17.0: service, message, dan enum-nya."
 editUrl: false
-sourceHash: "843f099c85f8"
+sourceHash: "85eb986ccf61"
 ---
 
 <div class="grpc-reference">
 
-Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contracts/v/1.16.0) kinetix-contracts: [`communication/v1/call.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto), [`communication/v1/chat.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
+Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contracts/v/1.17.0) kinetix-contracts: [`communication/v1/call.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto), [`communication/v1/chat.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
 
 ## Message
 
 ### IceServer
 
-[`communication/v1/call.proto:53`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L53)
+[`communication/v1/call.proto:53`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L53)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### IceServerConfig
 
-[`communication/v1/call.proto:59`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L59)
+[`communication/v1/call.proto:59`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L59)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### CallRecord
 
-[`communication/v1/call.proto:66`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L66)
+[`communication/v1/call.proto:66`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L66)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### IceCandidate
 
-[`communication/v1/call.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L81)
+[`communication/v1/call.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L81)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### StartCallCommand
 
-[`communication/v1/call.proto:87`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L87)
+[`communication/v1/call.proto:87`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L87)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### RingCallCommand
 
-[`communication/v1/call.proto:94`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L94)
+[`communication/v1/call.proto:94`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L94)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### AcceptCallCommand
 
-[`communication/v1/call.proto:99`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L99)
+[`communication/v1/call.proto:99`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L99)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### RejectCallCommand
 
-[`communication/v1/call.proto:105`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L105)
+[`communication/v1/call.proto:105`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L105)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -102,7 +102,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### CancelCallCommand
 
-[`communication/v1/call.proto:110`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L110)
+[`communication/v1/call.proto:110`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L110)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### EndCallCommand
 
-[`communication/v1/call.proto:114`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L114)
+[`communication/v1/call.proto:114`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L114)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -119,7 +119,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### SendIceCandidateCommand
 
-[`communication/v1/call.proto:119`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L119)
+[`communication/v1/call.proto:119`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L119)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -129,7 +129,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### CallCommand
 
-[`communication/v1/call.proto:125`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L125)
+[`communication/v1/call.proto:125`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L125)
 
 | Field | Nomor | Tipe | Catatan |
 | --- | --- | --- | --- |
@@ -144,7 +144,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### CallCommandReply
 
-[`communication/v1/call.proto:138`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L138)
+[`communication/v1/call.proto:138`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L138)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -156,7 +156,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### CallEvent
 
-[`communication/v1/call.proto:146`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L146)
+[`communication/v1/call.proto:146`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L146)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -170,7 +170,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### MintIceServersRequest
 
-[`communication/v1/call.proto:156`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L156)
+[`communication/v1/call.proto:156`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L156)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -179,7 +179,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### MintIceServersResponse
 
-[`communication/v1/call.proto:161`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L161)
+[`communication/v1/call.proto:161`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L161)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -187,7 +187,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### GetCallResponse
 
-[`communication/v1/call.proto:165`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L165)
+[`communication/v1/call.proto:165`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L165)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -198,7 +198,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ListCallsResponse
 
-[`communication/v1/call.proto:172`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L172)
+[`communication/v1/call.proto:172`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L172)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -207,7 +207,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ChatMessage
 
-[`communication/v1/chat.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L13)
+[`communication/v1/chat.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L13)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -220,7 +220,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ReadState
 
-[`communication/v1/chat.proto:22`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L22)
+[`communication/v1/chat.proto:22`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L22)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -231,7 +231,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ConversationSummary
 
-[`communication/v1/chat.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L29)
+[`communication/v1/chat.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L29)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -245,7 +245,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### SendMessageCommand
 
-[`communication/v1/chat.proto:39`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L39)
+[`communication/v1/chat.proto:39`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L39)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -255,7 +255,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### MarkReadCommand
 
-[`communication/v1/chat.proto:45`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L45)
+[`communication/v1/chat.proto:45`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L45)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -265,7 +265,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### SendMessageReply
 
-[`communication/v1/chat.proto:51`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L51)
+[`communication/v1/chat.proto:51`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L51)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -277,7 +277,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### MarkReadReply
 
-[`communication/v1/chat.proto:59`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L59)
+[`communication/v1/chat.proto:59`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L59)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -289,7 +289,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### CommandReply
 
-[`communication/v1/chat.proto:67`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L67)
+[`communication/v1/chat.proto:67`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L67)
 
 | Field | Nomor | Tipe | Catatan |
 | --- | --- | --- | --- |
@@ -300,7 +300,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ReadReceiptEvent
 
-[`communication/v1/chat.proto:76`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L76)
+[`communication/v1/chat.proto:76`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L76)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -309,7 +309,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### OpenConversationRequest
 
-[`communication/v1/chat.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L81)
+[`communication/v1/chat.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L81)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -318,7 +318,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### OpenConversationResponse
 
-[`communication/v1/chat.proto:86`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L86)
+[`communication/v1/chat.proto:86`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L86)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -326,7 +326,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ListConversationsResponse
 
-[`communication/v1/chat.proto:90`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L90)
+[`communication/v1/chat.proto:90`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L90)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -334,7 +334,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ListMessagesResponse
 
-[`communication/v1/chat.proto:94`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L94)
+[`communication/v1/chat.proto:94`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L94)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -343,7 +343,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ErrorResponse
 
-[`communication/v1/chat.proto:99`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L99)
+[`communication/v1/chat.proto:99`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L99)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -353,7 +353,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### CallState
 
-[`communication/v1/call.proto:5`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L5)
+[`communication/v1/call.proto:5`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L5)
 
 | Nama | Nomor |
 | --- | --- |
@@ -370,7 +370,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### CallEndReason
 
-[`communication/v1/call.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L18)
+[`communication/v1/call.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L18)
 
 | Nama | Nomor |
 | --- | --- |
@@ -385,7 +385,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### CallEventKind
 
-[`communication/v1/call.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L29)
+[`communication/v1/call.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L29)
 
 | Nama | Nomor |
 | --- | --- |
@@ -401,7 +401,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### CallCommandStatus
 
-[`communication/v1/call.proto:41`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L41)
+[`communication/v1/call.proto:41`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L41)
 
 | Nama | Nomor |
 | --- | --- |
@@ -411,7 +411,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### IceTransportPolicy
 
-[`communication/v1/call.proto:47`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/call.proto#L47)
+[`communication/v1/call.proto:47`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L47)
 
 | Nama | Nomor |
 | --- | --- |
@@ -421,7 +421,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### CommandStatus
 
-[`communication/v1/chat.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/communication/v1/chat.proto#L7)
+[`communication/v1/chat.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L7)
 
 | Nama | Nomor |
 | --- | --- |

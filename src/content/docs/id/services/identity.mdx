@@ -1,7 +1,7 @@
 ---
 title: identity
 description: Akun, sign-in, token, dan principal — satu-satunya service yang boleh menyatakan siapa seseorang, peran apa yang ia pegang, dan apakah sebuah merchant boleh berjualan, sekaligus satu-satunya yang menandatangani token.
-sourceHash: "ceb026e2382a"
+sourceHash: "f47e918c5e75"
 ---
 
 import ServiceCalls from "../../../../components/ServiceCalls.astro";
@@ -18,7 +18,7 @@ berbicara, ia memverifikasi tanda tangan identity atau bertanya ke identity.
 Tabel di halaman ini dibangkitkan dari data terverifikasi yang sama dengan
 [peta sistem](/id/architecture/system-map/), pada commit yang ditautkan dari setiap baris. Teksnya
 dicek terhadap identity
-[v1.8.0](https://github.com/WildanFrananda/kinetix-identity-service/tree/06f9df69a10f780e74ecc70e2b460c707c1a3e6b),
+[v1.9.0](https://github.com/WildanFrananda/kinetix-identity-service/tree/91839fd8b8309b645f210395ab4fba7097cd6f26),
 versi yang berjalan di production.
 
 ## Sekilas
@@ -99,10 +99,13 @@ ke principal lain setelah ada. Access token membawa principal sebagai subject-ny
   dan refresh untuk admin yang tidak punya faktor kedua
   [mengakhiri sesinya](https://github.com/WildanFrananda/kinetix-identity-service/blob/14a5d4291f2e4987e2ef774f68dc3888c509617c/src/application/services/auth_usecase.service.ts#L203-L211).
 - **Mengubah faktor kedua** dari sesi yang sedang sign-in
-  [memerlukan password akun](https://github.com/WildanFrananda/kinetix-identity-service/blob/14a5d4291f2e4987e2ef774f68dc3888c509617c/src/application/services/auth_usecase.service.ts#L411-L424)
-  selain token, sehingga access token yang dicuri tidak bisa mendaftarkan authenticator milik pencurinya, dan
-  mengaktifkan atau menonaktifkannya
-  [mengakhiri setiap sesi lain](https://github.com/WildanFrananda/kinetix-identity-service/blob/14a5d4291f2e4987e2ef774f68dc3888c509617c/src/application/services/auth_usecase.service.ts#L307-L312).
+  [memerlukan password akun](https://github.com/WildanFrananda/kinetix-identity-service/blob/91839fd8b8309b645f210395ab4fba7097cd6f26/src/application/services/auth_usecase.service.ts#L447-L470)
+  selain token — menolak password yang salah dengan `401` `WRONG_PASSWORD` sehingga client bisa membedakannya
+  dari token yang kedaluwarsa tanpa mengakhiri sesi — dan mengaktifkan atau menonaktifkannya
+  [mengakhiri setiap sesi lain](https://github.com/WildanFrananda/kinetix-identity-service/blob/91839fd8b8309b645f210395ab4fba7097cd6f26/src/application/services/auth_usecase.service.ts#L328-L333).
+  `GET /api/v1/auth/me` juga mengembalikan
+  [`isTwoFactorEnabled`](https://github.com/WildanFrananda/kinetix-identity-service/blob/91839fd8b8309b645f210395ab4fba7097cd6f26/src/adapters/controllers/auth.controller.ts#L84-L88)
+  agar client dapat menampilkan status faktor kedua secara langsung.
 - **Token** adalah JWT RS256, dan kunci publiknya diterbitkan di `/.well-known/jwks.json` agar setiap
   service lain bisa memverifikasinya: signing key-nya dan, selama rotasi berlangsung,
   [key-key yang menandatangani sebelumnya](https://github.com/WildanFrananda/kinetix-identity-service/blob/14a5d4291f2e4987e2ef774f68dc3888c509617c/src/infrastructure/crypto/jwt_key_provider.ts#L114-L137), yang

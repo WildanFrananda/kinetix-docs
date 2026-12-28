@@ -14,7 +14,7 @@ it. Stock is not catalog's: it asks warehouse, and says so when warehouse cannot
 
 The tables on this page are generated from the same verified data as the
 [system map](/architecture/system-map/), at the commits linked from each row. The prose is checked
-against catalog [v1.2.3](https://github.com/WildanFrananda/kinetix-catalog-service/tree/ab557c90cb3230221c5a504def11fa7df26a6f7a),
+against catalog [v1.2.7](https://github.com/WildanFrananda/kinetix-catalog-service/tree/ff5a8c4ed341d29cf9a1a3eb86cc1682d8a60fa6),
 the version in production.
 
 ## At a glance
@@ -94,13 +94,16 @@ A listing page holds
 because every product on it is a question to warehouse. A listing is newest first, with the id breaking
 ties, so paging through it never repeats or skips a product.
 
-## Stock is warehouse's answer
+## Stock and merchant names come from their owners
 
-Catalog shows stock but does not hold it. A listing asks warehouse once per merchant on the page, and when
-warehouse cannot answer, the stock is
-[reported as unknown](https://github.com/WildanFrananda/kinetix-catalog-service/blob/ab557c90cb3230221c5a504def11fa7df26a6f7a/core/application/services/product_service.py#L44-L61)
+Catalog shows stock and each merchant's store name, but holds neither. A listing asks warehouse once per
+merchant on the page, and when warehouse cannot answer, the stock is
+[reported as unknown](https://github.com/WildanFrananda/kinetix-catalog-service/blob/ff5a8c4ed341d29cf9a1a3eb86cc1682d8a60fa6/core/application/services/product_service.py#L63-L75)
 — not as zero, which would tell a buyer something is sold out because a dependency was slow. A product's
-stock is one of three answers: in stock, out of stock, or unknown.
+stock is one of three answers: in stock, out of stock, or unknown. For `merchant_store_name`, catalog asks
+identity once per distinct merchant on the page (or on the product being read), and
+[returns `null` rather than failing the read](https://github.com/WildanFrananda/kinetix-catalog-service/blob/ff5a8c4ed341d29cf9a1a3eb86cc1682d8a60fa6/core/application/services/product_service.py#L170-L192)
+when identity cannot answer.
 
 ## Categories
 

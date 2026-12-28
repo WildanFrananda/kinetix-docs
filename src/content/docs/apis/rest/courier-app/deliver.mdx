@@ -20,11 +20,11 @@ current when the socket opens ([Stay signed in](/apis/rest/courier-app/stay-sign
 ## 1. Open the driver socket
 
 A WebSocket connection to `wss://api.wildanfrananda.my.id/ws/v1/events` with `Authorization: Bearer <accessToken>`
-([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L601-L630)).
+([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L723-L756)).
 Edge verifies the Bearer token with identity's `/api/v1/auth/me`, then opens matching's internal upstream
 WebSocket (`WebSock`) with the same token and `X-Edge-Role: courier`
-([#L331-L360](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L331-L360),
-[event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket_plug.ex#L24-L48)).
+([#L346-L375](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L346-L375),
+[event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket_plug.ex#L24-L48)).
 Kong counts each connection against the route's [limit per address](/apis/rest/#limits).
 
 <RestSocket id="matching.driverSocket" />
@@ -40,7 +40,7 @@ After a transient answer or lost connection, the courier app backs off 1, 2, 4 a
 
 Every frame is a `camelCase` JSON object with `event`, `schemaVersion: 1`, optional `requestId` for command-reply
 correlation, and `data`
-([envelope.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/events/envelope.ex#L24-L70)).
+([envelope.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/events/envelope.ex#L24-L70)).
 There is no channel join step: right after upgrade, matching pushes `matching.job.snapshot` with `dutyStatus` and the
 courier's `activeOrder`, so a courier who reconnects mid-delivery resumes at once; step 7 says how the app treats it:
 
@@ -48,14 +48,14 @@ courier's `activeOrder`, so a courier who reconnects mid-delivery resumes at onc
 
 Frames without a valid JSON `event` or with a `schemaVersion` other than `1` receive `command.error`
 (`INVALID_PAYLOAD` or `UNSUPPORTED_SCHEMA_VERSION`), and unknown command names receive `UNKNOWN_EVENT`
-([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket.ex#L203-L234),
-[#L380-L382](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket.ex#L380-L382)).
+([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket.ex#L207-L238),
+[#L384-L386](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket.ex#L384-L386)).
 
 ## 3. Keep the socket alive
 
 Both edge and matching enforce a 60-second WebSocket idle timeout
-([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L28),
-[event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket_plug.ex#L45-L48)),
+([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L36),
+[event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket_plug.ex#L45-L48)),
 so a courier who sends no position keeps the socket open with `system.ping`:
 
 <RestSocketMessage id="matching.driverSocket.heartbeat" />
@@ -69,9 +69,9 @@ then sets `online` duty again as step 4 describes.
 ## 4. Go on duty
 
 Send `courier.duty.set` with `online`. When the socket terminates, matching sets the courier `offline`
-([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket.ex#L193-L198),
-[driver_state.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/tracking/driver_state.ex#L258-L261),
-[#L290-L293](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/tracking/driver_state.ex#L290-L293)),
+([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket.ex#L193-L200),
+[driver_state.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/tracking/driver_state.ex#L286-L289),
+[#L318-L321](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/tracking/driver_state.ex#L318-L321)),
 so a courier on duty sends it again after every reconnect:
 
 <RestSocketMessage id="matching.driverSocket.status" />
@@ -82,8 +82,8 @@ The courier app asks for location permission and starts GPS before setting duty 
 ## 5. Send the live position
 
 Automatic dispatch considers only couriers whose position arrived after they went on duty
-([driver_state.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/tracking/driver_state.ex#L137-L145),
-[dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch.ex#L532-L540)),
+([driver_state.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/tracking/driver_state.ex#L153-L161),
+[dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L571-L579)),
 so `courier.location.ping` follows step 4 at once:
 
 <RestSocketMessage id="matching.driverSocket.ping" />
@@ -91,7 +91,7 @@ so `courier.location.ping` follows step 4 at once:
 When the courier holds an active `assigned` or `picked_up` job bound to a storefront `orderNumber`, matching also
 publishes each accepted ping as `courier.location.updated` onto Redis Pub/Sub `matching:position:{orderNumber}` for
 subscribed buyers
-([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket.ex#L385-L401)).
+([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket.ex#L388-L405)).
 The courier app sends a ping right away, then every 4 seconds when it has moved at least 5 metres, falling back to
 step 6 offline buffering when disconnected or `RATE_LIMITED`
 ([duty_repository_impl.dart](https://github.com/WildanFrananda/kinetix-courier-mobile/blob/29a96d33884f3ee9ff2831043e34aee2da235088/lib/repositories/duty_repository_impl.dart#L208-L218),
@@ -113,8 +113,8 @@ oldest first, and deletes a batch only once `command.ack` arrives (`refused` ent
 
 There is no offer to accept or decline. matching assigns a job, automatically to the nearest `online` courier
 whose vehicle can carry it, or by an admin's choice, and pushes `matching.job.assigned` over the socket
-([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch.ex#L524-L540),
-[#L600-L604](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch.ex#L600-L604)).
+([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L563-L579),
+[#L639-L643](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L639-L643)).
 Beside `matching.job.snapshot` from step 2, three server pushes concern the courier's job:
 
 <RestSocketMessage id="matching.driverSocket.orderAssigned" />
@@ -174,5 +174,5 @@ retries until answered and on `PROOF_UNVERIFIABLE`, and drafts proof locally for
 
 At the end of the shift, send `courier.duty.set` with `offline`, the message of step 4. matching then offers the
 courier no more jobs
-([driver_state.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/tracking/driver_state.ex#L221-L223)).
+([driver_state.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/tracking/driver_state.ex#L245-L247)).
 [Signing out](/apis/rest/courier-app/stay-signed-in/) also closes the socket.

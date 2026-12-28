@@ -1,6 +1,6 @@
 ---
 title: "gRPC packages"
-description: "Every gRPC package in kinetix-contracts 1.16.0, with the services that serve it on the system map."
+description: "Every gRPC package in kinetix-contracts 1.17.0, with the services that serve it on the system map."
 editUrl: false
 sidebar:
   label: "Overview"
@@ -9,7 +9,7 @@ sidebar:
 
 <div class="grpc-reference">
 
-Every gRPC service and message in Kinetix is defined once, in [kinetix-contracts](https://github.com/WildanFrananda/kinetix-contracts); no service repository keeps a .proto file of its own. These pages are generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/v/1.16.0) of its npm package, whose .proto files are those of commit [`cf8c783`](https://github.com/WildanFrananda/kinetix-contracts/tree/cf8c783eabc29032adafbfeabcd58c5286e155c0), so nothing below is written by hand. Who serves an RPC and who calls it come from the [system map](/architecture/system-map/): each caller links to the line of code that makes the call, and a dash means the map records none.
+Every gRPC service and message in Kinetix is defined once, in [kinetix-contracts](https://github.com/WildanFrananda/kinetix-contracts); no service repository keeps a .proto file of its own. These pages are generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/v/1.17.0) of its npm package, whose .proto files are those of commit [`b7d56ee`](https://github.com/WildanFrananda/kinetix-contracts/tree/b7d56eef8a2010605a0a7aef99bfab718bb0a05f), so nothing below is written by hand. Who serves an RPC and who calls it come from the [system map](/architecture/system-map/): each caller links to the line of code that makes the call, and a dash means the map records none.
 
 | Package | Served by | Services | RPCs | Messages | Enums |
 | --- | --- | --- | --- | --- | --- |

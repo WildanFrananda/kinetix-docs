@@ -57,7 +57,7 @@ export const notificationAnswers: readonly RestCase[] = [
     status: 500,
     when: "rest.notification.answers.internal",
     headers: ["Content-Length: 0"],
-    source: restSource("notification", "src/main/scala/com/kinetix/notification/Main.scala", 192, 202)
+    source: restSource("notification", "src/main/scala/com/kinetix/notification/Main.scala", 193, 203)
   },
   {
     status: 503,
@@ -177,7 +177,7 @@ export const notificationEndpoints: readonly RestEndpoint[] = [
           message:
             "the push provider says this device token belongs to another app; get an FCM token from this app and register it"
         },
-        source: restSource("notification", pushSender, 130, 140)
+        source: restSource("notification", pushSender, 186, 196)
       },
       {
         status: 429,

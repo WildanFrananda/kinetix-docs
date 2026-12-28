@@ -3,7 +3,7 @@ title: Keranjang
 description: Menyimpan keranjang pembeli yang sedang masuk di order, serta memeriksa dan memasang voucher dengan pricing sebelum checkout.
 sidebar:
   order: 8
-sourceHash: "1d2103555267"
+sourceHash: "fab85749b492"
 ---
 
 import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
@@ -84,7 +84,7 @@ baris-baris yang dibelinya, sebanyak jumlah yang dibelinya, beserta kode voucher
 saat checkout; baris yang ditambahkan selagi checkout berjalan tetap ada
 ([CartService.cs](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Services/CartService.cs#L115-L152)).
 Jadi setelah checkout aplikasi membaca keranjang lagi
-([langkah 4 Checkout](/id/apis/rest/buyer-app/checkout/#4-membaca-keranjang-lagi)) dan tidak pernah
+([langkah 5 Checkout](/id/apis/rest/buyer-app/checkout/#5-membaca-keranjang-lagi)) dan tidak pernah
 mengosongkannya.
 
 <RestEndpoint id="order.clearCart" />

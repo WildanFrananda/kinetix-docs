@@ -50,7 +50,7 @@ export const edgeAnswers: readonly RestCase[] = [
       message: "This request did not come from the application's own page, so nothing was done.",
       requestId
     },
-    source: restSource("edge", "src/http/router.tl", 200, 224)
+    source: restSource("edge", "src/http/router.tl", 336, 360)
   },
   {
     status: 403,
@@ -72,7 +72,7 @@ export const edgeAnswers: readonly RestCase[] = [
       message: "Nothing is served at this path.",
       requestId
     },
-    source: restSource("edge", "src/http/router.tl", 246, 249)
+    source: restSource("edge", "src/http/router.tl", 382, 385)
   },
   {
     status: 404,
@@ -83,7 +83,7 @@ export const edgeAnswers: readonly RestCase[] = [
       message: "Nothing is served at this path.",
       requestId
     },
-    source: restSource("edge", "src/http/forward.tl", 87, 90)
+    source: restSource("edge", "src/http/forward.tl", 80, 83)
   },
   {
     status: 405,
@@ -94,7 +94,7 @@ export const edgeAnswers: readonly RestCase[] = [
       message: "This path does not take that method.",
       requestId
     },
-    source: restSource("edge", "src/http/router.tl", 253, 255)
+    source: restSource("edge", "src/http/router.tl", 389, 391)
   },
   {
     status: 413,
@@ -105,7 +105,7 @@ export const edgeAnswers: readonly RestCase[] = [
       message: "The request body is larger than the edge accepts.",
       requestId: edgeRequestId
     },
-    source: restSource("edge", "nginx/nginx.conf", 39, 40)
+    source: restSource("edge", "nginx/nginx.conf", 45, 46)
   },
   {
     status: 414,
@@ -116,7 +116,7 @@ export const edgeAnswers: readonly RestCase[] = [
       message: "The request path is longer than the edge accepts.",
       requestId: edgeRequestId
     },
-    source: restSource("edge", "nginx/nginx.conf", 133, 137)
+    source: restSource("edge", "nginx/nginx.conf", 142, 146)
   },
   {
     status: 415,
@@ -127,7 +127,7 @@ export const edgeAnswers: readonly RestCase[] = [
       message: "Request bodies must be application/json.",
       requestId
     },
-    source: restSource("edge", "src/http/router.tl", 207, 213)
+    source: restSource("edge", "src/http/router.tl", 343, 349)
   },
   {
     status: 431,
@@ -138,7 +138,7 @@ export const edgeAnswers: readonly RestCase[] = [
       message: "The request headers are larger than the edge accepts.",
       requestId: edgeRequestId
     },
-    source: restSource("edge", "nginx/nginx.conf", 139, 143)
+    source: restSource("edge", "nginx/nginx.conf", 148, 152)
   },
   {
     status: 500,
@@ -149,7 +149,7 @@ export const edgeAnswers: readonly RestCase[] = [
       message: "Something went wrong in the edge, and it is not known how much of this request took effect.",
       requestId
     },
-    source: restSource("edge", "src/http/router.tl", 226, 239)
+    source: restSource("edge", "src/http/router.tl", 362, 375)
   },
   {
     status: 502,
@@ -160,7 +160,7 @@ export const edgeAnswers: readonly RestCase[] = [
       message: "identity answered in a way the edge does not understand, so nothing was decided.",
       requestId
     },
-    source: restSource("edge", "src/http/sign_in.tl", 52, 63)
+    source: restSource("edge", "src/http/sign_in.tl", 55, 66)
   },
   {
     status: 503,
@@ -171,7 +171,7 @@ export const edgeAnswers: readonly RestCase[] = [
       message: "The session store could not be reached, so nothing was checked. Try again later.",
       requestId
     },
-    source: restSource("edge", "src/http/sign_in.tl", 173, 180)
+    source: restSource("edge", "src/http/sign_in.tl", 176, 183)
   },
   {
     status: 503,
@@ -182,7 +182,7 @@ export const edgeAnswers: readonly RestCase[] = [
       message: "identity could not be reached, so nothing was decided. Try again later.",
       requestId
     },
-    source: restSource("edge", "src/http/sign_in.tl", 43, 50)
+    source: restSource("edge", "src/http/sign_in.tl", 46, 53)
   },
   {
     status: 503,
@@ -194,7 +194,7 @@ export const edgeAnswers: readonly RestCase[] = [
         "The API could not be reached, and it is not known whether the request took effect. Read the current state first.",
       requestId
     },
-    source: restSource("edge", "src/http/forward.tl", 67, 74)
+    source: restSource("edge", "src/http/upstream_relay.tl", 41, 48)
   }
 ];
 
@@ -292,7 +292,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           principalId: "0f8b6c1e-5a2d-4c3b-9e7f-1a2b3c4d5e6f",
           expiresAt: "2026-11-02T08:00:00.000Z"
         },
-        source: restSource("edge", "src/http/sign_in.tl", 120, 140)
+        source: restSource("edge", "src/http/sign_in.tl", 123, 143)
       },
       {
         status: 200,
@@ -301,7 +301,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
         json: {
           mfaRequired: true
         },
-        source: restSource("edge", "src/http/sign_in.tl", 143, 167)
+        source: restSource("edge", "src/http/sign_in.tl", 146, 170)
       },
       {
         status: 200,
@@ -311,7 +311,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           mfaRequired: true,
           passkeys: true
         },
-        source: restSource("edge", "src/http/sign_in.tl", 143, 167)
+        source: restSource("edge", "src/http/sign_in.tl", 146, 170)
       },
       {
         status: 200,
@@ -320,7 +320,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
         json: {
           mfaEnrolmentRequired: true
         },
-        source: restSource("edge", "src/http/sign_in.tl", 165, 170)
+        source: restSource("edge", "src/http/sign_in.tl", 168, 173)
       },
       {
         status: 400,
@@ -331,7 +331,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "The request body is not what this endpoint takes.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 220, 226)
+        source: restSource("edge", "src/http/sign_in.tl", 253, 259)
       },
       {
         status: 401,
@@ -342,7 +342,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "The email or the password is not correct.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 187, 189)
+        source: restSource("edge", "src/http/sign_in.tl", 194, 196)
       },
       {
         status: 403,
@@ -353,7 +353,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "This account cannot use this application.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 107, 118)
+        source: restSource("edge", "src/http/sign_in.tl", 110, 121)
       },
       {
         status: 429,
@@ -365,7 +365,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
             "Too many unsuccessful sign-in attempts for this account. Nothing was checked; try again after Retry-After.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 65, 72)
+        source: restSource("edge", "src/http/sign_in.tl", 68, 75)
       },
       {
         status: 429,
@@ -376,10 +376,10 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "Too many requests. Try again after Retry-After.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 65, 72)
+        source: restSource("edge", "src/http/sign_in.tl", 68, 75)
       }
     ],
-    source: restSource("edge", "src/http/sign_in.tl", 220, 235)
+    source: restSource("edge", "src/http/sign_in.tl", 253, 268)
   },
   {
     id: "edge.register",
@@ -425,7 +425,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           principalId: "7d4e2a1b-8c3f-4e5d-9a6b-2c1d0e9f8a7b",
           expiresAt: "2026-11-03T08:00:00.000Z"
         },
-        source: restSource("edge", "src/http/sign_up.tl", 43, 48)
+        source: restSource("edge", "src/http/sign_up.tl", 48, 53)
       },
       {
         status: 400,
@@ -436,7 +436,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "The request body is not what this endpoint takes.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_up.tl", 51, 57)
+        source: restSource("edge", "src/http/sign_up.tl", 56, 62)
       },
       {
         status: 400,
@@ -447,7 +447,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "password must be longer than or equal to 12 characters",
           requestId
         },
-        source: restSource("edge", "src/http/sign_up.tl", 19, 28)
+        source: restSource("edge", "src/http/sign_up.tl", 24, 33)
       },
       {
         status: 409,
@@ -458,7 +458,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "An account with this email address already exists. Sign in instead.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_up.tl", 35, 37)
+        source: restSource("edge", "src/http/sign_up.tl", 40, 42)
       },
       {
         status: 429,
@@ -469,10 +469,10 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "Too many requests. Try again after Retry-After.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 65, 72)
+        source: restSource("edge", "src/http/sign_in.tl", 68, 75)
       }
     ],
-    source: restSource("edge", "src/http/sign_up.tl", 51, 66)
+    source: restSource("edge", "src/http/sign_up.tl", 56, 96)
   },
   {
     id: "edge.verifyTwoFactor",
@@ -511,7 +511,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           principalId: "3c9d2e7a-6b1f-4d8e-a5c4-7e2f1b0a9d8c",
           expiresAt: "2026-10-26T08:15:00.000Z"
         },
-        source: restSource("edge", "src/http/sign_in.tl", 94, 141)
+        source: restSource("edge", "src/http/sign_in.tl", 97, 144)
       },
       {
         status: 200,
@@ -523,7 +523,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           principalId: "0f8b6c1e-5a2d-4c3b-9e7f-1a2b3c4d5e6f",
           expiresAt: "2026-11-02T08:00:00.000Z"
         },
-        source: restSource("edge", "src/http/sign_in.tl", 94, 141)
+        source: restSource("edge", "src/http/sign_in.tl", 97, 144)
       },
       {
         status: 400,
@@ -534,7 +534,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "The request body is not what this endpoint takes.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 314, 321)
+        source: restSource("edge", "src/http/sign_in.tl", 347, 354)
       },
       {
         status: 401,
@@ -545,7 +545,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "The code was not accepted. Try the next one, or sign in again if this keeps happening.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 254, 264)
+        source: restSource("edge", "src/http/sign_in.tl", 287, 297)
       },
       {
         status: 401,
@@ -556,7 +556,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "No sign-in is in progress, or it has expired. Sign in again.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 237, 245)
+        source: restSource("edge", "src/http/sign_in.tl", 270, 278)
       },
       {
         status: 401,
@@ -567,7 +567,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "No sign-in is in progress, or it has expired. Sign in again.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 254, 260)
+        source: restSource("edge", "src/http/sign_in.tl", 287, 293)
       },
       {
         status: 403,
@@ -578,7 +578,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "This account cannot use this application.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 107, 118)
+        source: restSource("edge", "src/http/sign_in.tl", 110, 121)
       },
       {
         status: 429,
@@ -590,7 +590,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
             "Too many unsuccessful sign-in attempts for this account. Nothing was checked; try again after Retry-After.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 65, 72)
+        source: restSource("edge", "src/http/sign_in.tl", 68, 75)
       },
       {
         status: 429,
@@ -601,10 +601,10 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "Too many requests. Try again after Retry-After.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 65, 72)
+        source: restSource("edge", "src/http/sign_in.tl", 68, 75)
       }
     ],
-    source: restSource("edge", "src/http/sign_in.tl", 323, 333)
+    source: restSource("edge", "src/http/sign_in.tl", 356, 366)
   },
   {
     id: "edge.passkeyOptions",
@@ -629,7 +629,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
         json: {
           options: passkeyRequestOptions
         },
-        source: restSource("edge", "src/http/sign_in.tl", 352, 358)
+        source: restSource("edge", "src/http/sign_in.tl", 385, 391)
       },
       {
         status: 401,
@@ -640,7 +640,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "The passkey was not accepted. Try again, or use the code from the authenticator app.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 346, 350)
+        source: restSource("edge", "src/http/sign_in.tl", 379, 383)
       },
       {
         status: 401,
@@ -651,7 +651,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "No sign-in is in progress, or it has expired. Sign in again.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 237, 245)
+        source: restSource("edge", "src/http/sign_in.tl", 270, 278)
       },
       {
         status: 401,
@@ -662,7 +662,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "No sign-in is in progress, or it has expired. Sign in again.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 254, 260)
+        source: restSource("edge", "src/http/sign_in.tl", 287, 293)
       },
       {
         status: 404,
@@ -673,7 +673,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "Nothing is served at this path.",
           requestId
         },
-        source: restSource("edge", "src/http/router.tl", 262, 266)
+        source: restSource("edge", "src/http/router.tl", 398, 402)
       },
       {
         status: 429,
@@ -684,10 +684,10 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "Too many requests. Try again after Retry-After.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 65, 72)
+        source: restSource("edge", "src/http/sign_in.tl", 68, 75)
       }
     ],
-    source: restSource("edge", "src/http/sign_in.tl", 361, 365)
+    source: restSource("edge", "src/http/sign_in.tl", 394, 398)
   },
   {
     id: "edge.verifyPasskey",
@@ -726,7 +726,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           principalId: "3c9d2e7a-6b1f-4d8e-a5c4-7e2f1b0a9d8c",
           expiresAt: "2026-10-26T08:15:00.000Z"
         },
-        source: restSource("edge", "src/http/sign_in.tl", 94, 141)
+        source: restSource("edge", "src/http/sign_in.tl", 97, 144)
       },
       {
         status: 400,
@@ -737,7 +737,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "The request body is not what this endpoint takes.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 367, 380)
+        source: restSource("edge", "src/http/sign_in.tl", 400, 413)
       },
       {
         status: 401,
@@ -748,7 +748,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "The passkey was not accepted. Try again, or use the code from the authenticator app.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 254, 264)
+        source: restSource("edge", "src/http/sign_in.tl", 287, 297)
       },
       {
         status: 401,
@@ -759,7 +759,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "No sign-in is in progress, or it has expired. Sign in again.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 237, 245)
+        source: restSource("edge", "src/http/sign_in.tl", 270, 278)
       },
       {
         status: 401,
@@ -770,7 +770,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "No sign-in is in progress, or it has expired. Sign in again.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 254, 260)
+        source: restSource("edge", "src/http/sign_in.tl", 287, 293)
       },
       {
         status: 403,
@@ -781,7 +781,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "This account cannot use this application.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 107, 118)
+        source: restSource("edge", "src/http/sign_in.tl", 110, 121)
       },
       {
         status: 404,
@@ -792,7 +792,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "Nothing is served at this path.",
           requestId
         },
-        source: restSource("edge", "src/http/router.tl", 262, 266)
+        source: restSource("edge", "src/http/router.tl", 398, 402)
       },
       {
         status: 429,
@@ -804,7 +804,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
             "Too many unsuccessful sign-in attempts for this account. Nothing was checked; try again after Retry-After.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 65, 72)
+        source: restSource("edge", "src/http/sign_in.tl", 68, 75)
       },
       {
         status: 429,
@@ -815,10 +815,10 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "Too many requests. Try again after Retry-After.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 65, 72)
+        source: restSource("edge", "src/http/sign_in.tl", 68, 75)
       }
     ],
-    source: restSource("edge", "src/http/sign_in.tl", 382, 392)
+    source: restSource("edge", "src/http/sign_in.tl", 415, 425)
   },
   {
     id: "edge.setupTwoFactor",
@@ -846,7 +846,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
             "otpauth://totp/Kinetix%3Aadmin%40example.com?secret=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&issuer=Kinetix&algorithm=SHA1&digits=6&period=30",
           enabled: false
         },
-        source: restSource("edge", "src/http/sign_in.tl", 419, 426)
+        source: restSource("edge", "src/http/sign_in.tl", 452, 459)
       },
       {
         status: 401,
@@ -857,7 +857,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "No sign-in is in progress, or it has expired. Sign in again.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 237, 245)
+        source: restSource("edge", "src/http/sign_in.tl", 270, 278)
       },
       {
         status: 409,
@@ -868,7 +868,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "Two-factor authentication is already enabled for this account. Sign in again.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 405, 408)
+        source: restSource("edge", "src/http/sign_in.tl", 438, 441)
       },
       {
         status: 429,
@@ -879,10 +879,10 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "Too many requests. Try again after Retry-After.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 65, 72)
+        source: restSource("edge", "src/http/sign_in.tl", 68, 75)
       }
     ],
-    source: restSource("edge", "src/http/sign_in.tl", 429, 446)
+    source: restSource("edge", "src/http/sign_in.tl", 462, 479)
   },
   {
     id: "edge.enableTwoFactor",
@@ -918,7 +918,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
         json: {
           enabled: true
         },
-        source: restSource("edge", "src/http/sign_in.tl", 462, 467)
+        source: restSource("edge", "src/http/sign_in.tl", 495, 500)
       },
       {
         status: 400,
@@ -929,7 +929,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "The request body is not what this endpoint takes.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 314, 321)
+        source: restSource("edge", "src/http/sign_in.tl", 347, 354)
       },
       {
         status: 401,
@@ -940,7 +940,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "The code was not accepted. Try the next one, or sign in again if this keeps happening.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 454, 456)
+        source: restSource("edge", "src/http/sign_in.tl", 487, 489)
       },
       {
         status: 401,
@@ -951,7 +951,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "No sign-in is in progress, or it has expired. Sign in again.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 237, 245)
+        source: restSource("edge", "src/http/sign_in.tl", 270, 278)
       },
       {
         status: 429,
@@ -963,7 +963,7 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
             "Too many unsuccessful sign-in attempts for this account. Nothing was checked; try again after Retry-After.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 65, 72)
+        source: restSource("edge", "src/http/sign_in.tl", 68, 75)
       },
       {
         status: 429,
@@ -974,10 +974,10 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
           message: "Too many requests. Try again after Retry-After.",
           requestId
         },
-        source: restSource("edge", "src/http/sign_in.tl", 65, 72)
+        source: restSource("edge", "src/http/sign_in.tl", 68, 75)
       }
     ],
-    source: restSource("edge", "src/http/sign_in.tl", 470, 492)
+    source: restSource("edge", "src/http/sign_in.tl", 503, 525)
   },
   {
     id: "edge.logout",

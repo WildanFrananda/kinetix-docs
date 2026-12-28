@@ -1,7 +1,7 @@
 ---
 title: payment
 description: Wallet, top-up, dan escrow — service yang menahan uang checkout sampai order menyebut ke mana uang itu pergi, mengkreditkan top-up hanya setelah Midtrans memastikan pembayarannya, dan memberi tahu notary persis apa yang ia utangkan.
-sourceHash: "f09138552e7e"
+sourceHash: "4a3d609bb915"
 ---
 
 import ServiceCalls from "../../../../components/ServiceCalls.astro";
@@ -17,7 +17,7 @@ uang persis sebanyak itu, sekali saja, dan menolak apa pun yang tidak klop.
 Tabel di halaman ini dibangkitkan dari data terverifikasi yang sama dengan
 [peta sistem](/id/architecture/system-map/), pada commit yang ditautkan dari setiap baris. Teksnya
 dicek terhadap payment
-[v1.3.4](https://github.com/WildanFrananda/kinetix-payment-service/tree/c7140975d3c259424b44e0bebf18ac16d4dc3c04),
+[v1.4.0](https://github.com/WildanFrananda/kinetix-payment-service/tree/8e5ce2f717fcabe2558b3d2c85abcd8b084d9383),
 versi yang berjalan di production.
 
 ## Sekilas
@@ -229,10 +229,12 @@ memvalidasi skema yang ia temukan.
 - **Setiap route membaca wallet pemanggilnya sendiri.** Tidak ada yang menerima akun untuk dilihat:
   wallet-nya adalah milik principal di token, sehingga tidak ada token yang bisa membaca saldo orang lain.
   Perannya
-  [menentukan route mana yang bisa dijangkau](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java#L104-L113)
-  — pelanggan ke saldo, kebijakan top-up, pembuatan top-up, status, dan pembatalan top-up; seller ke saldo
-  merchant; kurir ke saldo kurir. Status dan pembatalan sebuah top-up
-  [hanya dibuka untuk pelanggan yang memulainya](https://github.com/WildanFrananda/kinetix-payment-service/blob/c7140975d3c259424b44e0bebf18ac16d4dc3c04/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L344-L353).
+  [menentukan route mana yang bisa dijangkau](https://github.com/WildanFrananda/kinetix-payment-service/blob/8e5ce2f717fcabe2558b3d2c85abcd8b084d9383/modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java#L126-L135)
+  — pelanggan ke saldo, kebijakan top-up, pembuatan top-up, riwayat top-up per halaman
+  ([`GET /api/v1/payment/wallet/customer/topups`](https://github.com/WildanFrananda/kinetix-payment-service/blob/8e5ce2f717fcabe2558b3d2c85abcd8b084d9383/modules/api/src/main/java/com/kinetix/payment/api/controller/WalletController.java#L75-L91)),
+  status, dan pembatalan top-up; seller ke saldo merchant; kurir ke saldo kurir. Status dan pembatalan sebuah
+  top-up
+  [hanya dibuka untuk pelanggan yang memulainya](https://github.com/WildanFrananda/kinetix-payment-service/blob/8e5ce2f717fcabe2558b3d2c85abcd8b084d9383/modules/application/src/main/java/com/kinetix/payment/application/TopUpService.java#L369-L378).
 - **Notifikasi Midtrans** tidak memerlukan token, karena Midtrans yang mengirimnya. Tanda tangannya yang
   membuatnya diterima, dan yang bisa ia lakukan hanyalah membuat payment bertanya ke Midtrans.
 - **Tidak ada route HTTP yang memindahkan uang escrow.** Menahan, membayar ongkir, me-refund, dan

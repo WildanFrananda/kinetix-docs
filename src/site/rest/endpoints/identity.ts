@@ -198,7 +198,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
             principalId: "0f8b6c1e-5a2d-4c3b-9e7f-1a2b3c4d5e6f"
           }
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 351, 374)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 372, 395)
       },
       {
         status: 200,
@@ -210,7 +210,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           expiresIn: 300,
           passkeys: false
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 63, 73)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 67, 78)
       },
       {
         status: 200,
@@ -223,7 +223,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           expiresIn: 600,
           userId: 3
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 376, 396)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 397, 417)
       },
       {
         status: 400,
@@ -255,7 +255,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 401,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 82, 96)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 87, 101)
       },
       {
         status: 429,
@@ -266,7 +266,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "ThrottlerException: Too Many Requests",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 28, 38)
+        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 29, 40)
       },
       {
         status: 429,
@@ -282,7 +282,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         source: restSource("identity", "src/infrastructure/observability/unhandled_exception_filter.ts", 54, 75)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 28, 38)
+    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 29, 40)
   },
   {
     id: "identity.register",
@@ -341,7 +341,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
             principalId: "0f8b6c1e-5a2d-4c3b-9e7f-1a2b3c4d5e6f"
           }
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 171, 187)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 192, 208)
       },
       {
         status: 400,
@@ -373,7 +373,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 409,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 175, 178)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 196, 199)
       },
       {
         status: 429,
@@ -384,10 +384,10 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "ThrottlerException: Too Many Requests",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 52, 62)
+        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 54, 64)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 52, 62)
+    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 54, 64)
   },
   {
     id: "identity.refresh",
@@ -438,7 +438,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
             principalId: "0f8b6c1e-5a2d-4c3b-9e7f-1a2b3c4d5e6f"
           }
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 189, 243)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 210, 264)
       },
       {
         status: 400,
@@ -503,7 +503,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 401,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 198, 201)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 219, 222)
       },
       {
         status: 401,
@@ -514,7 +514,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
             "An admin account must use two-factor authentication, so this session has ended. Sign in again to set it up.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 203, 211)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 224, 232)
       },
       {
         status: 401,
@@ -558,10 +558,10 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "ThrottlerException: Too Many Requests",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 64, 74)
+        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 66, 76)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 64, 74)
+    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 66, 76)
   },
   {
     id: "identity.verifyTwoFactor",
@@ -620,7 +620,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
             principalId: "0f8b6c1e-5a2d-4c3b-9e7f-1a2b3c4d5e6f"
           }
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 112, 127)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 117, 132)
       },
       {
         status: 400,
@@ -681,7 +681,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "The account behind this challenge no longer exists",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 134, 140)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 139, 145)
       },
       {
         status: 401,
@@ -691,7 +691,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "This account does not have two-factor authentication enabled",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 142, 147)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 147, 152)
       },
       {
         status: 401,
@@ -701,7 +701,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "This challenge allows no more attempts; sign in again",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 153, 159)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 158, 164)
       },
       {
         status: 401,
@@ -711,7 +711,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "That code is not valid",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 102, 110)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 107, 115)
       },
       {
         status: 401,
@@ -721,7 +721,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "That code has already been used; sign in again with the next one",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 114, 125)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 119, 130)
       },
       {
         status: 429,
@@ -732,7 +732,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "ThrottlerException: Too Many Requests",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 40, 50)
+        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 42, 52)
       },
       {
         status: 429,
@@ -748,7 +748,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         source: restSource("identity", "src/infrastructure/observability/unhandled_exception_filter.ts", 54, 75)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 40, 50)
+    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 42, 52)
   },
   {
     id: "identity.passkeyOptions",
@@ -790,7 +790,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         json: {
           options: passkeyRequestOptions
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 153, 168)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 173, 193)
       },
       {
         status: 400,
@@ -851,7 +851,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "The account behind this challenge no longer exists",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 134, 140)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 139, 145)
       },
       {
         status: 401,
@@ -861,7 +861,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "This account does not have two-factor authentication enabled",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 142, 147)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 147, 152)
       },
       {
         status: 409,
@@ -871,7 +871,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "This account has no passkey; answer the challenge with the code.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 156, 162)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 181, 187)
       },
       {
         status: 429,
@@ -882,10 +882,10 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "ThrottlerException: Too Many Requests",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 39, 46)
+        source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 40, 51)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 39, 46)
+    source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 40, 51)
   },
   {
     id: "identity.verifyPasskey",
@@ -944,7 +944,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
             principalId: "3c9d2e7a-6b1f-4d8e-a5c4-7e2f1b0a9d8c"
           }
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 196, 211)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 223, 238)
       },
       {
         status: 400,
@@ -1005,7 +1005,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "The account behind this challenge no longer exists",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 134, 140)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 139, 145)
       },
       {
         status: 401,
@@ -1015,7 +1015,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "This account does not have two-factor authentication enabled",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 142, 147)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 147, 152)
       },
       {
         status: 401,
@@ -1025,7 +1025,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "This challenge allows no more attempts; sign in again",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 152, 162)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 157, 167)
       },
       {
         status: 401,
@@ -1035,7 +1035,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "That passkey was not accepted. Ask for new passkey options and try again, or answer with the code.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 178, 194)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 205, 221)
       },
       {
         status: 401,
@@ -1045,7 +1045,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "That passkey signed another sign-in at the same moment; sign in again",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 196, 209)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 223, 236)
       },
       {
         status: 429,
@@ -1056,7 +1056,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "ThrottlerException: Too Many Requests",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 48, 58)
+        source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 53, 64)
       },
       {
         status: 429,
@@ -1072,7 +1072,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         source: restSource("identity", "src/infrastructure/observability/unhandled_exception_filter.ts", 54, 75)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 48, 58)
+    source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 53, 64)
   },
   {
     id: "identity.logout",
@@ -1148,7 +1148,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 403,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 249, 252)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 270, 273)
       },
       {
         status: 429,
@@ -1162,7 +1162,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         source: restSource("identity", "src/infrastructure/http/throttle_policy.ts", 3, 6)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 76, 80)
+    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 78, 82)
   },
   {
     id: "identity.me",
@@ -1188,9 +1188,21 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           userId: 42,
           email: "buyer@example.com",
           role: "customer",
-          expiresAt: "2026-10-27T03:30:00.000Z"
+          expiresAt: "2026-10-27T03:30:00.000Z",
+          isTwoFactorEnabled: false
         },
-        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 82, 92)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 176, 190)
+      },
+      {
+        status: 401,
+        when: "rest.identity.me.case.accountGone",
+        json: {
+          message: "The account behind this token no longer exists",
+          error: "Unauthorized",
+          statusCode: 401,
+          traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
+        },
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 177, 180)
       },
       {
         status: 429,
@@ -1204,7 +1216,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         source: restSource("identity", "src/infrastructure/http/throttle_policy.ts", 3, 6)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 82, 92)
+    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 84, 88)
   },
   {
     id: "identity.setupTwoFactor",
@@ -1249,7 +1261,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
             "otpauth://totp/Kinetix%3Abuyer%40example.com?secret=<32 base32 characters>&issuer=Kinetix&algorithm=SHA1&digits=6&period=30",
           enabled: false
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 278, 283)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 299, 304)
       },
       {
         status: 400,
@@ -1270,18 +1282,17 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "Changing the second factor from a signed-in session needs the account's current password.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 411, 424)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 432, 445)
       },
       {
         status: 401,
         when: "rest.identity.setupTwoFactor.case.wrongPassword",
         json: {
+          error: "WRONG_PASSWORD",
           message: "Invalid email or password credentials",
-          error: "Unauthorized",
-          statusCode: 401,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 426, 441)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 447, 470)
       },
       {
         status: 403,
@@ -1303,7 +1314,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 404,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 403, 406)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 424, 427)
       },
       {
         status: 409,
@@ -1314,7 +1325,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 409,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 274, 276)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 295, 297)
       },
       {
         status: 429,
@@ -1325,7 +1336,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "ThrottlerException: Too Many Requests",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 94, 107)
+        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 90, 103)
       },
       {
         status: 429,
@@ -1341,7 +1352,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         source: restSource("identity", "src/infrastructure/observability/unhandled_exception_filter.ts", 54, 75)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 94, 107)
+    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 90, 103)
   },
   {
     id: "identity.enableTwoFactor",
@@ -1391,7 +1402,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         json: {
           enabled: true
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 305, 317)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 326, 338)
       },
       {
         status: 400,
@@ -1412,7 +1423,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "Changing the second factor from a signed-in session needs the account's current password.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 411, 424)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 432, 445)
       },
       {
         status: 400,
@@ -1423,18 +1434,17 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 400,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 301, 303)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 322, 324)
       },
       {
         status: 401,
         when: "rest.identity.enableTwoFactor.case.wrongPassword",
         json: {
+          error: "WRONG_PASSWORD",
           message: "Invalid email or password credentials",
-          error: "Unauthorized",
-          statusCode: 401,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 426, 441)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 447, 470)
       },
       {
         status: 403,
@@ -1456,7 +1466,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 404,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 403, 406)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 424, 427)
       },
       {
         status: 422,
@@ -1467,7 +1477,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 422,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 450, 458)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 479, 487)
       },
       {
         status: 422,
@@ -1478,7 +1488,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 422,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 460, 468)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 489, 497)
       },
       {
         status: 429,
@@ -1489,7 +1499,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "ThrottlerException: Too Many Requests",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 109, 122)
+        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 105, 118)
       },
       {
         status: 429,
@@ -1505,7 +1515,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         source: restSource("identity", "src/infrastructure/observability/unhandled_exception_filter.ts", 54, 75)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 109, 122)
+    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 105, 118)
   },
   {
     id: "identity.disableTwoFactor",
@@ -1555,7 +1565,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         json: {
           enabled: false
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 335, 348)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 356, 369)
       },
       {
         status: 400,
@@ -1572,12 +1582,11 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         status: 401,
         when: "rest.identity.disableTwoFactor.case.wrongPassword",
         json: {
+          error: "WRONG_PASSWORD",
           message: "Invalid email or password credentials",
-          error: "Unauthorized",
-          statusCode: 401,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 426, 441)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 447, 470)
       },
       {
         status: 403,
@@ -1599,7 +1608,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 404,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 403, 406)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 424, 427)
       },
       {
         status: 409,
@@ -1610,7 +1619,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 409,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 331, 333)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 352, 354)
       },
       {
         status: 422,
@@ -1621,7 +1630,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 422,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 450, 458)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 479, 487)
       },
       {
         status: 422,
@@ -1632,7 +1641,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 422,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 460, 468)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 489, 497)
       },
       {
         status: 429,
@@ -1643,7 +1652,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "ThrottlerException: Too Many Requests",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 124, 136)
+        source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 120, 132)
       },
       {
         status: 429,
@@ -1659,7 +1668,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         source: restSource("identity", "src/infrastructure/observability/unhandled_exception_filter.ts", 54, 75)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 124, 136)
+    source: restSource("identity", "src/adapters/controllers/auth.controller.ts", 120, 132)
   },
   {
     id: "identity.listPasskeys",
@@ -1691,7 +1700,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         json: {
           passkeys: passkeyViews
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 54, 59)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 57, 69)
       },
       {
         status: 403,
@@ -1713,7 +1722,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 404,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 219, 222)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 264, 267)
       },
       {
         status: 429,
@@ -1727,7 +1736,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         source: restSource("identity", "src/infrastructure/http/throttle_policy.ts", 3, 6)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 60, 67)
+    source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 66, 78)
   },
   {
     id: "identity.passkeyRegistrationOptions",
@@ -1770,7 +1779,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           challengeId: "7d8e3c1a-5b2f-4a61-9c3e-2f1b0a9d8c7e",
           options: passkeyCreationOptions
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 61, 89)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 71, 104)
       },
       {
         status: 400,
@@ -1787,12 +1796,11 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         status: 401,
         when: "rest.identity.passkeyRegistrationOptions.case.wrongPassword",
         json: {
+          error: "WRONG_PASSWORD",
           message: "Invalid email or password credentials",
-          error: "Unauthorized",
-          statusCode: 401,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 426, 441)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 447, 470)
       },
       {
         status: 403,
@@ -1814,7 +1822,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 404,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 219, 222)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 264, 267)
       },
       {
         status: 409,
@@ -1824,7 +1832,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "A passkey is added only to an account whose authenticator code is on, so the code is always there.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 243, 250)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 288, 295)
       },
       {
         status: 409,
@@ -1834,7 +1842,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "An account holds at most 10 passkeys; remove one first.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 71, 74)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 83, 86)
       },
       {
         status: 429,
@@ -1845,7 +1853,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "ThrottlerException: Too Many Requests",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 69, 82)
+        source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 80, 94)
       },
       {
         status: 429,
@@ -1861,7 +1869,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         source: restSource("identity", "src/infrastructure/observability/unhandled_exception_filter.ts", 54, 75)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 69, 82)
+    source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 80, 94)
   },
   {
     id: "identity.registerPasskey",
@@ -1917,7 +1925,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         when: "rest.identity.registerPasskey.case.added",
         headers: ["X-RateLimit-Limit: 5", "X-RateLimit-Remaining: 4", "X-RateLimit-Reset: 60"],
         json: passkeyView,
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 122, 134)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 139, 152)
       },
       {
         status: 400,
@@ -1938,7 +1946,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "That passkey challenge is unknown, expired or already used; ask for new options.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 100, 106)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 117, 123)
       },
       {
         status: 400,
@@ -1948,7 +1956,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "The authenticator's answer could not be verified, so no passkey was added.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 108, 120)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 125, 137)
       },
       {
         status: 403,
@@ -1970,7 +1978,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 404,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 219, 222)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 264, 267)
       },
       {
         status: 409,
@@ -1980,7 +1988,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "A passkey is added only to an account whose authenticator code is on, so the code is always there.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 243, 250)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 288, 295)
       },
       {
         status: 409,
@@ -1990,7 +1998,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "An account holds at most 10 passkeys; remove one first.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 122, 128)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 139, 145)
       },
       {
         status: 409,
@@ -2000,7 +2008,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "That passkey is already registered.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 130, 132)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 147, 149)
       },
       {
         status: 429,
@@ -2011,10 +2019,10 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "ThrottlerException: Too Many Requests",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 84, 97)
+        source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 96, 110)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 84, 97)
+    source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 96, 110)
   },
   {
     id: "identity.removePasskey",
@@ -2060,7 +2068,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         status: 204,
         when: "rest.identity.removePasskey.case.removed",
         headers: ["X-RateLimit-Limit: 5", "X-RateLimit-Remaining: 4", "X-RateLimit-Reset: 60"],
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 137, 151)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 154, 171)
       },
       {
         status: 400,
@@ -2082,18 +2090,17 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 400,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 105, 112)
+        source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 118, 125)
       },
       {
         status: 401,
         when: "rest.identity.removePasskey.case.wrongPassword",
         json: {
+          error: "WRONG_PASSWORD",
           message: "Invalid email or password credentials",
-          error: "Unauthorized",
-          statusCode: 401,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 426, 441)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 447, 470)
       },
       {
         status: 403,
@@ -2115,7 +2122,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 404,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 219, 222)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 264, 267)
       },
       {
         status: 404,
@@ -2125,7 +2132,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "This account has no passkey with that id.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 147, 150)
+        source: restSource("identity", "src/application/services/passkey_usecase.service.ts", 167, 170)
       },
       {
         status: 429,
@@ -2136,7 +2143,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           message: "ThrottlerException: Too Many Requests",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 99, 113)
+        source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 112, 127)
       },
       {
         status: 429,
@@ -2152,7 +2159,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         source: restSource("identity", "src/infrastructure/observability/unhandled_exception_filter.ts", 54, 75)
       }
     ],
-    source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 99, 113)
+    source: restSource("identity", "src/adapters/controllers/passkey.controller.ts", 112, 127)
   },
   {
     id: "identity.getProfile",
@@ -2333,7 +2340,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           longitude: 106.8106,
           geocodedAt: "2026-10-27T03:15:00.274Z"
         },
-        source: restSource("identity", "src/application/services/user_profile_usecase.service.ts", 25, 58)
+        source: restSource("identity", "src/application/services/user_profile_usecase.service.ts", 25, 66)
       },
       {
         status: 400,
@@ -3109,9 +3116,10 @@ export const identityEndpoints: readonly RestEndpoint[] = [
             role: "customer",
             principalId: "3c9e2a41-7b5d-4f08-9a1c-2d6e8f0b4c17"
           },
-          driverId: 118
+          vehiclePlate: "B 1234 XYZ",
+          capacityKg: 20
         },
-        source: restSource("identity", "src/application/services/courier_registration_usecase.service.ts", 49, 72)
+        source: restSource("identity", "src/application/services/courier_registration_usecase.service.ts", 44, 82)
       },
       {
         status: 400,
@@ -3135,23 +3143,6 @@ export const identityEndpoints: readonly RestEndpoint[] = [
         source: restSource("identity", "src/application/services/client_gate.service.ts", 184, 188)
       },
       {
-        status: 400,
-        when: "rest.identity.registerCourier.case.fleetRefused",
-        json: {
-          error: "REGISTRATION_REFUSED",
-          message:
-            "Your account exists, but the fleet refused the vehicle: the fleet row could not be written: %{vehicle_plate: [\"has already been taken\"]}. Correct the vehicle details and submit again with the same email and password; the account will be reused.",
-          accountExists: true,
-          traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
-        },
-        source: restSource(
-          "identity",
-          "src/application/services/courier_registration_usecase.service.ts",
-          164,
-          173
-        )
-      },
-      {
         status: 409,
         when: "rest.identity.registerCourier.case.emailRace",
         json: {
@@ -3160,7 +3151,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 409,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 175, 178)
+        source: restSource("identity", "src/application/services/auth_usecase.service.ts", 196, 199)
       },
       {
         status: 409,
@@ -3171,7 +3162,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 409,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/courier_registration_usecase.service.ts", 87, 94)
+        source: restSource("identity", "src/application/services/courier_registration_usecase.service.ts", 118, 125)
       },
       {
         status: 409,
@@ -3183,7 +3174,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 409,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/courier_registration_usecase.service.ts", 96, 101)
+        source: restSource("identity", "src/application/services/courier_registration_usecase.service.ts", 127, 132)
       },
       {
         status: 409,
@@ -3195,7 +3186,24 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 409,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/courier_registration_usecase.service.ts", 103, 108)
+        source: restSource("identity", "src/application/services/courier_registration_usecase.service.ts", 134, 139)
+      },
+      {
+        status: 409,
+        when: "rest.identity.registerCourier.case.plateTaken",
+        json: {
+          error: "VEHICLE_PLATE_TAKEN",
+          message:
+            "Your account exists, but vehicle plate B 1234 XYZ is already registered to another courier. Correct the vehicle plate and submit again with the same email and password; the account will be reused.",
+          accountExists: true,
+          traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
+        },
+        source: restSource(
+          "identity",
+          "src/application/services/courier_registration_usecase.service.ts",
+          62,
+          73
+        )
       },
       {
         status: 429,
@@ -3220,40 +3228,6 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
         source: restSource("identity", "src/infrastructure/observability/unhandled_exception_filter.ts", 54, 75)
-      },
-      {
-        status: 502,
-        when: "rest.identity.registerCourier.case.fleetFault",
-        json: {
-          error: "FLEET_FAULT",
-          message:
-            "Your account exists, but identity could not file your vehicle because of a fault on its own side. Nothing was filed. Submit the same details again later with the same email and password; the account will be reused.",
-          accountExists: true,
-          traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
-        },
-        source: restSource(
-          "identity",
-          "src/application/services/courier_registration_usecase.service.ts",
-          148,
-          162
-        )
-      },
-      {
-        status: 503,
-        when: "rest.identity.registerCourier.case.fleetUnavailable",
-        json: {
-          error: "FLEET_UNAVAILABLE",
-          message:
-            "Your account exists, but the fleet could not be reached to file your vehicle. Submit the same details again to finish — nothing will be duplicated.",
-          accountExists: true,
-          traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
-        },
-        source: restSource(
-          "identity",
-          "src/application/services/courier_registration_usecase.service.ts",
-          175,
-          181
-        )
       }
     ],
     source: restSource("identity", "src/adapters/controllers/courier_onboarding.controller.ts", 38, 48)
@@ -3306,7 +3280,8 @@ export const identityEndpoints: readonly RestEndpoint[] = [
               principalId: "3c9e2a41-7b5d-4f08-9a1c-2d6e8f0b4c17",
               userId: 63,
               email: "kurir.budi@example.com",
-              driverId: 118,
+              vehiclePlate: "B 1234 XYZ",
+              capacityKg: 20,
               status: "pending",
               filedAt: "2026-10-26T07:42:10.226Z",
               approvedAt: null,
@@ -3464,10 +3439,10 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           principalId: "3c9e2a41-7b5d-4f08-9a1c-2d6e8f0b4c17",
           email: "kurir.budi@example.com",
           role: "courier",
-          driverId: 118,
-          fleetActivated: true
+          vehiclePlate: "B 1234 XYZ",
+          capacityKg: 20
         },
-        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 140, 152)
+        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 94, 107)
       },
       {
         status: 400,
@@ -3500,7 +3475,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 404,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 53, 61)
+        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 43, 51)
       },
       {
         status: 409,
@@ -3512,7 +3487,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 409,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 63, 69)
+        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 53, 59)
       },
       {
         status: 409,
@@ -3524,7 +3499,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 409,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 76, 80)
+        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 70, 74)
       },
       {
         status: 409,
@@ -3535,7 +3510,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
             "This account has filed no vehicle, so it cannot be approved as a courier. Nothing was changed; it must register a vehicle first.",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 185, 192)
+        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 61, 68)
       },
       {
         status: 429,
@@ -3547,39 +3522,6 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
         source: restSource("identity", "src/infrastructure/http/throttle_policy.ts", 3, 6)
-      },
-      {
-        status: 502,
-        when: "rest.identity.approveCourier.case.fleetFault",
-        json: {
-          error: "FLEET_PERMISSION_DENIED",
-          message:
-            "identity could not ask the fleet to activate this driver (FLEET_PERMISSION_DENIED); the fault lies between identity and the fleet, not with the account. Nothing was changed.",
-          traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
-        },
-        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 194, 206)
-      },
-      {
-        status: 502,
-        when: "rest.identity.approveCourier.case.fleetRefused",
-        json: {
-          error: "REGISTRATION_REFUSED",
-          message:
-            "The fleet refused to activate this driver (REGISTRATION_REFUSED: the fleet row could not be written: %{vehicle_plate: [\"can't be blank\"]}). Nothing was changed.",
-          traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
-        },
-        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 208, 215)
-      },
-      {
-        status: 503,
-        when: "rest.identity.approveCourier.case.fleetUnavailable",
-        json: {
-          error: "FLEET_UNAVAILABLE",
-          message:
-            "The account is now a courier, but the fleet could not be told to activate the driver. Approve again once the fleet is reachable; nothing will be duplicated.",
-          traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
-        },
-        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 217, 222)
       }
     ],
     source: restSource("identity", "src/adapters/controllers/courier_onboarding.controller.ts", 68, 77)
@@ -3616,13 +3558,14 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           principalId: "3c9e2a41-7b5d-4f08-9a1c-2d6e8f0b4c17",
           userId: 63,
           email: "kurir.budi@example.com",
-          driverId: 118,
+          vehiclePlate: "B 1234 XYZ",
+          capacityKg: 20,
           status: "rejected",
           filedAt: "2026-10-26T07:42:10.226Z",
           approvedAt: null,
           rejectedAt: "2026-10-27T03:20:11.204Z"
         },
-        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 92, 123)
+        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 109, 140)
       },
       {
         status: 400,
@@ -3655,7 +3598,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 404,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 93, 101)
+        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 110, 118)
       },
       {
         status: 404,
@@ -3666,7 +3609,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 404,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 125, 129)
+        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 142, 146)
       },
       {
         status: 409,
@@ -3677,7 +3620,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 409,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 131, 135)
+        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 148, 152)
       },
       {
         status: 409,
@@ -3689,7 +3632,7 @@ export const identityEndpoints: readonly RestEndpoint[] = [
           statusCode: 409,
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 105, 110)
+        source: restSource("identity", "src/application/services/courier_onboarding_usecase.service.ts", 122, 127)
       },
       {
         status: 429,

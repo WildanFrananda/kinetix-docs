@@ -213,6 +213,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
               currency: "IDR",
               image_url: "https://images.example.com/kaos-hitam-m.jpg",
               merchant_principal_id: "3b2f8c1d-6e4a-4f7b-9c2d-5a1e8f0b7c3d",
+              merchant_store_name: "Toko Nusantara",
               weight_grams: 250,
               available_stock: 12,
               is_in_stock: true,
@@ -228,6 +229,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
               currency: "IDR",
               image_url: "",
               merchant_principal_id: "9d4e1a7b-2c5f-4e8a-b3d6-0f1c2a3b4c5d",
+              merchant_store_name: "Studio Garment",
               weight_grams: null,
               available_stock: 0,
               is_in_stock: false,
@@ -235,7 +237,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
             }
           ]
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 63, 91)
+        source: restSource("catalog", "core/application/services/product_service.py", 79, 109)
       },
       {
         status: 200,
@@ -255,6 +257,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
               currency: "IDR",
               image_url: "https://images.example.com/kaos-hitam-m.jpg",
               merchant_principal_id: "3b2f8c1d-6e4a-4f7b-9c2d-5a1e8f0b7c3d",
+              merchant_store_name: "Toko Nusantara",
               weight_grams: 250,
               available_stock: null,
               is_in_stock: null,
@@ -270,6 +273,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
               currency: "IDR",
               image_url: "",
               merchant_principal_id: "9d4e1a7b-2c5f-4e8a-b3d6-0f1c2a3b4c5d",
+              merchant_store_name: "Studio Garment",
               weight_grams: null,
               available_stock: 0,
               is_in_stock: false,
@@ -377,7 +381,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
             }
           ]
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 93, 111)
+        source: restSource("catalog", "core/application/services/product_service.py", 111, 129)
       },
       {
         status: 400,
@@ -440,6 +444,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           currency: "IDR",
           image_url: "https://images.example.com/kaos-hitam-m.jpg",
           merchant_principal_id: "3b2f8c1d-6e4a-4f7b-9c2d-5a1e8f0b7c3d",
+          merchant_store_name: "Toko Nusantara",
           weight_grams: 250,
           warehouse_stock: {
             sku: "KAOS-HITAM-M",
@@ -449,7 +454,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
             stock_status: "in_stock"
           }
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 113, 146)
+        source: restSource("catalog", "core/application/services/product_service.py", 131, 168)
       },
       {
         status: 200,
@@ -465,6 +470,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           currency: "IDR",
           image_url: "https://images.example.com/kaos-hitam-m.jpg",
           merchant_principal_id: "3b2f8c1d-6e4a-4f7b-9c2d-5a1e8f0b7c3d",
+          merchant_store_name: "Toko Nusantara",
           weight_grams: 250,
           warehouse_stock: {
             sku: "KAOS-HITAM-M",
@@ -611,7 +617,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           field: "category_id",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 220, 224)
+        source: restSource("catalog", "core/application/services/product_service.py", 307, 311)
       },
       {
         status: 403,
@@ -621,7 +627,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           message: "identity knows no merchant for this account",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 148, 151)
+        source: restSource("catalog", "core/application/services/product_service.py", 194, 197)
       },
       {
         status: 403,
@@ -631,7 +637,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           message: "identity does not permit this merchant to trade (standing: pending)",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 153, 157)
+        source: restSource("catalog", "core/application/services/product_service.py", 199, 203)
       },
       {
         status: 409,
@@ -765,7 +771,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           weight_grams: 260,
           is_active: true
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 179, 206)
+        source: restSource("catalog", "core/application/services/product_service.py", 266, 293)
       },
       {
         status: 400,
@@ -787,7 +793,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           field: "category_id",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 220, 224)
+        source: restSource("catalog", "core/application/services/product_service.py", 307, 311)
       },
       {
         status: 400,
@@ -798,7 +804,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           field: "sku",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 191, 192)
+        source: restSource("catalog", "core/application/services/product_service.py", 278, 279)
       },
       {
         status: 403,
@@ -808,7 +814,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           message: "identity knows no merchant for this account",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 148, 151)
+        source: restSource("catalog", "core/application/services/product_service.py", 194, 197)
       },
       {
         status: 403,
@@ -818,7 +824,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           message: "identity does not permit this merchant to trade (standing: suspended)",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 153, 157)
+        source: restSource("catalog", "core/application/services/product_service.py", 199, 203)
       },
       {
         status: 403,
@@ -828,7 +834,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           message: "Product does not belong to this merchant",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 188, 189)
+        source: restSource("catalog", "core/application/services/product_service.py", 275, 276)
       },
       {
         status: 404,
@@ -890,7 +896,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           message: "identity knows no merchant for this account",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 148, 151)
+        source: restSource("catalog", "core/application/services/product_service.py", 194, 197)
       },
       {
         status: 403,
@@ -900,7 +906,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           message: "identity does not permit this merchant to trade (standing: closed)",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 153, 157)
+        source: restSource("catalog", "core/application/services/product_service.py", 199, 203)
       },
       {
         status: 403,
@@ -910,7 +916,7 @@ export const catalogEndpoints: readonly RestEndpoint[] = [
           message: "Product does not belong to this merchant",
           traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
         },
-        source: restSource("catalog", "core/application/services/product_service.py", 215, 216)
+        source: restSource("catalog", "core/application/services/product_service.py", 302, 303)
       },
       {
         status: 404,

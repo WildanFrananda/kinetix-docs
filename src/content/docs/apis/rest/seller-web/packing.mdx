@@ -33,13 +33,13 @@ The page opens the socket when it loads, before it reads the queue, so that no p
 then on is missed. It takes the same `seller` session as the warehouse calls: the browser sends the session cookie
 and `Origin` with the upgrade by itself, and the page sends no token. The edge checks the session and exact origin,
 then opens matching's unified event socket upstream with the session's access token and `X-Edge-Role: seller`
-([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L564-L599),
-[event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L331-L360),
-[session_use.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/session_use.tl#L22-L70)).
+([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L682-L721),
+[event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L346-L375),
+[session_use.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/session_use.tl#L22-L70)).
 matching verifies the token again and scopes the stream to the token's `principalId` automatically — there is no
 Phoenix topic join
-([event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket_plug.ex#L94-L100),
-[event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket.ex#L77-L98)).
+([event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket_plug.ex#L94-L100),
+[event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket.ex#L77-L98)).
 
 <RestSocket id="matching.merchantSocket" />
 
@@ -47,13 +47,13 @@ A browser's `WebSocket` does not show the page the status of a refused handshake
 and closed. The page then reads the session ([Sign in](/apis/rest/seller-web/sign-in/), step 3):
 `authenticated: false` shows the sign-in, and an account approved since sign-in gains `seller` once edge refreshes
 the session tokens or after re-login. matching's upstream WebSocket closes after 60 seconds without traffic
-([event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket_plug.ex#L45-L48)).
+([event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket_plug.ex#L45-L48)).
 
 ## 3. Receive the initial snapshot
 
 Every frame is a `camelCase` JSON object (`event`, `schemaVersion`, optional `eventId`, `requestId`, `orderId`,
 `sequence`, `occurredAt`, and `data`)
-([envelope.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/events/envelope.ex#L24-L70)).
+([envelope.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/events/envelope.ex#L24-L70)).
 Immediately on upgrade, matching pushes `matching.job.snapshot` with all unfinished jobs for this seller. The page
 takes `data.orders` as the current state, on initial connect and after every reconnect alike, because changes made
 while the socket was down are not sent again:
@@ -61,7 +61,7 @@ while the socket was down are not sent again:
 <RestSocketMessage id="matching.merchantSocket.snapshot" />
 
 Both edge and matching close a socket that has sent or received nothing for 60 seconds
-([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/8c0fa9447c9d9fea964540ed1f8d032a3341b702/src/http/event_socket.tl#L28)),
+([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L36)),
 so the page sends `system.ping` every 30 seconds or so:
 
 <RestSocketMessage id="matching.merchantSocket.heartbeat" />
@@ -111,7 +111,7 @@ Order keeps one courier booking per order, so a report sent again books no secon
 
 Order asks matching for a courier for the parcel. matching books the job at once, which the socket pushes as
 `pending`, but answers order with the parcel's tracking number (AWB) only once a courier is assigned to it
-([courier_telemetry_server.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/servers/courier_telemetry_server.ex#L24-L45));
+([courier_telemetry_server.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/servers/courier_telemetry_server.ex#L25-L50));
 until then order asks again later
 ([CourierDispatcher.cs](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Fulfillment/CourierDispatcher.cs#L73-L109)).
 With the answer, order records the tracking number in the warehouse over gRPC

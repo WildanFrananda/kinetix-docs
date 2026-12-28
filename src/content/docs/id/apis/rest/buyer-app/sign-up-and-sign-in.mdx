@@ -3,7 +3,7 @@ title: Daftar dan masuk
 description: Membuat akun pembeli atau masuk ke akun yang ada, menjawab faktor kedua bila aktif, dan memeriksa session yang tersimpan, semuanya di identity.
 sidebar:
   order: 1
-sourceHash: "fdf756f2a05d"
+sourceHash: "e8545817037e"
 ---
 
 import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
@@ -75,9 +75,9 @@ selama challenge itu masih berlaku.
 
 Saat dibuka lagi, aplikasi pembeli yang menyimpan token mengirim access token ke sini sebelum memakainya.
 `200` berarti token itu masih diterima, dan mengulang apa yang dibutuhkan aplikasi darinya: `principalId`,
-`userId` (yaitu `user.id` dari langkah 1), `role` dan `expiresAt`. Bila token sudah kedaluwarsa, Kong
-menolaknya dengan `401` ([jawaban Kong](/id/apis/rest/#jawaban-kong)): aplikasi menukar refresh token-nya
-seperti di [Tetap masuk](/id/apis/rest/buyer-app/stay-signed-in/), dan meminta pembeli masuk lagi bila itu
-juga ditolak.
+`userId` (yaitu `user.id` dari langkah 1), `role`, `isTwoFactorEnabled`, dan `expiresAt`. Bila token sudah
+kedaluwarsa, Kong menolaknya dengan `401` ([jawaban Kong](/id/apis/rest/#jawaban-kong)): aplikasi menukar
+refresh token-nya seperti di [Tetap masuk](/id/apis/rest/buyer-app/stay-signed-in/), dan meminta pembeli
+masuk lagi bila itu juga ditolak.
 
 <RestEndpoint id="identity.me" />

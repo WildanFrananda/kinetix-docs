@@ -15,7 +15,7 @@ signs a token; when one needs to know who it is talking to, it verifies identity
 
 The tables on this page are generated from the same verified data as the
 [system map](/architecture/system-map/), at the commits linked from each row. The prose is checked
-against identity [v1.8.0](https://github.com/WildanFrananda/kinetix-identity-service/tree/06f9df69a10f780e74ecc70e2b460c707c1a3e6b),
+against identity [v1.9.0](https://github.com/WildanFrananda/kinetix-identity-service/tree/91839fd8b8309b645f210395ab4fba7097cd6f26),
 the version in production.
 
 ## At a glance
@@ -94,10 +94,13 @@ at another principal once it exists. Access tokens carry the principal as their 
   and a refresh for an admin who has none
   [ends the session](https://github.com/WildanFrananda/kinetix-identity-service/blob/14a5d4291f2e4987e2ef774f68dc3888c509617c/src/application/services/auth_usecase.service.ts#L203-L211).
 - **Changing the second factor** from a signed-in session
-  [takes the account's password](https://github.com/WildanFrananda/kinetix-identity-service/blob/14a5d4291f2e4987e2ef774f68dc3888c509617c/src/application/services/auth_usecase.service.ts#L411-L424)
-  as well as the token, so a stolen access token cannot enrol the thief's authenticator, and enabling or
-  disabling it
-  [ends every other session](https://github.com/WildanFrananda/kinetix-identity-service/blob/14a5d4291f2e4987e2ef774f68dc3888c509617c/src/application/services/auth_usecase.service.ts#L307-L312).
+  [takes the account's password](https://github.com/WildanFrananda/kinetix-identity-service/blob/91839fd8b8309b645f210395ab4fba7097cd6f26/src/application/services/auth_usecase.service.ts#L447-L470)
+  as well as the token — refusing a wrong password with `401` `WRONG_PASSWORD` so clients can tell it apart
+  from an expired token without dropping the session — and enabling or disabling it
+  [ends every other session](https://github.com/WildanFrananda/kinetix-identity-service/blob/91839fd8b8309b645f210395ab4fba7097cd6f26/src/application/services/auth_usecase.service.ts#L328-L333).
+  `GET /api/v1/auth/me` also returns
+  [`isTwoFactorEnabled`](https://github.com/WildanFrananda/kinetix-identity-service/blob/91839fd8b8309b645f210395ab4fba7097cd6f26/src/adapters/controllers/auth.controller.ts#L84-L88)
+  so clients can show the current two-factor state directly.
 - **Tokens** are RS256 JWTs, and the public keys are published at `/.well-known/jwks.json` for every
   other service to verify against: the signing key and, while a rotation is under way,
   [the keys that signed before it](https://github.com/WildanFrananda/kinetix-identity-service/blob/14a5d4291f2e4987e2ef774f68dc3888c509617c/src/infrastructure/crypto/jwt_key_provider.ts#L114-L137), which verify

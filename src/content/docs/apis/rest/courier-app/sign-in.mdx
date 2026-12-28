@@ -1,6 +1,6 @@
 ---
 title: Sign in
-description: A courier signs in with identity, completes two-factor authentication when the account has it on, and reads from matching the driver id the driver socket needs.
+description: A courier signs in with identity, completes two-factor authentication when the account has it on, and reads their courier standing from matching before opening the driver socket.
 sidebar:
   order: 2
 ---
@@ -9,8 +9,9 @@ import RestEndpoint from "../../../../../components/RestEndpoint.astro";
 
 A courier whose account an admin has approved signs in with an email and a password. identity answers a token
 pair, or a challenge when the account has two-factor authentication on; the courier app then asks matching for
-the courier's record, whose `id` the [driver socket](/apis/rest/courier-app/deliver/) needs. The calls, in
-order: sign in, complete the second factor when identity asks for it, read the courier record. The account comes
+the courier's standing (`courier_principal_id`, vehicle, and approval status) before opening the
+[driver socket](/apis/rest/courier-app/deliver/). The calls, in
+order: sign in, complete the second factor when identity asks for it, read the courier standing. The account comes
 from [registration](/apis/rest/courier-app/register/).
 
 ## 1. Sign in with email and password
@@ -60,15 +61,16 @@ spent by then, so a `200` the courier app cannot read sends the courier back to 
 
 ## 3. Read the courier record
 
-Send the access token from step 1 or step 2. `data.id` is the driver id: the courier's channel on the driver
-socket is `driver:<data.id>`. A `403` with `pending_approval` means an admin has not approved the courier yet,
-and a `404` means the account has filed no vehicle; [registration](/apis/rest/courier-app/register/) covers
-both. The courier app decides what to keep from this answer
+Send the access token from step 1 or step 2. `data.courier_principal_id` is the courier's identity principal ID
+(the unified event socket binds automatically to the token's `sub`, with no topic join). A `403` with
+`pending_approval` means an admin has not approved the courier yet, and a `404` means the account has filed no
+vehicle; [registration](/apis/rest/courier-app/register/) covers both. The courier app decides what to keep from
+this answer
 ([session_repository_impl.dart](https://github.com/WildanFrananda/kinetix-courier-mobile/blob/29a96d33884f3ee9ff2831043e34aee2da235088/lib/repositories/session_repository_impl.dart#L316-L354)):
 
-- on `200` it stores the token pair with `data.id`, then opens the socket;
-- on `403` `pending_approval` it stores the pair without a driver id and shows the waiting screen; the next read
-  of this record after approval fills the id in;
+- on `200` it stores the token pair with `data.courier_principal_id`, then opens the socket;
+- on `403` `pending_approval` it stores the pair without an approved courier record and shows the waiting screen;
+  the next read of this record after approval clears the waiting screen;
 - on any other answer, or none, it sends the new pair to
   [sign-out](/apis/rest/courier-app/stay-signed-in/), waiting at most five seconds, and stores nothing, so no
   refresh token is left valid on the server and forgotten on the phone.

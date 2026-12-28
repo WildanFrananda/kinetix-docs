@@ -15,7 +15,7 @@ decides what a delivery means for the money.
 
 The tables on this page are generated from the same verified data as the
 [system map](/architecture/system-map/), at the commits linked from each row. The prose is checked
-against matching [v1.7.0](https://github.com/WildanFrananda/kinetix-matching-service/tree/461281a718a31994f8697198c469b041dd62128f),
+against matching [v1.9.0](https://github.com/WildanFrananda/kinetix-matching-service/tree/e98db33e9a36505f5064c314733b4772c252abf1),
 the version in production.
 
 ## At a glance
@@ -27,10 +27,10 @@ the version in production.
 order asks matching for the shipping options of a cart and, once warehouse has packed an order, for a
 courier.
 
-matching also serves [its delivery evidence](https://github.com/WildanFrananda/kinetix-matching-service/blob/461281a718a31994f8697198c469b041dd62128f/lib/kinetix_matching/servers/delivery_evidence_server.ex#L18-L28),
+matching also serves [its delivery evidence](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/servers/delivery_evidence_server.ex#L18-L28),
 one record per delivered parcel with the hashes of its photo and signature, page by page, to the
 [notary](/services/notary/), which anchors it on chain. The feed's cursor is a database transaction:
-[it serves only records written by transactions older than every transaction still running](https://github.com/WildanFrananda/kinetix-matching-service/blob/461281a718a31994f8697198c469b041dd62128f/lib/kinetix_matching/dispatch/evidence_feed.ex#L23-L31),
+[it serves only records written by transactions older than every transaction still running](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch/evidence_feed.ex#L23-L31),
 so a delivery whose transaction commits late is served late and never skipped.
 
 <ServiceServes service="matching" />
@@ -54,53 +54,53 @@ one, and pricing turns it into the fee — see [pricing](/services/pricing/).
 
 1. **One job per order.** order asks `DispatchCourier` with the order number, the two points and the
    parcel's weight, and matching
-   [books a job for that order number, or finds the one it already booked](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch.ex#L77-L155)
+   [books a job for that order number, or finds the one it already booked](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L98-L175)
    — so a retried dispatch answers with the same job, courier and tracking number instead of booking a
    second one. Parcel weight is recorded in whole kilograms, rounded up, so the capacity check never sees a parcel
    lighter than it is.
 2. **The nearest courier who can carry it.** A pending job is
-   [offered to the online couriers within three kilometres of the store](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch.ex#L245-L257)
+   [offered to the online couriers within three kilometres of the store](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L270-L282)
    whose vehicle can carry the parcel's weight, nearest first. Opening the app does not put a courier on
    duty: they go online themselves, and
-   [only a position reported since then counts](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch.ex#L532-L540),
+   [only a position reported since then counts](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L571-L579),
    so a courier is never chosen from where they were yesterday. Each courier is a process that holds their
    own state, and taking a job is an atomic claim on that process, so a courier is never handed more jobs
    at once than they may carry — one, unless their limit is raised.
 3. **No courier free is not a refusal for good.** The job stays pending, and when a courier comes online, or
    a job returns to pending,
-   [matching offers the pending jobs again](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch/re_dispatcher.ex#L45-L61).
+   [matching offers the pending jobs again](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch/re_dispatcher.ex#L45-L61).
    order keeps asking until a courier is assigned, which is how warehouse receives the tracking number —
    see [order's courier dispatch](/services/order/#sending-a-courier).
 
 An admin can also step in. Assigning a job to a chosen courier is an override, recorded like every admin
-action. [Taking an assigned job off its courier](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch.ex#L273-L284)
+action. [Taking an assigned job off its courier](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L299-L312)
 returns it to pending, records who did it, and offers it again at once — never to that courier. A job
 that has been picked up cannot be cancelled, and
-[neither can a job that belongs to an order](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch.ex#L339-L357):
+[neither can a job that belongs to an order](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L368-L386):
 order would never hear of it, and the paid order would wait for a courier forever.
 
 ## Delivering a parcel
 
 A job moves from `assigned` to `picked_up` to `delivered`, and only
-[the courier it is assigned to](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch.ex#L630-L631)
+[the courier it is assigned to](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L669-L673)
 moves it.
 
 A delivery needs a photo and the recipient's signature. Once the parcel is picked up, the courier's app
 hashes the photo and asks for
-[an upload address for that hash](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch.ex#L289-L305):
+[an upload address for that hash](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L314-L333):
 a URL, valid for ten minutes, that lets the phone put one photo into a private bucket under the job's name and the
 hash. The URL is signed over the photo's SHA-256 and `if-none-match: *`, so the store keeps only the bytes the
 courier hashed and refuses a second write to the same name. The app uploads the photo and sends its address with the
 delivery, together with the signature drawn on the phone as a PNG, and matching
-[accepts the delivery only if the photo is that job's, is really there, is a JPEG, and its stored checksum is the hash in its name](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch.ex#L455-L489),
+[accepts the delivery only if the photo is that job's, is really there, is a JPEG, and its stored checksum is the hash in its name](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L487-L521),
 and only
-[with a signature](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch/proof.ex#L53-L64).
+[with a signature](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch/proof.ex#L53-L64).
 If the bucket cannot be asked, the delivery is not refused and not accepted: the courier tries again. The
 bucket is never public; the backoffice sees a photo through an address that expires in fifteen minutes.
 
 A delivery is recorded together with its evidence: one row with the photo's hash, the signature's hash and the
 courier's principal, inserted in the same transaction that marks the job delivered
-([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch.ex#L411-L415)).
+([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L441-L465)).
 A courier with no identity principal cannot deliver, because the record must name who did. Postgres refuses any job
 marked delivered without that row, and any change to the log, so a new code path that forgets the evidence fails at
 its first statement.
@@ -110,7 +110,7 @@ its first statement.
 order decides what a delivery means — the courier's fee, the start of the return window, when the merchant
 is paid — so matching's part is to make sure order hears of it. A delivery is recorded with the time the
 parcel arrived and
-[reported at once](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/dispatch.ex#L700-L704),
+[reported at once](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L743-L747),
 without making the courier's answer wait for order;
 if order cannot be reached, the report is owed and retried every minute, backing off to an hour, always with the
 original delivery time. order records a delivery once and answers a repeat as already recorded, so retrying is safe. Only
@@ -138,27 +138,31 @@ has heard of them, which admin took which job off which courier, the append-only
 and the trail of position pings — all keyed on `courier_principal_id` without a local driver table. The
 position the fleet works from lives in memory, one process per online courier, refreshed from identity's
 `GetCourierStanding`;
-[pings are written to PostgreSQL every thirty seconds](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/tracking/persistence_batcher.ex#L44)
-and [kept for thirty days](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/tracking/ping_retention.ex#L23).
+[pings are written to PostgreSQL every thirty seconds](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/tracking/persistence_batcher.ex#L17)
+and [kept for thirty days](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/tracking/ping_retention.ex#L23).
 Positions the app kept while it had no connection arrive later in batches and
-[join the trail only](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/tracking/offline_history.ex#L1-L6):
+[join the trail only](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/tracking/offline_history.ex#L1-L6):
 they never move the courier or count for dispatch.
 While a courier is `assigned` or `picked_up` on an order, each accepted live ping also publishes a
 `courier.location.updated` frame to Redis Pub/Sub `matching:position:{orderNumber}`
-([redis_position_publisher.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching/tracking/redis_position_publisher.ex#L35-L41)).
+([redis_position_publisher.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/tracking/redis_position_publisher.ex#L35-L41));
+every dispatch creation or status transition (`pending`, `assigned`, `picked_up`, `delivered`, `cancelled`) also
+publishes an `order.status.updated` milestone frame onto the same channel
+([events.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch/events.ex#L43-L87))
+so subscribed buyers receive real-time lifecycle updates through edge without polling.
 Photos of delivered parcels are kept in object storage, in a bucket of their own that only matching may
 write.
 
 ## Who may do what
 
 - **A courier** connects to the unified event WebSocket with an identity access token for
-  [an approved courier account permitted by identity (`GetCourierStanding`)](https://github.com/WildanFrananda/kinetix-matching-service/blob/461281a718a31994f8697198c469b041dd62128f/lib/kinetix_matching_web/event_socket_plug.ex#L112-L117),
+  [an approved courier account permitted by identity (`GetCourierStanding`)](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket_plug.ex#L112-L117),
   is bound automatically to their own `courier_principal_id`
-  ([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/461281a718a31994f8697198c469b041dd62128f/lib/kinetix_matching_web/event_socket.ex#L38-L63)),
+  ([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket.ex#L38-L63)),
   and moves only the jobs assigned to them.
 - **A seller** receives real-time job updates automatically scoped to their own `principalId` — from Seller Web,
   through [the edge](/apis/rest/#the-edge), which adds the token and `X-Edge-Role: seller` — and
-  [hears about their own jobs and nobody else's](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket.ex#L77-L98):
+  [hears about their own jobs and nobody else's](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket.ex#L77-L98):
   the unfinished snapshot on connect, then each change.
 - **The fleet's positions and the dispatch board** —
   [every courier's live position, the jobs, assigning, unassigning and cancelling them](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/router.ex#L24-L63)

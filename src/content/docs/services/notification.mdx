@@ -15,7 +15,7 @@ whom, and the record of what it was asked to send and what became of each attemp
 
 The tables on this page are generated from the same verified data as the
 [system map](/architecture/system-map/), at the commits linked from each row. The prose is checked
-against notification [v1.3.3](https://github.com/WildanFrananda/kinetix-notification-service/tree/510a1ecf16006e28913c30d9861c95af3af226b9),
+against notification [v1.4.0](https://github.com/WildanFrananda/kinetix-notification-service/tree/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0),
 the version in production. In production one service is granted a template: the notary, which since 2026-10-20
 tells holders that a statement of their balance is ready. The handset routes are live too.
 
@@ -31,9 +31,11 @@ Over HTTP, through the gateway,
 `/api/v1/notifications/devices/verify` finishes a registration that had to be proved, and `DELETE` forgets
 a handset. All three need an access token, which the gateway checks and notification checks again.
 
-Over gRPC, four operations: `Notify` sends, `GetDelivery` reports what became of a notification, and
-`RegisterDevice` and `ForgetDevice` are for a trusted service acting for a handset. Each caller is granted
-operations one by one, and production grants one: the notary may call `Notify`.
+Over gRPC, five operations: `Notify` sends, `GetDelivery` reports what became of a notification,
+`RegisterDevice` and `ForgetDevice` are for a trusted service acting for a handset, and `SendCallWakeup`
+sends a high-priority data push for an incoming active-order voice call
+([GrpcNotificationServer.scala](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcNotificationServer.scala#L92-L141)).
+Each caller is granted operations one by one, and production grants one: the notary may call `Notify`.
 
 <ServiceServes service="notification" />
 
@@ -41,17 +43,17 @@ operations one by one, and production grants one: the notary may call `Notify`.
 
 identity's `GetUserProfile`, for the email address of the principal a message is for, and two providers
 outside the estate: Firebase Cloud Messaging for push, through
-[its HTTP v1 API](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/http/HttpPushSender.scala#L37-L70),
+[its HTTP v1 API](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/http/HttpPushSender.scala#L44-L84),
 and Resend for email,
-[one JSON request per message](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/http/HttpEmailSender.scala#L30-L50).
+[one JSON request per message](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/http/HttpEmailSender.scala#L30-L50).
 
 <ServiceCalls service="notification" />
 
 Firebase takes an OAuth access token rather than a key: notification
-[signs an assertion with its service account and exchanges it](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/http/GoogleAccessTokens.scala#L40-L61),
-then [holds the token](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/http/GoogleAccessTokens.scala#L20-L38)
+[signs an assertion with its service account and exchanges it](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/http/GoogleAccessTokens.scala#L40-L61),
+then [holds the token](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/http/GoogleAccessTokens.scala#L20-L38)
 until a minute before it expires. When Firebase answers `401` to the token in hand,
-[that token is dropped and the message is asked once more, at once, with a fresh one](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/http/HttpPushSender.scala#L72-L84);
+[that token is dropped and the message is asked once more, at once, with a fresh one](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/http/HttpPushSender.scala#L91-L103);
 only a second refusal counts as Firebase refusing this service's credentials.
 
 ## Sending a notification
@@ -65,14 +67,19 @@ is the order of what they protect:
    the templates named for it, so the service that dispatches couriers cannot tell a buyer their order
    was paid. A caller with no template grant sends nothing: `TEMPLATE_NOT_GRANTED`.
 2. **The words must be complete.** The copy lives in
-   [a catalogue](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/resources/messages/id.json),
+   [a catalogue](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/resources/messages/id.json),
    and every `{name}` in a title or body
-   [must arrive as a parameter](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/domain/Message.scala#L23-L44).
-   A missing one is refused as `TEMPLATE_PARAM_MISSING` rather than sent with a hole in it. A catalogue
-   that lacks a template
-   [stops the service starting](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/domain/MessageCatalogue.scala#L7-L11).
+   [must arrive as a parameter](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/domain/Message.scala#L40-L61).
+   A missing one is refused as `TEMPLATE_PARAM_MISSING` rather than sent with a hole in it. When non-empty
+   order or return routing parameters (`order_id`, `order_number`, `awb_number`, `return_number`) are present,
+   `Message.render` also attaches them alongside `template` in the FCM `data` payload for mobile deep-link
+   routing
+   ([Message.scala](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/domain/Message.scala#L11-L38),
+   [HttpPushSender.scala](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/http/HttpPushSender.scala#L105-L120)).
+   A catalogue that lacks a template
+   [stops the service starting](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/domain/MessageCatalogue.scala#L7-L11).
    The liability statement's copy
-   [asks for the epoch and the Verify page's address, nothing else](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/resources/messages/id.json#L26-L29),
+   [asks for the epoch and the Verify page's address, nothing else](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/resources/messages/id.json#L26-L29),
    so no balance passes through an email provider.
 3. **A repeated key is a replay, not a second message.** Keys belong to the service that sent them. The
    same key with the same recipient, template and parameters
@@ -142,16 +149,16 @@ signed-in user to sign in again.
 
 Over gRPC, `RegisterDevice` lets a trusted service register a handset for a principal it vouches for, and the
 phone still has to prove the token unless that principal already holds it. `ForgetDevice`
-[forgets nothing](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcNotificationServer.scala#L74-L89):
+[forgets nothing](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcNotificationServer.scala#L75-L90):
 its request names a token but no principal, and a token alone does not say whose binding to forget, so it
 answers `PRINCIPAL_REQUIRED`. Production grants neither.
 
 ## Asking what happened
 
 `GetDelivery` returns a notification's recipient, template and the outcome on each channel —
-[and only to the service that sent it](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/persistence/NotificationQueries.scala#L10-L16).
+[and only to the service that sent it](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/persistence/NotificationQueries.scala#L10-L16).
 Another service is told it does not exist. When the store cannot be reached the call
-[fails with `UNAVAILABLE`](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcNotificationServer.scala#L29-L39)
+[fails with `UNAVAILABLE`](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcNotificationServer.scala#L30-L40)
 rather than answering `found = false` for a notification that may well exist.
 
 ## How the code is laid out
@@ -201,7 +208,7 @@ read is reported as a store failure, never read as a guess.
   Both lists
   [must be set even when empty](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/config/Env.scala#L12-L21),
   and a grant for an operation notification does not serve
-  [stops it starting](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/Main.scala#L230-L242):
+  [stops it starting](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/Main.scala#L231-L243):
   a misspelt grant would otherwise grant nothing, silently. In production each holds one grant:
   `notary@notification.v1.NotificationService/Notify`, and `notary:TEMPLATE_LIABILITY_STATEMENT`.
 - **Any service with a certificate from Kinetix's CA** may ask the gRPC port what it serves, through
@@ -220,11 +227,11 @@ read is reported as a store failure, never read as a guess.
   rather than putting the driver's words in the response.
 - `/metrics` serves the estate's metric names, and counts every failure a provider gives by channel and
   reason, so a credential Firebase or Resend stopped accepting shows as its own series.
-  [Every series starts at zero](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/Main.scala#L171-L175)
+  [Every series starts at zero](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/Main.scala#L172-L176)
   when the process starts, so "nothing has failed yet" and "this does not report failures" never look
   the same.
 - At start-up the log
-  [names who is granted what](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/Main.scala#L153-L159);
+  [names who is granted what](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/Main.scala#L154-L160);
   in production it begins
   `gRPC callers: notary (notification.v1.NotificationService/Notify); templates: notary (LiabilityStatement)`,
   and says `nobody` where nothing is granted. A refused call is logged with the method and the peer.

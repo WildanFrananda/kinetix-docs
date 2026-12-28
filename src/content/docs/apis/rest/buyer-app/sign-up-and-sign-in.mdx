@@ -70,8 +70,8 @@ lasts.
 
 At a later start, a buyer app that stored the tokens sends the access token here before using it. A `200`
 means the token is still accepted, and repeats what the app needs from it: `principalId`, `userId` (the
-`user.id` of step 1), `role` and `expiresAt`. When the token has expired, Kong refuses it with a `401`
-([Kong's answers](/apis/rest/#kongs-answers)): the app exchanges its refresh token as in
+`user.id` of step 1), `role`, `isTwoFactorEnabled` and `expiresAt`. When the token has expired, Kong refuses
+it with a `401` ([Kong's answers](/apis/rest/#kongs-answers)): the app exchanges its refresh token as in
 [Stay signed in](/apis/rest/buyer-app/stay-signed-in/), and signs the buyer in again if that is refused too.
 
 <RestEndpoint id="identity.me" />

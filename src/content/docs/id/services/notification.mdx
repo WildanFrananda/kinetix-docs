@@ -1,7 +1,7 @@
 ---
 title: notification
 description: Push dan email untuk orang-orang yang berkepentingan dengan sebuah order. notification memiliki device token milik handset dan catatan setiap pesan yang ia terima; sebuah service hanya boleh memintanya mengirim template yang diberikan kepadanya, dan sebuah handset hanya mendaftarkan dirinya sendiri.
-sourceHash: "8a5700684e92"
+sourceHash: "010b5fe326a2"
 ---
 
 import ServiceCalls from "../../../../components/ServiceCalls.astro";
@@ -18,7 +18,7 @@ hasil setiap percobaannya.
 Tabel-tabel di halaman ini dihasilkan dari data terverifikasi yang sama dengan
 [peta sistem](/id/architecture/system-map/), pada commit yang ditautkan dari setiap baris. Prosanya
 diperiksa terhadap notification
-[v1.3.3](https://github.com/WildanFrananda/kinetix-notification-service/tree/510a1ecf16006e28913c30d9861c95af3af226b9),
+[v1.4.0](https://github.com/WildanFrananda/kinetix-notification-service/tree/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0),
 versi yang berjalan di production. Di production satu service diberi template: notary, yang sejak 2026-10-20
 memberi tahu para pemegang bahwa statement atas saldo mereka sudah siap. Route untuk handset juga sudah aktif.
 
@@ -35,8 +35,10 @@ Lewat HTTP, melalui gateway,
 melupakan sebuah handset. Ketiganya memerlukan access token, yang diperiksa gateway lalu diperiksa lagi oleh
 notification.
 
-Lewat gRPC, empat operasi: `Notify` mengirim, `GetDelivery` melaporkan nasib sebuah notifikasi, dan
-`RegisterDevice` serta `ForgetDevice` ditujukan bagi service tepercaya yang bertindak atas nama sebuah handset.
+Lewat gRPC, lima operasi: `Notify` mengirim, `GetDelivery` melaporkan nasib sebuah notifikasi,
+`RegisterDevice` serta `ForgetDevice` ditujukan bagi service tepercaya yang bertindak atas nama sebuah handset,
+dan `SendCallWakeup` mengirim push data berprioritas tinggi untuk panggilan suara order aktif yang masuk
+([GrpcNotificationServer.scala](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcNotificationServer.scala#L92-L141)).
 Setiap pemanggil diberi operasi satu per satu, dan production memberikan satu: notary boleh memanggil `Notify`.
 
 <ServiceServes service="notification" />
@@ -45,17 +47,17 @@ Setiap pemanggil diberi operasi satu per satu, dan production memberikan satu: n
 
 `GetUserProfile` milik identity, untuk alamat email principal yang dituju sebuah pesan, dan dua penyedia
 di luar estate: Firebase Cloud Messaging untuk push, melalui
-[API HTTP v1-nya](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/http/HttpPushSender.scala#L37-L70),
+[API HTTP v1-nya](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/http/HttpPushSender.scala#L44-L84),
 dan Resend untuk email,
-[satu request JSON per pesan](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/http/HttpEmailSender.scala#L30-L50).
+[satu request JSON per pesan](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/http/HttpEmailSender.scala#L30-L50).
 
 <ServiceCalls service="notification" />
 
 Firebase menerima OAuth access token, bukan key: notification
-[menandatangani sebuah assertion dengan service account-nya lalu menukarnya](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/http/GoogleAccessTokens.scala#L40-L61),
-kemudian [menyimpan token itu](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/http/GoogleAccessTokens.scala#L20-L38)
+[menandatangani sebuah assertion dengan service account-nya lalu menukarnya](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/http/GoogleAccessTokens.scala#L40-L61),
+kemudian [menyimpan token itu](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/http/GoogleAccessTokens.scala#L20-L38)
 sampai satu menit sebelum kedaluwarsa. Ketika Firebase menjawab `401` untuk token yang sedang dipegang,
-[token itu dibuang dan pesannya diminta sekali lagi, saat itu juga, dengan token baru](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/http/HttpPushSender.scala#L72-L84);
+[token itu dibuang dan pesannya diminta sekali lagi, saat itu juga, dengan token baru](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/http/HttpPushSender.scala#L91-L103);
 hanya penolakan kedua yang dihitung sebagai Firebase menolak kredensial service ini.
 
 ## Mengirim sebuah notifikasi
@@ -70,14 +72,18 @@ adalah urutan hal yang dilindunginya:
    pembeli bahwa order-nya sudah dibayar. Pemanggil tanpa template sama sekali tidak mengirim apa pun:
    `TEMPLATE_NOT_GRANTED`.
 2. **Kalimatnya harus lengkap.** Teksnya ada di
-   [sebuah katalog](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/resources/messages/id.json),
+   [sebuah katalog](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/resources/messages/id.json),
    dan setiap `{name}` di judul atau isi
-   [harus datang sebagai parameter](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/domain/Message.scala#L23-L44).
-   Yang hilang ditolak sebagai `TEMPLATE_PARAM_MISSING`, bukan dikirim dengan lubang. Katalog yang tidak
-   memuat sebuah template
-   [menghentikan service saat start](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/domain/MessageCatalogue.scala#L7-L11).
+   [harus datang sebagai parameter](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/domain/Message.scala#L40-L61).
+   Yang hilang ditolak sebagai `TEMPLATE_PARAM_MISSING`, bukan dikirim dengan lubang. Bila parameter routing
+   order atau retur yang tidak kosong (`order_id`, `order_number`, `awb_number`, `return_number`) ikut dikirim,
+   `Message.render` juga menyertakannya bersama `template` di payload `data` FCM untuk routing deep-link mobile
+   ([Message.scala](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/domain/Message.scala#L11-L38),
+   [HttpPushSender.scala](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/http/HttpPushSender.scala#L105-L120)).
+   Katalog yang tidak memuat sebuah template
+   [menghentikan service saat start](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/domain/MessageCatalogue.scala#L7-L11).
    Teks liability statement
-   [meminta epoch dan alamat halaman Verify, tidak lebih](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/resources/messages/id.json#L26-L29),
+   [meminta epoch dan alamat halaman Verify, tidak lebih](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/resources/messages/id.json#L26-L29),
    jadi tidak ada saldo yang lewat penyedia email.
 3. **Key yang berulang adalah replay, bukan pesan kedua.** Key milik service yang mengirimnya. Key yang
    sama dengan penerima, template, dan parameter yang sama
@@ -151,16 +157,16 @@ menyuruh pengguna yang sudah login untuk login lagi.
 
 Lewat gRPC, `RegisterDevice` memungkinkan service tepercaya mendaftarkan handset untuk principal yang ia jamin,
 dan ponselnya tetap harus membuktikan token itu kecuali principal tersebut sudah memegangnya. `ForgetDevice`
-[tidak melupakan apa pun](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcNotificationServer.scala#L74-L89):
+[tidak melupakan apa pun](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcNotificationServer.scala#L75-L90):
 request-nya menyebut token tetapi tidak menyebut principal, dan token saja tidak mengatakan ikatan milik
 siapa yang harus dilupakan, jadi ia menjawab `PRINCIPAL_REQUIRED`. Production tidak memberikan keduanya.
 
 ## Menanyakan apa yang terjadi
 
 `GetDelivery` mengembalikan penerima, template, dan hasil di setiap channel sebuah notifikasi —
-[dan hanya kepada service yang mengirimnya](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/persistence/NotificationQueries.scala#L10-L16).
+[dan hanya kepada service yang mengirimnya](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/persistence/NotificationQueries.scala#L10-L16).
 Service lain diberi tahu bahwa notifikasi itu tidak ada. Bila store tidak bisa dihubungi, panggilannya
-[gagal dengan `UNAVAILABLE`](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcNotificationServer.scala#L29-L39)
+[gagal dengan `UNAVAILABLE`](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcNotificationServer.scala#L30-L40)
 alih-alih menjawab `found = false` untuk notifikasi yang mungkin saja ada.
 
 ## Bagaimana kodenya disusun
@@ -211,7 +217,7 @@ tebakan.
   Kedua daftar
   [harus diisi walaupun kosong](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/config/Env.scala#L12-L21),
   dan grant untuk operasi yang tidak dilayani notification
-  [menghentikannya saat start](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/Main.scala#L230-L242):
+  [menghentikannya saat start](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/Main.scala#L231-L243):
   grant yang salah eja kalau tidak begitu tidak memberi apa-apa, diam-diam. Di production masing-masing
   berisi satu grant: `notary@notification.v1.NotificationService/Notify`, dan
   `notary:TEMPLATE_LIABILITY_STATEMENT`.
@@ -233,11 +239,11 @@ tebakan.
 - `/metrics` menyajikan nama metrik estate, dan menghitung setiap kegagalan yang diberikan penyedia per channel
   dan alasannya, sehingga kredensial yang tidak lagi diterima Firebase atau Resend tampak sebagai series
   tersendiri.
-  [Setiap series dimulai dari nol](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/Main.scala#L171-L175)
+  [Setiap series dimulai dari nol](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/Main.scala#L172-L176)
   saat proses start, sehingga "belum ada yang gagal" dan "ini tidak melaporkan kegagalan" tidak pernah
   tampak sama.
 - Saat start, log-nya
-  [menyebut siapa diberi apa](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/Main.scala#L153-L159);
+  [menyebut siapa diberi apa](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/Main.scala#L154-L160);
   di production ia diawali
   `gRPC callers: notary (notification.v1.NotificationService/Notify); templates: notary (LiabilityStatement)`,
   dan menyebut `nobody` di tempat yang tidak diberi grant. Panggilan yang ditolak dicatat di log bersama method

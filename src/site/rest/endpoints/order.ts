@@ -27,6 +27,8 @@ const coffeeLine = {
   quantity: 2,
   categoryId: "kopi",
   merchantPrincipalId: merchant,
+  imageUrl: "https://images.example.com/kopi-arabika-250.jpg",
+  merchantStoreName: "Kedai Kopi Gayo",
   lineTotal: 170000
 };
 
@@ -37,6 +39,8 @@ const palmSugarLine = {
   quantity: 1,
   categoryId: "pemanis",
   merchantPrincipalId: merchant,
+  imageUrl: "https://images.example.com/gula-aren-500.jpg",
+  merchantStoreName: "Kedai Kopi Gayo",
   lineTotal: 32000
 };
 
@@ -73,7 +77,7 @@ export const orderAnswers: readonly RestCase[] = [
       },
       traceId: traceContext
     },
-    source: restSource("order", "Program.cs", 286, 290)
+    source: restSource("order", "Program.cs", 287, 291)
   },
   {
     status: 401,
@@ -102,13 +106,13 @@ export const orderAnswers: readonly RestCase[] = [
   {
     status: 404,
     when: "rest.order.answers.unknownPath",
-    source: restSource("order", "Program.cs", 371, 373)
+    source: restSource("order", "Program.cs", 372, 374)
   },
   {
     status: 405,
     when: "rest.order.answers.methodNotAllowed",
     headers: ["Allow: POST"],
-    source: restSource("order", "Program.cs", 371, 373)
+    source: restSource("order", "Program.cs", 372, 374)
   },
   {
     status: 413,
@@ -130,7 +134,7 @@ export const orderAnswers: readonly RestCase[] = [
       status: 415,
       traceId: traceContext
     },
-    source: restSource("order", "Program.cs", 286, 290)
+    source: restSource("order", "Program.cs", 287, 291)
   },
   {
     status: 500,
@@ -200,7 +204,9 @@ const placedOrder = {
       productTitle: "Kopi Arabika Gayo 250 g",
       unitPrice: 85000,
       quantity: 2,
-      lineSubtotal: 170000
+      lineSubtotal: 170000,
+      imageUrl: "https://images.example.com/kopi-arabika-250.jpg",
+      merchantStoreName: "Kedai Kopi Gayo"
     },
     {
       id: "9c3e5a7b-1d2f-4b6e-8a0c-4e6a8c2e0b51",
@@ -208,7 +214,9 @@ const placedOrder = {
       productTitle: "Gula Aren Cair 500 ml",
       unitPrice: 32000,
       quantity: 1,
-      lineSubtotal: 32000
+      lineSubtotal: 32000,
+      imageUrl: "https://images.example.com/gula-aren-500.jpg",
+      merchantStoreName: "Kedai Kopi Gayo"
     }
   ]
 };
@@ -320,7 +328,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.order.getCart.case.cart",
         json: cart,
-        source: restSource("order", "Application/Services/CartService.cs", 17, 20)
+        source: restSource("order", "Application/Services/CartService.cs", 22, 25)
       },
       {
         status: 200,
@@ -381,7 +389,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.order.addCartItem.case.added",
         json: cart,
-        source: restSource("order", "Application/Services/CartService.cs", 22, 62)
+        source: restSource("order", "Application/Services/CartService.cs", 27, 73)
       },
       {
         status: 400,
@@ -548,7 +556,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           subtotal: 287000,
           updatedAt: "2026-10-22T03:18:42.1093355Z"
         },
-        source: restSource("order", "Application/Services/CartService.cs", 64, 85)
+        source: restSource("order", "Application/Services/CartService.cs", 87, 108)
       },
       {
         status: 400,
@@ -610,7 +618,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           subtotal: 170000,
           updatedAt: "2026-10-22T03:19:05.7710248Z"
         },
-        source: restSource("order", "Application/Services/CartService.cs", 87, 88)
+        source: restSource("order", "Application/Services/CartService.cs", 110, 111)
       },
       {
         status: 409,
@@ -657,7 +665,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.order.applyCartVoucher.case.applied",
         json: cart,
-        source: restSource("order", "Application/Services/CartService.cs", 90, 99)
+        source: restSource("order", "Application/Services/CartService.cs", 113, 122)
       },
       {
         status: 400,
@@ -717,7 +725,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           appliedVoucherCode: null,
           updatedAt: "2026-10-22T03:20:11.3048817Z"
         },
-        source: restSource("order", "Application/Services/CartService.cs", 101, 109)
+        source: restSource("order", "Application/Services/CartService.cs", 124, 132)
       },
       {
         status: 409,
@@ -762,6 +770,400 @@ export const orderEndpoints: readonly RestEndpoint[] = [
       }
     ],
     source: restSource("order", "Controllers/CartController.cs", 94, 107)
+  },
+  {
+    id: "order.quote",
+    service: "order",
+    method: "POST",
+    path: "/api/v1/orders/quote",
+    summary: "rest.order.quote.summary",
+    access: {
+      token: "required",
+      gatewayVerifies: false,
+      who: "rest.order.quote.who"
+    },
+    request: {
+      fields: [
+        {
+          name: "shippingAddress",
+          in: "body",
+          type: "string",
+          required: true,
+          rule: "rest.order.quote.field.shippingAddress"
+        },
+        {
+          name: "voucherCode",
+          in: "body",
+          type: "string",
+          required: false,
+          rule: "rest.order.quote.field.voucherCode"
+        },
+        {
+          name: "shippingServiceTier",
+          in: "body",
+          type: "string",
+          required: false,
+          rule: "rest.order.quote.field.shippingServiceTier"
+        }
+      ],
+      json: {
+        shippingAddress,
+        voucherCode: "HEMAT10",
+        shippingServiceTier: "KINETIX_REGULAR"
+      }
+    },
+    cases: [
+      {
+        status: 200,
+        when: "rest.order.quote.case.quoted",
+        json: {
+          merchantPrincipalId: merchant,
+          merchantStoreName: "Kedai Kopi Gayo",
+          subtotal: 202000,
+          discountAmount: 20200,
+          appliedVoucher: "HEMAT10",
+          selectedServiceTier: "KINETIX_REGULAR",
+          baseShippingFee: 12000,
+          shippingDiscount: 0,
+          finalShippingFee: 12000,
+          finalTotal: 193800,
+          distanceKm: 7.42,
+          parcelWeightGrams: 1000,
+          tiers: [
+            {
+              serviceTier: "KINETIX_INSTANT",
+              serviceName: "Kinetix Instant",
+              estimatedDeliveryTime: "1-2 hours",
+              distanceKm: 7.42,
+              isAvailable: true,
+              unavailableReason: null,
+              baseShippingFee: 24000,
+              estimatedFinalTotal: 205800
+            },
+            {
+              serviceTier: "KINETIX_SAMEDAY",
+              serviceName: "Kinetix Same Day",
+              estimatedDeliveryTime: "4-6 hours",
+              distanceKm: 7.42,
+              isAvailable: true,
+              unavailableReason: null,
+              baseShippingFee: 17000,
+              estimatedFinalTotal: 198800
+            },
+            {
+              serviceTier: "KINETIX_REGULAR",
+              serviceName: "Kinetix Regular",
+              estimatedDeliveryTime: "1-2 days",
+              distanceKm: 7.42,
+              isAvailable: true,
+              unavailableReason: null,
+              baseShippingFee: 12000,
+              estimatedFinalTotal: 193800
+            },
+            {
+              serviceTier: "KINETIX_CARGO",
+              serviceName: "Kinetix Cargo",
+              estimatedDeliveryTime: "2-4 days",
+              distanceKm: 7.42,
+              isAvailable: false,
+              unavailableReason: "Cargo is reserved for packages >= 10kg",
+              baseShippingFee: null,
+              estimatedFinalTotal: null
+            }
+          ]
+        },
+        source: restSource("order", "Application/Services/OrderService.cs", 235, 381)
+      },
+      {
+        status: 400,
+        when: "rest.order.quote.case.addressRequired",
+        json: {
+          error: "RECIPIENT_REQUIRED",
+          field: "shippingAddress",
+          message: "shippingAddress is required: a parcel needs an address and a person to hand it to"
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 54, 55)
+      },
+      {
+        status: 400,
+        when: "rest.order.quote.case.tooLong",
+        json: {
+          error: "FIELD_TOO_LONG",
+          field: "shippingAddress",
+          maxLength: 500,
+          message: "shippingAddress is longer than the 500 characters an order can record"
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 56, 62)
+      },
+      {
+        status: 400,
+        when: "rest.order.quote.case.tierUnknown",
+        json: {
+          error: "SHIPPING_TIER_UNKNOWN",
+          message: "'KINETIX_EXPRESS' is not a service tier the courier service offers.",
+          requestedTier: "KINETIX_EXPRESS",
+          availableTiers: ["KINETIX_INSTANT", "KINETIX_SAMEDAY", "KINETIX_REGULAR"]
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 142, 148)
+      },
+      {
+        status: 404,
+        when: "rest.order.quote.case.notInCatalog",
+        json: {
+          error: "PRODUCT_NOT_IN_CATALOG",
+          productId: "GULA-AREN-500",
+          message: "catalog has no product 'GULA-AREN-500', so there is no price to charge for it"
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 186, 187)
+      },
+      {
+        status: 409,
+        when: "rest.order.quote.case.merchantNotTrading",
+        json: {
+          error: "MERCHANT_NOT_TRADING",
+          message: `identity does not permit merchant ${merchant} to sell, so this cart cannot be bought now`
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 173, 174)
+      },
+      {
+        status: 422,
+        when: "rest.order.quote.case.cartEmpty",
+        json: {
+          error: "CART_EMPTY",
+          message: "this cart has no items, so there is nothing to check out"
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 165, 166)
+      },
+      {
+        status: 422,
+        when: "rest.order.quote.case.twoMerchants",
+        json: {
+          error: "CART_SPANS_TWO_MERCHANTS",
+          merchantCount: 2,
+          message:
+            "this cart holds items from 2 merchants, and an order belongs to one; check out each merchant's items separately"
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 180, 185)
+      },
+      {
+        status: 422,
+        when: "rest.order.quote.case.pricingRefused",
+        json: {
+          error: "PRICING_REFUSED",
+          reason: "the lines of this cart add up to more than an amount of money can carry",
+          message:
+            "this order cannot be priced as it stands, so it was not placed. Nothing has been charged or reserved."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 77, 83)
+      },
+      {
+        status: 422,
+        when: "rest.order.quote.case.ownProduct",
+        json: {
+          error: "OWN_PRODUCT_NOT_PURCHASABLE",
+          productId: "KOPI-ARABIKA-250",
+          message:
+            "this cart holds a product you sell yourself, and a seller cannot buy its own product. Remove it from the cart and check out again."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 90, 96)
+      },
+      {
+        status: 422,
+        when: "rest.order.quote.case.lineQuantityOutOfRange",
+        json: {
+          error: "CART_LINE_QUANTITY_OUT_OF_RANGE",
+          productId: "KOPI-ARABIKA-250",
+          quantity: 0,
+          minQuantity: 1,
+          maxQuantity: 999,
+          message:
+            "the cart would hold 0 of 'KOPI-ARABIKA-250', and a line holds 1 to 999. Change the quantity in the cart and check out again."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 97, 105)
+      },
+      {
+        status: 422,
+        when: "rest.order.quote.case.noMerchant",
+        json: {
+          error: "PRODUCT_HAS_NO_MERCHANT",
+          productId: "GULA-AREN-500",
+          message: "catalog names no merchant for 'GULA-AREN-500', so there is nobody to pay or to ship from"
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 167, 172)
+      },
+      {
+        status: 422,
+        when: "rest.order.quote.case.noUsablePrice",
+        json: {
+          error: "PRODUCT_HAS_NO_USABLE_PRICE",
+          productId: "GULA-AREN-500",
+          message: "catalog states no chargeable price for 'GULA-AREN-500': the product carries no price"
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 188, 193)
+      },
+      {
+        status: 422,
+        when: "rest.order.quote.case.weightUnknown",
+        json: {
+          error: "PRODUCT_WEIGHT_UNKNOWN",
+          productIds: ["GULA-AREN-500"],
+          message:
+            "a product in this cart has no weight, so its shipping cannot be priced and this order was not placed. Nothing has been charged or reserved. The merchant has to set the product's weight."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 200, 207)
+      },
+      {
+        status: 422,
+        when: "rest.order.quote.case.storeNotOnMap",
+        json: {
+          error: "MERCHANT_STORE_NOT_ON_MAP",
+          message:
+            "the merchant's store address has no point on the map, so the distance to you cannot be measured and this order was not placed. Nothing has been charged or reserved."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 208, 214)
+      },
+      {
+        status: 422,
+        when: "rest.order.quote.case.addressNotPlaced",
+        json: {
+          error: "SHIPPING_ADDRESS_NOT_PLACED",
+          reason: "AMBIGUOUS",
+          message:
+            "Your shipping address matches more than one place; add the area or postal code. This order was not placed, and nothing has been charged or reserved."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 215, 221)
+      },
+      {
+        status: 422,
+        when: "rest.order.quote.case.tierNotEstablished",
+        json: {
+          error: "SHIPPING_TIER_NOT_ESTABLISHED",
+          message:
+            "'KINETIX_INSTANT' could not be confirmed for this order, so it was not placed. Nothing has been charged or reserved. Choose one of the tiers listed, or leave the tier out to take the cheapest available.",
+          requestedTier: "KINETIX_INSTANT",
+          availableTiers: ["KINETIX_SAMEDAY", "KINETIX_REGULAR"],
+          rateCardReason: "Distance exceeds 15km limit"
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 132, 141)
+      },
+      {
+        status: 422,
+        when: "rest.order.quote.case.notServiceable",
+        json: {
+          error: "SHIPPING_NOT_SERVICEABLE",
+          reasons: [
+            "KINETIX_INSTANT: Distance exceeds 15km limit",
+            "KINETIX_SAMEDAY: Distance exceeds 30km limit",
+            "KINETIX_REGULAR: Distance exceeds 500km limit",
+            "KINETIX_CARGO: Cargo is reserved for packages >= 10kg"
+          ],
+          message:
+            "no courier service can carry this parcel to this address, so this order was not placed. Nothing has been charged or reserved."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 234, 240)
+      },
+      {
+        status: 502,
+        when: "rest.order.quote.case.quoteMalformed",
+        json: {
+          error: "SHIPPING_QUOTE_MALFORMED",
+          message:
+            "shipping could not be quoted for this order — the courier service answered with something this service cannot read — so this order was not placed. Nothing has been charged or reserved. This is a fault on our side and it has been logged; trying again is unlikely to help."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 124, 131)
+      },
+      {
+        status: 502,
+        when: "rest.order.quote.case.feeContradicted",
+        json: {
+          error: "SHIPPING_FEE_CONTRADICTED",
+          message:
+            "the shipping fee could not be confirmed against the courier quote, so this order was not placed. Nothing has been charged or reserved."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 149, 154)
+      },
+      {
+        status: 502,
+        when: "rest.order.quote.case.amountsUnchargeable",
+        json: {
+          error: "ORDER_AMOUNTS_UNCHARGEABLE",
+          message:
+            "the amounts on this order do not add up to something that can be charged, so it was not placed. Nothing has been charged or reserved. This is a fault on our side and it has been logged; trying again is unlikely to help."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 155, 162)
+      },
+      {
+        status: 503,
+        when: "rest.order.quote.case.cartUnavailable",
+        json: {
+          error: "CART_UNAVAILABLE",
+          message:
+            "your cart cannot be read right now, so this order was not placed. Nothing has been charged or reserved — please try again shortly."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 106, 111)
+      },
+      {
+        status: 503,
+        when: "rest.order.quote.case.catalogUnavailable",
+        json: {
+          error: "CATALOG_UNAVAILABLE",
+          productId: "KOPI-ARABIKA-250",
+          message: "catalog did not answer for 'KOPI-ARABIKA-250', so its price cannot be established"
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 194, 199)
+      },
+      {
+        status: 503,
+        when: "rest.order.quote.case.standingUnknown",
+        json: {
+          error: "IDENTITY_UNAVAILABLE",
+          message:
+            `identity did not answer whether merchant ${merchant} may sell. Nothing has been charged or reserved; try again shortly.`
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 175, 179)
+      },
+      {
+        status: 503,
+        when: "rest.order.quote.case.storeAddressUnavailable",
+        json: {
+          error: "IDENTITY_UNAVAILABLE",
+          message:
+            "the merchant's store address cannot be looked up right now, so this order was not placed. Nothing has been charged or reserved — please try again shortly."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 228, 233)
+      },
+      {
+        status: 503,
+        when: "rest.order.quote.case.addressLookupUnavailable",
+        json: {
+          error: "ADDRESS_LOOKUP_UNAVAILABLE",
+          message:
+            "your address cannot be looked up right now, so this order was not placed. Nothing has been charged or reserved — please try again shortly."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 222, 227)
+      },
+      {
+        status: 503,
+        when: "rest.order.quote.case.shippingUnavailable",
+        json: {
+          error: "SHIPPING_UNAVAILABLE",
+          message:
+            "shipping cannot be quoted right now, so this order was not placed. Nothing has been charged or reserved — please try again shortly."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 118, 123)
+      },
+      {
+        status: 503,
+        when: "rest.order.quote.case.pricingUnavailable",
+        json: {
+          error: "PRICING_UNAVAILABLE",
+          message:
+            "prices cannot be confirmed right now, so this order was not placed. Nothing has been charged or reserved — please try again shortly."
+        },
+        source: restSource("order", "Controllers/OrderController.cs", 112, 117)
+      }
+    ],
+    source: restSource("order", "Controllers/OrderController.cs", 40, 45)
   },
   {
     id: "order.checkout",
@@ -834,14 +1236,14 @@ export const orderEndpoints: readonly RestEndpoint[] = [
         when: "rest.order.checkout.case.placed",
         headers: [`Location: /api/v1/orders/${orderId}`],
         json: placedOrder,
-        source: restSource("order", "Application/Services/OrderService.cs", 226, 231)
+        source: restSource("order", "Application/Services/OrderService.cs", 227, 232)
       },
       {
         status: 201,
         when: "rest.order.checkout.case.replayed",
         headers: [`Location: /api/v1/orders/${orderId}`],
         json: fulfillingOrder,
-        source: restSource("order", "Application/Services/OrderService.cs", 246, 278)
+        source: restSource("order", "Application/Services/OrderService.cs", 395, 427)
       },
       {
         status: 400,
@@ -851,7 +1253,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           field: "recipientPhone",
           message: "recipientPhone is required: a parcel needs an address and a person to hand it to"
         },
-        source: restSource("order", "Controllers/OrderController.cs", 41, 42)
+        source: restSource("order", "Controllers/OrderController.cs", 54, 55)
       },
       {
         status: 400,
@@ -862,7 +1264,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           maxLength: 500,
           message: "shippingAddress is longer than the 500 characters an order can record"
         },
-        source: restSource("order", "Controllers/OrderController.cs", 43, 49)
+        source: restSource("order", "Controllers/OrderController.cs", 56, 62)
       },
       {
         status: 400,
@@ -873,7 +1275,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           requestedTier: "KINETIX_EXPRESS",
           availableTiers: ["KINETIX_INSTANT", "KINETIX_SAMEDAY", "KINETIX_REGULAR"]
         },
-        source: restSource("order", "Controllers/OrderController.cs", 129, 135)
+        source: restSource("order", "Controllers/OrderController.cs", 142, 148)
       },
       {
         status: 404,
@@ -883,7 +1285,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           productId: "GULA-AREN-500",
           message: "catalog has no product 'GULA-AREN-500', so there is no price to charge for it"
         },
-        source: restSource("order", "Controllers/OrderController.cs", 173, 174)
+        source: restSource("order", "Controllers/OrderController.cs", 186, 187)
       },
       {
         status: 409,
@@ -894,7 +1296,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "the checkout this Idempotency-Key started has not finished yet. Repeat the same request with the same key shortly to learn how it ended."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 57, 63)
+        source: restSource("order", "Controllers/OrderController.cs", 70, 76)
       },
       {
         status: 409,
@@ -903,7 +1305,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           error: "MERCHANT_NOT_TRADING",
           message: `identity does not permit merchant ${merchant} to sell, so this cart cannot be bought now`
         },
-        source: restSource("order", "Controllers/OrderController.cs", 160, 161)
+        source: restSource("order", "Controllers/OrderController.cs", 173, 174)
       },
       {
         status: 409,
@@ -917,7 +1319,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "this checkout was refused, so it was not placed. Everything it had reserved or charged has been given back."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 261, 267)
+        source: restSource("order", "Controllers/OrderController.cs", 274, 280)
       },
       {
         status: 409,
@@ -930,7 +1332,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "this checkout was refused, so it was not placed. Some of what it had reserved or charged is still being given back; that is retried automatically, and staff are alerted if it cannot be."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 231, 267)
+        source: restSource("order", "Controllers/OrderController.cs", 244, 280)
       },
       {
         status: 409,
@@ -945,7 +1347,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "the checkout this Idempotency-Key started was not placed. Everything it had reserved or charged has been given back. A new attempt needs a new Idempotency-Key."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 238, 248)
+        source: restSource("order", "Controllers/OrderController.cs", 251, 261)
       },
       {
         status: 422,
@@ -954,7 +1356,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           error: "CART_EMPTY",
           message: "this cart has no items, so there is nothing to check out"
         },
-        source: restSource("order", "Controllers/OrderController.cs", 152, 153)
+        source: restSource("order", "Controllers/OrderController.cs", 165, 166)
       },
       {
         status: 422,
@@ -965,7 +1367,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "this cart holds items from 2 merchants, and an order belongs to one; check out each merchant's items separately"
         },
-        source: restSource("order", "Controllers/OrderController.cs", 167, 172)
+        source: restSource("order", "Controllers/OrderController.cs", 180, 185)
       },
       {
         status: 422,
@@ -976,7 +1378,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "this Idempotency-Key was already used for a checkout with a different request. Send a new key for a new checkout, or repeat the original request exactly."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 50, 56)
+        source: restSource("order", "Controllers/OrderController.cs", 63, 69)
       },
       {
         status: 422,
@@ -987,7 +1389,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "this order cannot be priced as it stands, so it was not placed. Nothing has been charged or reserved."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 64, 70)
+        source: restSource("order", "Controllers/OrderController.cs", 77, 83)
       },
       {
         status: 422,
@@ -997,7 +1399,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "this order comes to nothing, and an amount of zero cannot be charged or held, so it was not placed. Nothing has been charged or reserved."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 71, 76)
+        source: restSource("order", "Controllers/OrderController.cs", 84, 89)
       },
       {
         status: 422,
@@ -1008,7 +1410,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "this cart holds a product you sell yourself, and a seller cannot buy its own product. Remove it from the cart and check out again."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 77, 83)
+        source: restSource("order", "Controllers/OrderController.cs", 90, 96)
       },
       {
         status: 422,
@@ -1022,7 +1424,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "the cart would hold 0 of 'KOPI-ARABIKA-250', and a line holds 1 to 999. Change the quantity in the cart and check out again."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 84, 92)
+        source: restSource("order", "Controllers/OrderController.cs", 97, 105)
       },
       {
         status: 422,
@@ -1032,7 +1434,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           productId: "GULA-AREN-500",
           message: "catalog names no merchant for 'GULA-AREN-500', so there is nobody to pay or to ship from"
         },
-        source: restSource("order", "Controllers/OrderController.cs", 154, 159)
+        source: restSource("order", "Controllers/OrderController.cs", 167, 172)
       },
       {
         status: 422,
@@ -1042,7 +1444,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           productId: "GULA-AREN-500",
           message: "catalog states no chargeable price for 'GULA-AREN-500': the product carries no price"
         },
-        source: restSource("order", "Controllers/OrderController.cs", 175, 180)
+        source: restSource("order", "Controllers/OrderController.cs", 188, 193)
       },
       {
         status: 422,
@@ -1053,7 +1455,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "a product in this cart has no weight, so its shipping cannot be priced and this order was not placed. Nothing has been charged or reserved. The merchant has to set the product's weight."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 187, 194)
+        source: restSource("order", "Controllers/OrderController.cs", 200, 207)
       },
       {
         status: 422,
@@ -1063,7 +1465,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "the merchant's store address has no point on the map, so the distance to you cannot be measured and this order was not placed. Nothing has been charged or reserved."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 195, 201)
+        source: restSource("order", "Controllers/OrderController.cs", 208, 214)
       },
       {
         status: 422,
@@ -1074,7 +1476,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "Your shipping address matches more than one place; add the area or postal code. This order was not placed, and nothing has been charged or reserved."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 202, 208)
+        source: restSource("order", "Controllers/OrderController.cs", 215, 221)
       },
       {
         status: 422,
@@ -1087,7 +1489,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           availableTiers: ["KINETIX_SAMEDAY", "KINETIX_REGULAR"],
           rateCardReason: "Distance exceeds 15km limit"
         },
-        source: restSource("order", "Controllers/OrderController.cs", 119, 128)
+        source: restSource("order", "Controllers/OrderController.cs", 132, 141)
       },
       {
         status: 422,
@@ -1103,7 +1505,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "no courier service can carry this parcel to this address, so this order was not placed. Nothing has been charged or reserved."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 221, 227)
+        source: restSource("order", "Controllers/OrderController.cs", 234, 240)
       },
       {
         status: 502,
@@ -1113,7 +1515,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "shipping could not be quoted for this order — the courier service answered with something this service cannot read — so this order was not placed. Nothing has been charged or reserved. This is a fault on our side and it has been logged; trying again is unlikely to help."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 111, 118)
+        source: restSource("order", "Controllers/OrderController.cs", 124, 131)
       },
       {
         status: 502,
@@ -1123,7 +1525,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "the shipping fee could not be confirmed against the courier quote, so this order was not placed. Nothing has been charged or reserved."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 136, 141)
+        source: restSource("order", "Controllers/OrderController.cs", 149, 154)
       },
       {
         status: 502,
@@ -1133,7 +1535,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "the amounts on this order do not add up to something that can be charged, so it was not placed. Nothing has been charged or reserved. This is a fault on our side and it has been logged; trying again is unlikely to help."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 142, 149)
+        source: restSource("order", "Controllers/OrderController.cs", 155, 162)
       },
       {
         status: 503,
@@ -1143,7 +1545,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "your cart cannot be read right now, so this order was not placed. Nothing has been charged or reserved — please try again shortly."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 93, 98)
+        source: restSource("order", "Controllers/OrderController.cs", 106, 111)
       },
       {
         status: 503,
@@ -1153,7 +1555,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           productId: "KOPI-ARABIKA-250",
           message: "catalog did not answer for 'KOPI-ARABIKA-250', so its price cannot be established"
         },
-        source: restSource("order", "Controllers/OrderController.cs", 181, 186)
+        source: restSource("order", "Controllers/OrderController.cs", 194, 199)
       },
       {
         status: 503,
@@ -1163,7 +1565,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             `identity did not answer whether merchant ${merchant} may sell. Nothing has been charged or reserved; try again shortly.`
         },
-        source: restSource("order", "Controllers/OrderController.cs", 162, 166)
+        source: restSource("order", "Controllers/OrderController.cs", 175, 179)
       },
       {
         status: 503,
@@ -1173,7 +1575,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "the merchant's store address cannot be looked up right now, so this order was not placed. Nothing has been charged or reserved — please try again shortly."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 215, 220)
+        source: restSource("order", "Controllers/OrderController.cs", 228, 233)
       },
       {
         status: 503,
@@ -1183,7 +1585,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "your address cannot be looked up right now, so this order was not placed. Nothing has been charged or reserved — please try again shortly."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 209, 214)
+        source: restSource("order", "Controllers/OrderController.cs", 222, 227)
       },
       {
         status: 503,
@@ -1193,7 +1595,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "shipping cannot be quoted right now, so this order was not placed. Nothing has been charged or reserved — please try again shortly."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 105, 110)
+        source: restSource("order", "Controllers/OrderController.cs", 118, 123)
       },
       {
         status: 503,
@@ -1203,7 +1605,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "prices cannot be confirmed right now, so this order was not placed. Nothing has been charged or reserved — please try again shortly."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 99, 104)
+        source: restSource("order", "Controllers/OrderController.cs", 112, 117)
       },
       {
         status: 503,
@@ -1216,10 +1618,10 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           message:
             "a service this checkout depends on did not answer, so it was not placed. Everything it had reserved or charged has been given back. Try again shortly with a new Idempotency-Key."
         },
-        source: restSource("order", "Controllers/OrderController.cs", 250, 259)
+        source: restSource("order", "Controllers/OrderController.cs", 263, 272)
       }
     ],
-    source: restSource("order", "Controllers/OrderController.cs", 30, 40)
+    source: restSource("order", "Controllers/OrderController.cs", 30, 38)
   },
   {
     id: "order.listMyOrders",
@@ -1267,14 +1669,14 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           pageSize: 10,
           totalCount: 1
         },
-        source: restSource("order", "Application/Services/OrderService.cs", 621, 650)
+        source: restSource("order", "Application/Services/OrderService.cs", 829, 858)
       },
       {
         status: 400,
         when: "rest.order.listMyOrders.case.invalid",
         contentType: "application/problem+json",
         json: queryInvalid("page", "two"),
-        source: restSource("order", "Controllers/OrderController.cs", 293, 298)
+        source: restSource("order", "Controllers/OrderController.cs", 306, 311)
       },
       {
         status: 400,
@@ -1284,7 +1686,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           maxPage: 10000,
           message: "page is from 1 to 10000"
         },
-        source: restSource("order", "Controllers/OrderController.cs", 303, 309)
+        source: restSource("order", "Controllers/OrderController.cs", 316, 322)
       },
       {
         status: 400,
@@ -1294,7 +1696,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           maxPageSize: 100,
           message: "pageSize is from 1 to 100"
         },
-        source: restSource("order", "Controllers/OrderController.cs", 311, 317)
+        source: restSource("order", "Controllers/OrderController.cs", 324, 330)
       },
       {
         status: 400,
@@ -1304,10 +1706,10 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           allowedStatuses: allStatuses,
           message: "'SENT' is not an order status"
         },
-        source: restSource("order", "Controllers/OrderController.cs", 319, 330)
+        source: restSource("order", "Controllers/OrderController.cs", 332, 343)
       }
     ],
-    source: restSource("order", "Controllers/OrderController.cs", 293, 342)
+    source: restSource("order", "Controllers/OrderController.cs", 306, 355)
   },
   {
     id: "order.searchOrders",
@@ -1543,7 +1945,7 @@ export const orderEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.order.getOrder.case.found",
         json: deliveredOrder,
-        source: restSource("order", "Application/Services/OrderService.cs", 609, 619)
+        source: restSource("order", "Application/Services/OrderService.cs", 800, 810)
       },
       {
         status: 404,
@@ -1552,10 +1954,10 @@ export const orderEndpoints: readonly RestEndpoint[] = [
           error: "ORDER_NOT_FOUND",
           message: `Order '${orderId}' not found`
         },
-        source: restSource("order", "Controllers/OrderController.cs", 369, 371)
+        source: restSource("order", "Controllers/OrderController.cs", 382, 384)
       }
     ],
-    source: restSource("order", "Controllers/OrderController.cs", 344, 374)
+    source: restSource("order", "Controllers/OrderController.cs", 357, 387)
   },
   {
     id: "order.completeOrder",

@@ -1,7 +1,7 @@
 ---
 title: catalog
 description: Produk, kategori, dan harganya — service yang ditanya semua service lain tentang apa sebuah produk, siapa penjualnya, dan berapa harganya, dan satu-satunya yang memutuskan seorang seller boleh mendaftarkannya.
-sourceHash: "c30335d93bcc"
+sourceHash: "305e8e8f6799"
 ---
 
 import ServiceCalls from "../../../../components/ServiceCalls.astro";
@@ -17,7 +17,7 @@ terus terang ketika warehouse tidak bisa menjawab.
 Tabel di halaman ini dibangkitkan dari data terverifikasi yang sama dengan
 [peta sistem](/id/architecture/system-map/), pada commit yang ditautkan dari setiap baris. Teksnya dicek
 terhadap catalog
-[v1.2.3](https://github.com/WildanFrananda/kinetix-catalog-service/tree/ab557c90cb3230221c5a504def11fa7df26a6f7a),
+[v1.2.7](https://github.com/WildanFrananda/kinetix-catalog-service/tree/ff5a8c4ed341d29cf9a1a3eb86cc1682d8a60fa6),
 versi yang berjalan di production.
 
 ## Sekilas
@@ -100,13 +100,17 @@ karena setiap produk di dalamnya adalah pertanyaan ke warehouse. Daftar produk d
 dengan id sebagai penentu ketika waktunya sama, sehingga berpindah halaman tidak pernah mengulang atau
 melewatkan produk.
 
-## Stok adalah jawaban warehouse
+## Stok dan nama merchant datang dari pemiliknya
 
-catalog menampilkan stok tetapi tidak menyimpannya. Daftar produk bertanya ke warehouse sekali per merchant di
-halaman itu, dan ketika warehouse tidak bisa menjawab, stoknya
-[dilaporkan sebagai tidak diketahui](https://github.com/WildanFrananda/kinetix-catalog-service/blob/ab557c90cb3230221c5a504def11fa7df26a6f7a/core/application/services/product_service.py#L44-L61)
+catalog menampilkan stok dan nama toko setiap merchant, tetapi tidak menyimpan keduanya. Daftar produk
+bertanya ke warehouse sekali per merchant di halaman itu, dan ketika warehouse tidak bisa menjawab, stoknya
+[dilaporkan sebagai tidak diketahui](https://github.com/WildanFrananda/kinetix-catalog-service/blob/ff5a8c4ed341d29cf9a1a3eb86cc1682d8a60fa6/core/application/services/product_service.py#L63-L75)
 — bukan nol, yang akan memberi tahu pembeli bahwa barangnya habis hanya karena sebuah dependency lambat. Stok
-sebuah produk adalah salah satu dari tiga jawaban: tersedia, habis, atau tidak diketahui.
+sebuah produk adalah salah satu dari tiga jawaban: tersedia, habis, atau tidak diketahui. Untuk
+`merchant_store_name`, catalog bertanya ke identity sekali per merchant berbeda di halaman itu (atau pada
+produk yang dibaca), lalu
+[mengembalikan `null` alih-alih menggagalkan pembacaan](https://github.com/WildanFrananda/kinetix-catalog-service/blob/ff5a8c4ed341d29cf9a1a3eb86cc1682d8a60fa6/core/application/services/product_service.py#L170-L192)
+ketika identity tidak bisa menjawab.
 
 ## Kategori
 

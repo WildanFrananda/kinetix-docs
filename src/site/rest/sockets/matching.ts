@@ -10,6 +10,7 @@ const photoSha256 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 const photoUrl = `https://storage.wildanfrananda.my.id/kinetix-delivery-proof/orders/4812/${photoSha256}.jpg`;
 const orderNumber = "ORD-2026-4812";
 const orderUuid = "019a0000-0000-7000-8000-000000000101";
+const courierPrincipalId = "11111111-1111-4111-8111-111111111117";
 
 const assignedOrder = {
   id: 4812,
@@ -17,7 +18,7 @@ const assignedOrder = {
   awbNumber: "KX-4812",
   status: "assigned",
   merchantPrincipalId: "merch-01",
-  driverId: 17,
+  courierPrincipalId,
   weightKg: 2,
   pickup: { latitude: -6.1754, longitude: 106.8272 },
   dropoff: { latitude: -6.2297, longitude: 106.8295 },
@@ -84,44 +85,44 @@ export const matchingSockets: readonly RestSocket[] = [
         status: 401,
         json: edgeError("SESSION_REQUIRED", "Sign in first."),
         when: "rest.matching.driverSocket.case.sessionRequired",
-        source: restSource("edge", "src/http/event_socket.tl", 608, 612)
+        source: restSource("edge", "src/http/event_socket.tl", 730, 734)
       },
       {
         status: 401,
         json: edgeError("SESSION_ENDED", "The session has ended. Sign in again."),
         when: "rest.matching.driverSocket.case.sessionEnded",
-        source: restSource("edge", "src/http/event_socket.tl", 534, 538)
+        source: restSource("edge", "src/http/event_socket.tl", 628, 632)
       },
       {
         status: 426,
         headers: ["Upgrade: websocket"],
         json: edgeError("WEBSOCKET_REQUIRED", "This path takes a WebSocket upgrade only."),
         when: "rest.matching.driverSocket.case.websocketRequired",
-        source: restSource("edge", "src/http/event_socket.tl", 602, 606)
+        source: restSource("edge", "src/http/event_socket.tl", 724, 728)
       },
       {
         status: 429,
         json: edgeError("TOO_MANY_REQUESTS", "Too many requests. Try again after Retry-After."),
         when: "rest.matching.driverSocket.case.throttled",
-        source: restSource("edge", "src/http/event_socket.tl", 528, 532)
+        source: restSource("edge", "src/http/event_socket.tl", 622, 626)
       },
       {
         status: 502,
         json: edgeError("IDENTITY_FAILED", "identity answered in a way the edge does not understand, so nothing was decided."),
         when: "rest.matching.driverSocket.case.identityFailed",
-        source: restSource("edge", "src/http/event_socket.tl", 540, 559)
+        source: restSource("edge", "src/http/event_socket.tl", 634, 653)
       },
       {
         status: 503,
         json: edgeError("IDENTITY_UNAVAILABLE", "identity could not be reached, so nothing was decided. Try again later."),
         when: "rest.matching.driverSocket.case.identityUnavailable",
-        source: restSource("edge", "src/http/event_socket.tl", 521, 526)
+        source: restSource("edge", "src/http/event_socket.tl", 615, 620)
       },
       {
         status: 503,
         json: edgeError("API_UNAVAILABLE", "The API could not be reached, and it is not known whether the request took effect. Read the current state first."),
         when: "rest.matching.driverSocket.case.apiUnavailable",
-        source: restSource("edge", "src/http/event_socket.tl", 450, 454)
+        source: restSource("edge", "src/http/event_socket.tl", 536, 541)
       }
     ],
     source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 38, 75)
@@ -151,44 +152,44 @@ export const matchingSockets: readonly RestSocket[] = [
         status: 401,
         json: edgeError("SESSION_REQUIRED", "Sign in first."),
         when: "rest.matching.merchantSocket.case.sessionRequired",
-        source: restSource("edge", "src/http/event_socket.tl", 584, 588)
+        source: restSource("edge", "src/http/event_socket.tl", 706, 710)
       },
       {
         status: 401,
         json: edgeError("SESSION_ENDED", "The session has ended. Sign in again."),
         when: "rest.matching.merchantSocket.case.sessionEnded",
-        source: restSource("edge", "src/http/event_socket.tl", 584, 588)
+        source: restSource("edge", "src/http/event_socket.tl", 706, 710)
       },
       {
         status: 403,
         json: edgeError("CSRF_REFUSED", "This request did not come from the application's own page, so nothing was done."),
         when: "rest.matching.merchantSocket.case.csrfRefused",
-        source: restSource("edge", "src/http/event_socket.tl", 572, 576)
+        source: restSource("edge", "src/http/event_socket.tl", 690, 694)
       },
       {
         status: 403,
         json: edgeError("ROLE_REFUSED", "This account cannot use this application."),
         when: "rest.matching.merchantSocket.case.roleRefused",
-        source: restSource("edge", "src/http/event_socket.tl", 584, 588)
+        source: restSource("edge", "src/http/event_socket.tl", 706, 710)
       },
       {
         status: 426,
         headers: ["Upgrade: websocket"],
         json: edgeError("WEBSOCKET_REQUIRED", "This path takes a WebSocket upgrade only."),
         when: "rest.matching.merchantSocket.case.websocketRequired",
-        source: restSource("edge", "src/http/event_socket.tl", 566, 570)
+        source: restSource("edge", "src/http/event_socket.tl", 684, 688)
       },
       {
         status: 503,
         json: edgeError("SESSION_STORE_UNAVAILABLE", "The session store could not be reached, so nothing was checked. Try again later."),
         when: "rest.matching.merchantSocket.case.storeUnavailable",
-        source: restSource("edge", "src/http/event_socket.tl", 578, 582)
+        source: restSource("edge", "src/http/event_socket.tl", 700, 704)
       },
       {
         status: 503,
         json: edgeError("IDENTITY_UNAVAILABLE", "identity could not be reached, so nothing was decided. Try again later."),
         when: "rest.matching.merchantSocket.case.identityUnavailable",
-        source: restSource("edge", "src/http/event_socket.tl", 584, 588)
+        source: restSource("edge", "src/http/event_socket.tl", 706, 710)
       }
     ],
     source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 77, 98)
@@ -211,47 +212,47 @@ export const matchingSockets: readonly RestSocket[] = [
       {
         status: 101,
         when: "rest.edge.buyerSocket.case.upgraded",
-        source: restSource("edge", "src/http/event_socket.tl", 456, 466)
+        source: restSource("edge", "src/http/event_socket.tl", 543, 554)
       },
       {
         status: 401,
         json: edgeError("SESSION_REQUIRED", "Sign in first."),
         when: "rest.edge.buyerSocket.case.sessionRequired",
-        source: restSource("edge", "src/http/event_socket.tl", 608, 612)
+        source: restSource("edge", "src/http/event_socket.tl", 730, 734)
       },
       {
         status: 401,
         json: edgeError("SESSION_ENDED", "The session has ended. Sign in again."),
         when: "rest.edge.buyerSocket.case.sessionEnded",
-        source: restSource("edge", "src/http/event_socket.tl", 534, 538)
+        source: restSource("edge", "src/http/event_socket.tl", 628, 632)
       },
       {
         status: 426,
         headers: ["Upgrade: websocket"],
         json: edgeError("WEBSOCKET_REQUIRED", "This path takes a WebSocket upgrade only."),
         when: "rest.edge.buyerSocket.case.websocketRequired",
-        source: restSource("edge", "src/http/event_socket.tl", 602, 606)
+        source: restSource("edge", "src/http/event_socket.tl", 724, 728)
       },
       {
         status: 429,
         json: edgeError("TOO_MANY_REQUESTS", "Too many requests. Try again after Retry-After."),
         when: "rest.edge.buyerSocket.case.throttled",
-        source: restSource("edge", "src/http/event_socket.tl", 528, 532)
+        source: restSource("edge", "src/http/event_socket.tl", 622, 626)
       },
       {
         status: 502,
         json: edgeError("IDENTITY_FAILED", "identity answered in a way the edge does not understand, so nothing was decided."),
         when: "rest.edge.buyerSocket.case.identityFailed",
-        source: restSource("edge", "src/http/event_socket.tl", 540, 559)
+        source: restSource("edge", "src/http/event_socket.tl", 634, 653)
       },
       {
         status: 503,
         json: edgeError("IDENTITY_UNAVAILABLE", "identity could not be reached, so nothing was decided. Try again later."),
         when: "rest.edge.buyerSocket.case.identityUnavailable",
-        source: restSource("edge", "src/http/event_socket.tl", 521, 526)
+        source: restSource("edge", "src/http/event_socket.tl", 615, 620)
       }
     ],
-    source: restSource("edge", "src/http/event_socket.tl", 601, 630)
+    source: restSource("edge", "src/http/event_socket.tl", 723, 756)
   }
 ];
 
@@ -295,10 +296,10 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           data: { serverTime: "2026-11-16T02:40:01Z" }
         },
         when: "rest.matching.driverSocket.heartbeat.reply.alive",
-        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 244, 246)
+        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 248, 250)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 244, 246)
+    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 248, 250)
   },
   {
     id: `${driverSocket}.status`,
@@ -322,13 +323,13 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           data: { status: "online" }
         },
         when: "rest.matching.driverSocket.status.reply.changed",
-        source: restSource("matching", "lib/kinetix_matching/tracking/driver_state.ex", 221, 247)
+        source: restSource("matching", "lib/kinetix_matching/tracking/driver_state.ex", 245, 271)
       },
       {
         status: "error",
         frame: commandError("req-duty-1", "INVALID_STATUS", "invalid_status", "Duty status is invalid"),
         when: "rest.matching.driverSocket.status.reply.invalidStatus",
-        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 293, 313)
+        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 297, 317)
       },
       {
         status: "error",
@@ -339,10 +340,10 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Busy duty status requires an active assigned job"
         ),
         when: "rest.matching.driverSocket.status.reply.noActiveJob",
-        source: restSource("matching", "lib/kinetix_matching/tracking/driver_state.ex", 235, 237)
+        source: restSource("matching", "lib/kinetix_matching/tracking/driver_state.ex", 259, 261)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 293, 313)
+    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 297, 317)
   },
   {
     id: `${driverSocket}.ping`,
@@ -372,7 +373,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           data: { accepted: true }
         },
         when: "rest.matching.driverSocket.ping.reply.accepted",
-        source: restSource("matching", "lib/kinetix_matching/tracking/driver_state.ex", 359, 375)
+        source: restSource("matching", "lib/kinetix_matching/tracking/driver_state.ex", 383, 399)
       },
       {
         status: "error",
@@ -395,10 +396,10 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           true
         ),
         when: "rest.matching.driverSocket.ping.reply.rateLimited",
-        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 405, 408)
+        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 409, 412)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 252, 267)
+    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 256, 271)
   },
   {
     id: `${driverSocket}.pingBatch`,
@@ -432,7 +433,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           }
         },
         when: "rest.matching.driverSocket.pingBatch.reply.read",
-        source: restSource("matching", "lib/kinetix_matching/tracking/offline_history.ex", 35, 55)
+        source: restSource("matching", "lib/kinetix_matching/tracking/offline_history.ex", 36, 57)
       },
       {
         status: "error",
@@ -443,7 +444,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Invalid offline ping batch payload"
         ),
         when: "rest.matching.driverSocket.pingBatch.reply.invalidBatch",
-        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 289, 291)
+        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 293, 295)
       },
       {
         status: "error",
@@ -454,7 +455,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Ping batch exceeds maximum allowed size"
         ),
         when: "rest.matching.driverSocket.pingBatch.reply.batchTooLarge",
-        source: restSource("matching", "lib/kinetix_matching/tracking/offline_history.ex", 32, 33)
+        source: restSource("matching", "lib/kinetix_matching/tracking/offline_history.ex", 32, 34)
       },
       {
         status: "error",
@@ -466,7 +467,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           true
         ),
         when: "rest.matching.driverSocket.pingBatch.reply.rateLimited",
-        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 410, 413)
+        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 414, 417)
       },
       {
         status: "error",
@@ -478,10 +479,10 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           true
         ),
         when: "rest.matching.driverSocket.pingBatch.reply.unavailable",
-        source: restSource("matching", "lib/kinetix_matching/tracking/offline_history.ex", 101, 120)
+        source: restSource("matching", "lib/kinetix_matching/tracking/offline_history.ex", 103, 127)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 269, 291)
+    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 273, 295)
   },
   {
     id: `${driverSocket}.pickup`,
@@ -505,7 +506,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           data: { order: pickedUpOrder }
         },
         when: "rest.matching.driverSocket.pickup.reply.pickedUp",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 318, 327)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 345, 356)
       },
       {
         status: "error",
@@ -516,13 +517,13 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "orderId must be a positive integer"
         ),
         when: "rest.matching.driverSocket.pickup.reply.invalidOrderId",
-        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 375, 378)
+        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 379, 382)
       },
       {
         status: "error",
         frame: commandError("req-pickup-1", "NOT_FOUND", "not_found", "Requested resource was not found"),
         when: "rest.matching.driverSocket.pickup.reply.notFound",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 618, 627)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 657, 666)
       },
       {
         status: "error",
@@ -533,7 +534,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Action not permitted for this principal"
         ),
         when: "rest.matching.driverSocket.pickup.reply.forbidden",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 630, 631)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 669, 673)
       },
       {
         status: "error",
@@ -544,10 +545,10 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Order cannot transition from its current state"
         ),
         when: "rest.matching.driverSocket.pickup.reply.invalidTransition",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 635, 658)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 677, 700)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 315, 333)
+    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 319, 337)
   },
   {
     id: `${driverSocket}.podUpload`,
@@ -580,7 +581,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           }
         },
         when: "rest.matching.driverSocket.podUpload.reply.address",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 289, 305)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 314, 333)
       },
       {
         status: "error",
@@ -591,7 +592,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "orderId must be a positive integer"
         ),
         when: "rest.matching.driverSocket.podUpload.reply.invalidOrderId",
-        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 375, 378)
+        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 379, 382)
       },
       {
         status: "error",
@@ -608,7 +609,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
         status: "error",
         frame: commandError("req-pod-1", "NOT_FOUND", "not_found", "Requested resource was not found"),
         when: "rest.matching.driverSocket.podUpload.reply.notFound",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 166, 172)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 187, 193)
       },
       {
         status: "error",
@@ -619,7 +620,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Action not permitted for this principal"
         ),
         when: "rest.matching.driverSocket.podUpload.reply.forbidden",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 630, 631)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 669, 673)
       },
       {
         status: "error",
@@ -630,10 +631,10 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Order cannot transition from its current state"
         ),
         when: "rest.matching.driverSocket.podUpload.reply.invalidTransition",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 351, 352)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 380, 381)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 335, 351)
+    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 339, 355)
   },
   {
     id: `${driverSocket}.delivered`,
@@ -661,7 +662,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           data: { order: deliveredOrder }
         },
         when: "rest.matching.driverSocket.delivered.reply.delivered",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 392, 405)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 424, 437)
       },
       {
         status: "error",
@@ -672,13 +673,13 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "orderId must be a positive integer"
         ),
         when: "rest.matching.driverSocket.delivered.reply.invalidOrderId",
-        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 375, 378)
+        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 379, 382)
       },
       {
         status: "error",
         frame: commandError("req-deliv-1", "NOT_FOUND", "not_found", "Requested resource was not found"),
         when: "rest.matching.driverSocket.delivered.reply.notFound",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 166, 172)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 187, 193)
       },
       {
         status: "error",
@@ -689,7 +690,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Action not permitted for this principal"
         ),
         when: "rest.matching.driverSocket.delivered.reply.forbidden",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 630, 631)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 669, 673)
       },
       {
         status: "error",
@@ -700,7 +701,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Order cannot transition from its current state"
         ),
         when: "rest.matching.driverSocket.delivered.reply.invalidTransition",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 407, 407)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 439, 439)
       },
       {
         status: "error",
@@ -712,7 +713,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
         status: "error",
         frame: commandError("req-deliv-1", "INVALID_PROOF", "invalid_proof", "Proof of delivery is invalid"),
         when: "rest.matching.driverSocket.delivered.reply.invalidProof",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 455, 489)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 487, 521)
       },
       {
         status: "error",
@@ -724,10 +725,10 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           true
         ),
         when: "rest.matching.driverSocket.delivered.reply.proofUnverifiable",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 480, 489)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 512, 521)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 353, 373)
+    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 357, 377)
   },
   {
     id: `${driverSocket}.orderAssigned`,
@@ -800,7 +801,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
             awbNumber: "KX-4812",
             status: "pending",
             merchantPrincipalId: "merch-01",
-            driverId: null,
+            courierPrincipalId: null,
             weightKg: 2,
             pickup: { latitude: -6.1754, longitude: 106.8272 },
             dropoff: { latitude: -6.2297, longitude: 106.8295 },
@@ -838,10 +839,10 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           data: { serverTime: "2026-11-16T03:14:30Z" }
         },
         when: "rest.matching.merchantSocket.heartbeat.reply.alive",
-        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 244, 246)
+        source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 248, 250)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 244, 246)
+    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 248, 250)
   },
   {
     id: `${merchantSocket}.orderUpdated`,
@@ -884,10 +885,10 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           data: {}
         },
         when: "rest.edge.buyerSocket.heartbeat.reply.alive",
-        source: restSource("edge", "src/http/event_socket.tl", 419, 422)
+        source: restSource("edge", "src/http/event_socket.tl", 481, 484)
       }
     ],
-    source: restSource("edge", "src/http/event_socket.tl", 419, 422)
+    source: restSource("edge", "src/http/event_socket.tl", 481, 484)
   },
   {
     id: `${buyerSocket}.subscribe`,
@@ -913,7 +914,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           data: { subscribed: true, orderId: orderUuid, orderNumber }
         },
         when: "rest.edge.buyerSocket.subscribe.reply.subscribed",
-        source: restSource("edge", "src/http/event_socket.tl", 289, 305)
+        source: restSource("edge", "src/http/event_socket.tl", 304, 320)
       },
       {
         status: "error",
@@ -924,7 +925,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "A valid orderId is required."
         ),
         when: "rest.edge.buyerSocket.subscribe.reply.invalidOrderId",
-        source: restSource("edge", "src/http/event_socket.tl", 263, 280)
+        source: restSource("edge", "src/http/event_socket.tl", 278, 295)
       },
       {
         status: "error",
@@ -935,7 +936,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "You are not authorized to perform this action."
         ),
         when: "rest.edge.buyerSocket.subscribe.reply.forbidden",
-        source: restSource("edge", "src/http/event_socket.tl", 240, 242)
+        source: restSource("edge", "src/http/event_socket.tl", 255, 257)
       },
       {
         status: "error",
@@ -946,7 +947,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "The requested order was not found."
         ),
         when: "rest.edge.buyerSocket.subscribe.reply.notFound",
-        source: restSource("edge", "src/http/event_socket.tl", 243, 260)
+        source: restSource("edge", "src/http/event_socket.tl", 258, 275)
       },
       {
         status: "error",
@@ -958,10 +959,10 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           true
         ),
         when: "rest.edge.buyerSocket.subscribe.reply.unavailable",
-        source: restSource("edge", "src/http/event_socket.tl", 237, 297)
+        source: restSource("edge", "src/http/event_socket.tl", 252, 312)
       }
     ],
-    source: restSource("edge", "src/http/event_socket.tl", 266, 305)
+    source: restSource("edge", "src/http/event_socket.tl", 281, 320)
   },
   {
     id: `${buyerSocket}.unsubscribe`,
@@ -987,7 +988,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           data: { unsubscribed: true, orderId: orderUuid }
         },
         when: "rest.edge.buyerSocket.unsubscribe.reply.unsubscribed",
-        source: restSource("edge", "src/http/event_socket.tl", 315, 329)
+        source: restSource("edge", "src/http/event_socket.tl", 330, 344)
       },
       {
         status: "error",
@@ -998,10 +999,10 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "A valid orderId is required."
         ),
         when: "rest.edge.buyerSocket.unsubscribe.reply.invalidOrderId",
-        source: restSource("edge", "src/http/event_socket.tl", 309, 313)
+        source: restSource("edge", "src/http/event_socket.tl", 324, 328)
       }
     ],
-    source: restSource("edge", "src/http/event_socket.tl", 307, 329)
+    source: restSource("edge", "src/http/event_socket.tl", 322, 344)
   },
   {
     id: `${buyerSocket}.locationUpdated`,
@@ -1016,7 +1017,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
       sequence: null,
       occurredAt: "2026-11-16T03:20:00Z",
       data: {
-        driverId: 17,
+        courierPrincipalId,
         latitude: -6.1781,
         longitude: 106.8235,
         bearingDeg: 87.5,
@@ -1025,6 +1026,32 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
       }
     },
     replies: [],
-    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 385, 401)
+    source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 388, 405)
+  },
+  {
+    id: `${buyerSocket}.orderStatusUpdated`,
+    socket: buyerSocket,
+    direction: "receive",
+    summary: "rest.edge.buyerSocket.orderStatusUpdated.summary",
+    frame: {
+      event: "order.status.updated",
+      eventId: "019a0000-0000-7000-8000-000000000011",
+      schemaVersion: 1,
+      orderId: orderNumber,
+      sequence: 1,
+      occurredAt: "2026-11-16T03:15:02Z",
+      data: {
+        orderNumber,
+        awbNumber: "KX-4812",
+        status: "assigned",
+        milestone: "COURIER_ASSIGNED",
+        courierPrincipalId,
+        assignedAt: "2026-11-16T03:15:02.187430Z",
+        deliveredAt: null,
+        eventSequence: 1
+      }
+    },
+    replies: [],
+    source: restSource("matching", "lib/kinetix_matching/dispatch/events.ex", 43, 87)
   }
 ];

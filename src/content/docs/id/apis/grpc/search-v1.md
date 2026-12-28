@@ -1,30 +1,30 @@
 ---
 title: "search.v1"
-description: "Paket gRPC search.v1 di kinetix-contracts 1.16.0: service, message, dan enum-nya."
+description: "Paket gRPC search.v1 di kinetix-contracts 1.17.0: service, message, dan enum-nya."
 editUrl: false
-sourceHash: "9094cb128615"
+sourceHash: "557405b99e0a"
 ---
 
 <div class="grpc-reference">
 
-Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contracts/v/1.16.0) kinetix-contracts: [`search/v1/search.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
+Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contracts/v/1.17.0) kinetix-contracts: [`search/v1/search.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
 
 ## Service
 
 ### SearchService
 
-[`search/v1/search.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto#L8)
+[`search/v1/search.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L8)
 
 | RPC | Request → response | Dilayani oleh | Dipanggil oleh |
 | --- | --- | --- | --- |
-| [`SearchProducts`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto#L9) | [`SearchProductsRequest`](#searchproductsrequest) → [`SearchProductsResponse`](#searchproductsresponse) | [search](/id/services/search/) | — |
-| [`SuggestProducts`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto#L10) | [`SuggestProductsRequest`](#suggestproductsrequest) → [`SuggestProductsResponse`](#suggestproductsresponse) | [search](/id/services/search/) | — |
+| [`SearchProducts`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L9) | [`SearchProductsRequest`](#searchproductsrequest) → [`SearchProductsResponse`](#searchproductsresponse) | [search](/id/services/search/) | — |
+| [`SuggestProducts`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L10) | [`SuggestProductsRequest`](#suggestproductsrequest) → [`SuggestProductsResponse`](#suggestproductsresponse) | [search](/id/services/search/) | — |
 
 ## Message
 
 ### Page
 
-[`search/v1/search.proto:20`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto#L20)
+[`search/v1/search.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L21)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### IndexFreshness
 
-[`search/v1/search.proto:25`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto#L25)
+[`search/v1/search.proto:26`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L26)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ProductHit
 
-[`search/v1/search.proto:31`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto#L31)
+[`search/v1/search.proto:32`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L32)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -55,10 +55,12 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 | `categories` | 6 | `repeated string` |
 | `updated_at` | 7 | `google.protobuf.Timestamp` |
 | `score` | 8 | `double` |
+| `image_url` | 9 | `string` |
+| `merchant_store_name` | 10 | `string` |
 
 ### FacetValue
 
-[`search/v1/search.proto:42`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto#L42)
+[`search/v1/search.proto:45`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L45)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -67,7 +69,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### Facet
 
-[`search/v1/search.proto:47`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto#L47)
+[`search/v1/search.proto:50`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L50)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -76,7 +78,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### SearchProductsRequest
 
-[`search/v1/search.proto:52`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto#L52)
+[`search/v1/search.proto:55`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L55)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -88,7 +90,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### SearchProductsResponse
 
-[`search/v1/search.proto:60`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto#L60)
+[`search/v1/search.proto:63`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L63)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -99,7 +101,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### SuggestProductsRequest
 
-[`search/v1/search.proto:67`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto#L67)
+[`search/v1/search.proto:70`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L70)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -108,7 +110,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### SuggestProductsResponse
 
-[`search/v1/search.proto:72`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto#L72)
+[`search/v1/search.proto:75`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L75)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -118,7 +120,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### RankingProfile
 
-[`search/v1/search.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/search/v1/search.proto#L13)
+[`search/v1/search.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L13)
 
 | Nama | Nomor |
 | --- | --- |
@@ -126,5 +128,6 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 | `RANKING_PROFILE_RELEVANCE` | 1 |
 | `RANKING_PROFILE_NEWEST` | 2 |
 | `RANKING_PROFILE_PRICE_ASC` | 3 |
+| `RANKING_PROFILE_PRICE_DESC` | 4 |
 
 </div>

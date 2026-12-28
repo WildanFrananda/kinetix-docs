@@ -5,6 +5,10 @@ import { restSource } from "../rest_source";
 
 const traceId: string = "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b";
 
+const courierOne: string = "11111111-1111-4111-8111-111111111117";
+const courierTwo: string = "22222222-2222-4222-8222-222222222221";
+const courierThree: string = "33333333-3333-4333-8333-333333333309";
+
 const photoSha256: string = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
 const pendingJob: JsonValue = {
@@ -14,7 +18,7 @@ const pendingJob: JsonValue = {
   status: "pending",
   merchant_principal_id: "27f2d4c2-9519-4e8a-9857-355a0c066349",
   weight_kg: 2,
-  driver_id: null,
+  courier_principal_id: null,
   pickup: { latitude: -6.1754, longitude: 106.8272 },
   dropoff: { latitude: -6.2297, longitude: 106.8295 },
   assigned_at: null,
@@ -29,7 +33,7 @@ const assignedJob: JsonValue = {
   status: "assigned",
   merchant_principal_id: "27f2d4c2-9519-4e8a-9857-355a0c066349",
   weight_kg: 2,
-  driver_id: 17,
+  courier_principal_id: courierOne,
   pickup: { latitude: -6.1754, longitude: 106.8272 },
   dropoff: { latitude: -6.2297, longitude: 106.8295 },
   assigned_at: "2026-10-22T03:15:02.187430Z",
@@ -44,7 +48,7 @@ const deliveredJob: JsonValue = {
   status: "delivered",
   merchant_principal_id: "74183bec-5cd4-4e1b-ad14-11975e537dd6",
   weight_kg: 1,
-  driver_id: 21,
+  courier_principal_id: courierTwo,
   pickup: { latitude: -6.1862, longitude: 106.834 },
   dropoff: { latitude: -6.2615, longitude: 106.781 },
   assigned_at: "2026-10-22T02:31:40.551208Z",
@@ -53,7 +57,9 @@ const deliveredJob: JsonValue = {
 };
 
 const busyCourier: JsonValue = {
-  id: 17,
+  courier_principal_id: courierOne,
+  vehicle_plate: "B 1234 KJT",
+  capacity_kg: 20,
   status: "busy",
   coordinates: { latitude: -6.1801, longitude: 106.8295 },
   speed_kmh: 24.5,
@@ -63,7 +69,9 @@ const busyCourier: JsonValue = {
 };
 
 const idleCourier: JsonValue = {
-  id: 21,
+  courier_principal_id: courierTwo,
+  vehicle_plate: "B 5678 KJT",
+  capacity_kg: 15,
   status: "online",
   coordinates: { latitude: -6.1689, longitude: 106.8203 },
   speed_kmh: null,
@@ -73,7 +81,9 @@ const idleCourier: JsonValue = {
 };
 
 const unplacedCourier: JsonValue = {
-  id: 9,
+  courier_principal_id: courierThree,
+  vehicle_plate: "B 9012 KJT",
+  capacity_kg: 10,
   status: "offline",
   coordinates: null,
   speed_kmh: null,
@@ -90,7 +100,7 @@ export const matchingAnswers: readonly RestCase[] = [
       errors: { detail: "Bad Request" },
       traceId
     },
-    source: restSource("matching", "lib/kinetix_matching_web/endpoint.ex", 35, 38)
+    source: restSource("matching", "lib/kinetix_matching_web/endpoint.ex", 16, 19)
   },
   {
     status: 401,
@@ -132,7 +142,7 @@ export const matchingAnswers: readonly RestCase[] = [
       errors: { detail: "Request Entity Too Large" },
       traceId
     },
-    source: restSource("matching", "lib/kinetix_matching_web/endpoint.ex", 35, 38)
+    source: restSource("matching", "lib/kinetix_matching_web/endpoint.ex", 16, 19)
   },
   {
     status: 500,
@@ -184,14 +194,14 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         when: "rest.matching.driverMe.case.found",
         json: {
           data: {
-            id: 17,
+            courier_principal_id: courierOne,
             vehicle_plate: "B 1234 KJT",
             capacity_kg: 20,
             status: "offline",
             active: true
           }
         },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_profile_controller.ex", 44, 53)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_profile_controller.ex", 53, 62)
       },
       {
         status: 403,
@@ -200,7 +210,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
           error: "pending_approval",
           message: "this vehicle is filed and waiting for an administrator to approve the account"
         },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_profile_controller.ex", 19, 25)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_profile_controller.ex", 20, 26)
       },
       {
         status: 404,
@@ -209,10 +219,19 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
           error: "no_driver_record",
           message: "this account has no vehicle in this fleet yet"
         },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_profile_controller.ex", 27, 33)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_profile_controller.ex", 28, 34)
+      },
+      {
+        status: 503,
+        when: "rest.matching.driverMe.case.identityUnavailable",
+        json: {
+          error: "identity_unavailable",
+          message: "identity service could not be reached to verify courier standing"
+        },
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_profile_controller.ex", 36, 42)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_profile_controller.ex", 11, 35)
+    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_profile_controller.ex", 12, 44)
   },
   {
     id: "matching.listDrivers",
@@ -235,7 +254,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         json: {
           data: [busyCourier, idleCourier, unplacedCourier]
         },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 41, 51)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 42, 54)
       }
     ],
     source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 14, 17)
@@ -283,7 +302,9 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         json: {
           data: [
             {
-              id: 17,
+              courier_principal_id: courierOne,
+              vehicle_plate: "B 1234 KJT",
+              capacity_kg: 20,
               status: "busy",
               coordinates: { latitude: -6.1801, longitude: 106.8295 },
               speed_kmh: 24.5,
@@ -293,7 +314,9 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
               distance_km: 0.581
             },
             {
-              id: 21,
+              courier_principal_id: courierTwo,
+              vehicle_plate: "B 5678 KJT",
+              capacity_kg: 15,
               status: "online",
               coordinates: { latitude: -6.1689, longitude: 106.8203 },
               speed_kmh: null,
@@ -304,16 +327,16 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
             }
           ]
         },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 53, 55)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 56, 58)
       },
       {
         status: 400,
         when: "rest.matching.nearbyDrivers.case.invalidQuery",
         json: { error: "invalid_nearby_query" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 67, 92)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 72, 97)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 29, 39)
+    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 30, 40)
   },
   {
     id: "matching.getDriver",
@@ -331,7 +354,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         {
           name: "id",
           in: "path",
-          type: "integer",
+          type: "string",
           required: true,
           rule: "rest.matching.getDriver.field.id"
         }
@@ -342,22 +365,22 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.matching.getDriver.case.found",
         json: { data: busyCourier },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 41, 51)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 42, 54)
       },
       {
         status: 400,
         when: "rest.matching.getDriver.case.invalidId",
         json: { error: "invalid_id" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 25, 25)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 26, 26)
       },
       {
         status: 404,
         when: "rest.matching.getDriver.case.notTracked",
         json: { error: "not_found" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 24, 24)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 25, 25)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 19, 27)
+    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_controller.ex", 19, 28)
   },
   {
     id: "matching.listDispatches",
@@ -403,25 +426,25 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
           data: [assignedJob, deliveredJob],
           next_cursor: 4812
         },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 198, 212)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 219, 233)
       },
       {
         status: 400,
         when: "rest.matching.listDispatches.case.invalidStatus",
         json: { error: "invalid_status" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 137, 147)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 140, 150)
       },
       {
         status: 400,
         when: "rest.matching.listDispatches.case.invalidLimit",
         json: { error: "invalid_limit" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 149, 157)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 152, 160)
       },
       {
         status: 400,
         when: "rest.matching.listDispatches.case.invalidCursor",
         json: { error: "invalid_cursor" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 159, 167)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 162, 170)
       }
     ],
     source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 14, 24)
@@ -490,7 +513,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
             status: "delivered",
             merchant_principal_id: "74183bec-5cd4-4e1b-ad14-11975e537dd6",
             weight_kg: 1,
-            driver_id: 21,
+            courier_principal_id: courierTwo,
             pickup: { latitude: -6.1862, longitude: 106.834 },
             dropoff: { latitude: -6.2615, longitude: 106.781 },
             assigned_at: "2026-10-22T02:31:40.551208Z",
@@ -509,7 +532,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
             }
           }
         },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 125, 135)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 128, 138)
       },
       {
         status: 400,
@@ -547,15 +570,15 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
           rule: "rest.matching.assignDispatch.field.id"
         },
         {
-          name: "driver_id",
+          name: "courier_principal_id",
           in: "body",
-          type: "integer",
+          type: "string",
           required: true,
-          rule: "rest.matching.assignDispatch.field.driverId"
+          rule: "rest.matching.assignDispatch.field.courierPrincipalId"
         }
       ],
       json: {
-        driver_id: 17
+        courier_principal_id: courierOne
       }
     },
     cases: [
@@ -563,52 +586,58 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.matching.assignDispatch.case.assigned",
         json: { data: assignedJob },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 257, 270)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 284, 297)
       },
       {
         status: 400,
-        when: "rest.matching.assignDispatch.case.driverIdRequired",
-        json: { error: "driver_id_required" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 76, 76)
+        when: "rest.matching.assignDispatch.case.courierPrincipalIdRequired",
+        json: { error: "courier_principal_id_required" },
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 79, 79)
       },
       {
         status: 400,
         when: "rest.matching.assignDispatch.case.invalidId",
         json: { error: "invalid_id" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 72, 72)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 75, 75)
       },
       {
         status: 404,
         when: "rest.matching.assignDispatch.case.notFound",
         json: { error: "not_found" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 67, 67)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 69, 69)
       },
       {
         status: 404,
         when: "rest.matching.assignDispatch.case.driverNotFound",
         json: { error: "driver_not_found" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 68, 68)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 70, 70)
       },
       {
         status: 409,
         when: "rest.matching.assignDispatch.case.alreadyAssigned",
         json: { error: "already_assigned" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 69, 69)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 71, 71)
       },
       {
         status: 409,
         when: "rest.matching.assignDispatch.case.driverNotTracked",
         json: { error: "driver_not_tracked" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 70, 70)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 72, 72)
       },
       {
         status: 409,
         when: "rest.matching.assignDispatch.case.driverUnavailable",
         json: { error: "driver_unavailable" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 71, 71)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 73, 73)
+      },
+      {
+        status: 503,
+        when: "rest.matching.assignDispatch.case.identityUnavailable",
+        json: { error: "identity_unavailable" },
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 74, 74)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 59, 76)
+    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 61, 79)
   },
   {
     id: "matching.unassignDispatch",
@@ -637,34 +666,34 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.matching.unassignDispatch.case.unassigned",
         json: { data: pendingJob },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 272, 284)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 299, 312)
       },
       {
         status: 400,
         when: "rest.matching.unassignDispatch.case.invalidId",
         json: { error: "invalid_id" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 90, 90)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 93, 93)
       },
       {
         status: 404,
         when: "rest.matching.unassignDispatch.case.notFound",
         json: { error: "not_found" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 87, 87)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 90, 90)
       },
       {
         status: 409,
         when: "rest.matching.unassignDispatch.case.notAssigned",
         json: { error: "not_assigned" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 88, 88)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 91, 91)
       },
       {
         status: 409,
         when: "rest.matching.unassignDispatch.case.invalidTransition",
         json: { error: "invalid_transition" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 89, 89)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 92, 92)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 78, 92)
+    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 81, 95)
   },
   {
     id: "matching.cancelDispatch",
@@ -700,7 +729,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
             status: "cancelled",
             merchant_principal_id: null,
             weight_kg: 5,
-            driver_id: null,
+            courier_principal_id: null,
             pickup: { latitude: -6.2006, longitude: 106.7862 },
             dropoff: { latitude: -6.2441, longitude: 106.8007 },
             assigned_at: null,
@@ -708,34 +737,34 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
             inserted_at: "2026-09-08T04:20:15.003871Z"
           }
         },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 338, 348)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 367, 377)
       },
       {
         status: 400,
         when: "rest.matching.cancelDispatch.case.invalidId",
         json: { error: "invalid_id" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 103, 103)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 106, 106)
       },
       {
         status: 404,
         when: "rest.matching.cancelDispatch.case.notFound",
         json: { error: "not_found" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 100, 100)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 103, 103)
       },
       {
         status: 409,
         when: "rest.matching.cancelDispatch.case.boundToOrder",
         json: { error: "bound_to_order" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 102, 102)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 105, 105)
       },
       {
         status: 409,
         when: "rest.matching.cancelDispatch.case.invalidTransition",
         json: { error: "invalid_transition" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 101, 101)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 104, 104)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 94, 105)
+    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 97, 108)
   },
   {
     id: "matching.driverDispatches",
@@ -753,7 +782,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         {
           name: "driver_id",
           in: "path",
-          type: "integer",
+          type: "string",
           required: true,
           rule: "rest.matching.driverDispatches.field.driverId"
         }
@@ -764,16 +793,16 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.matching.driverDispatches.case.listed",
         json: { data: [assignedJob] },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 235, 241)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 259, 268)
       },
       {
         status: 400,
         when: "rest.matching.driverDispatches.case.invalidId",
         json: { error: "invalid_id" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 54, 55)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 56, 57)
       }
     ],
-    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 48, 57)
+    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 48, 59)
   },
   {
     id: "matching.uploadProofPhoto",

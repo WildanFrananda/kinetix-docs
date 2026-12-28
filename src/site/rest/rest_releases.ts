@@ -9,23 +9,23 @@ export const restReleases: Readonly<Record<RestService, RestRelease>> = {
   },
   edge: {
     repository: "kinetix-edge-service",
-    tag: "v1.4.0",
-    commit: "8c0fa9447c9d9fea964540ed1f8d032a3341b702"
+    tag: "v1.9.2",
+    commit: "7f00fdafa6a49df9c088690e8a6b4eccfb486baf"
   },
   identity: {
     repository: "kinetix-identity-service",
-    tag: "v1.7.1",
-    commit: "14a5d4291f2e4987e2ef774f68dc3888c509617c"
+    tag: "v1.9.0",
+    commit: "91839fd8b8309b645f210395ab4fba7097cd6f26"
   },
   catalog: {
     repository: "kinetix-catalog-service",
-    tag: "v1.2.3",
-    commit: "ab557c90cb3230221c5a504def11fa7df26a6f7a"
+    tag: "v1.2.7",
+    commit: "ff5a8c4ed341d29cf9a1a3eb86cc1682d8a60fa6"
   },
   search: {
     repository: "kinetix-search-service",
-    tag: "v1.2.2",
-    commit: "ba054100e0e91fd9640842c0035b514d923f674e"
+    tag: "v1.3.0",
+    commit: "17b844c1f7e653ccba0008b72bb35b9dc2eea10f"
   },
   pricing: {
     repository: "kinetix-pricing-service",
@@ -34,13 +34,13 @@ export const restReleases: Readonly<Record<RestService, RestRelease>> = {
   },
   order: {
     repository: "kinetix-order-service",
-    tag: "v1.6.0",
-    commit: "a0167a3ec43e857e85401924b4bee486e596d4fd"
+    tag: "v1.7.0",
+    commit: "9f128ceb2a585b2afc8128e38db0e7a422eed6fe"
   },
   review: {
     repository: "kinetix-review-service",
-    tag: "v1.4.0",
-    commit: "e3ca897c68947dd7ba4a47f04355e5e91da9afa8"
+    tag: "v1.5.0",
+    commit: "0daa89793145ed5dbe1ab869adc42688ab9799dd"
   },
   warehouse: {
     repository: "kinetix-warehouse-service",
@@ -49,13 +49,13 @@ export const restReleases: Readonly<Record<RestService, RestRelease>> = {
   },
   matching: {
     repository: "kinetix-matching-service",
-    tag: "v1.6.0",
-    commit: "c09bc12e39aa22a5d4bb1b17c65011323a897562"
+    tag: "v1.9.0",
+    commit: "e98db33e9a36505f5064c314733b4772c252abf1"
   },
   payment: {
     repository: "kinetix-payment-service",
-    tag: "v1.3.4",
-    commit: "c7140975d3c259424b44e0bebf18ac16d4dc3c04"
+    tag: "v1.4.0",
+    commit: "8e5ce2f717fcabe2558b3d2c85abcd8b084d9383"
   },
   notary: {
     repository: "kinetix-notary-service",
@@ -64,8 +64,8 @@ export const restReleases: Readonly<Record<RestService, RestRelease>> = {
   },
   notification: {
     repository: "kinetix-notification-service",
-    tag: "v1.3.3",
-    commit: "510a1ecf16006e28913c30d9861c95af3af226b9"
+    tag: "v1.4.0",
+    commit: "7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0"
   },
   communication: {
     repository: "kinetix-communication-service",

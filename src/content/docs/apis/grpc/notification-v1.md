@@ -1,32 +1,32 @@
 ---
 title: "notification.v1"
-description: "The notification.v1 gRPC package in kinetix-contracts 1.16.0: its services, messages and enums."
+description: "The notification.v1 gRPC package in kinetix-contracts 1.17.0: its services, messages and enums."
 editUrl: false
 ---
 
 <div class="grpc-reference">
 
-Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/v/1.16.0) of kinetix-contracts: [`notification/v1/notification.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
+Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/v/1.17.0) of kinetix-contracts: [`notification/v1/notification.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
 
 ## Services
 
 ### NotificationService
 
-[`notification/v1/notification.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L7)
+[`notification/v1/notification.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L7)
 
 | RPC | Request → response | Served by | Called by |
 | --- | --- | --- | --- |
-| [`Notify`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L8) | [`NotifyRequest`](#notifyrequest) → [`NotifyResponse`](#notifyresponse) | [notification](/services/notification/) | [notary](https://github.com/WildanFrananda/kinetix-notary-service/blob/8446176813c354716d77ca6591038633871bcda5/internal/notification/notifier.go#L75) |
-| [`GetDelivery`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L9) | [`GetDeliveryRequest`](#getdeliveryrequest) → [`GetDeliveryResponse`](#getdeliveryresponse) | [notification](/services/notification/) | — |
-| [`RegisterDevice`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L10) | [`RegisterDeviceRequest`](#registerdevicerequest) → [`RegisterDeviceResponse`](#registerdeviceresponse) | [notification](/services/notification/) | — |
-| [`ForgetDevice`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L11) | [`ForgetDeviceRequest`](#forgetdevicerequest) → [`ForgetDeviceResponse`](#forgetdeviceresponse) | [notification](/services/notification/) | — |
-| [`SendCallWakeup`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L12) | [`SendCallWakeupRequest`](#sendcallwakeuprequest) → [`SendCallWakeupResponse`](#sendcallwakeupresponse) | [notification](/services/notification/) | [communication](https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/grpc/GrpcCallWakeupNotifier.cpp#L47) |
+| [`Notify`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L8) | [`NotifyRequest`](#notifyrequest) → [`NotifyResponse`](#notifyresponse) | [notification](/services/notification/) | [notary](https://github.com/WildanFrananda/kinetix-notary-service/blob/8446176813c354716d77ca6591038633871bcda5/internal/notification/notifier.go#L75) |
+| [`GetDelivery`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L9) | [`GetDeliveryRequest`](#getdeliveryrequest) → [`GetDeliveryResponse`](#getdeliveryresponse) | [notification](/services/notification/) | — |
+| [`RegisterDevice`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L10) | [`RegisterDeviceRequest`](#registerdevicerequest) → [`RegisterDeviceResponse`](#registerdeviceresponse) | [notification](/services/notification/) | — |
+| [`ForgetDevice`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L11) | [`ForgetDeviceRequest`](#forgetdevicerequest) → [`ForgetDeviceResponse`](#forgetdeviceresponse) | [notification](/services/notification/) | — |
+| [`SendCallWakeup`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L12) | [`SendCallWakeupRequest`](#sendcallwakeuprequest) → [`SendCallWakeupResponse`](#sendcallwakeupresponse) | [notification](/services/notification/) | [communication](https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/grpc/GrpcCallWakeupNotifier.cpp#L47) |
 
 ## Messages
 
 ### RegisterDeviceRequest
 
-[`notification/v1/notification.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L21)
+[`notification/v1/notification.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L21)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### RegisterDeviceResponse
 
-[`notification/v1/notification.proto:27`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L27)
+[`notification/v1/notification.proto:27`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L27)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ForgetDeviceRequest
 
-[`notification/v1/notification.proto:33`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L33)
+[`notification/v1/notification.proto:33`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L33)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ForgetDeviceResponse
 
-[`notification/v1/notification.proto:37`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L37)
+[`notification/v1/notification.proto:37`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L37)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### NotifyRequest
 
-[`notification/v1/notification.proto:67`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L67)
+[`notification/v1/notification.proto:67`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L67)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### NotifyResponse
 
-[`notification/v1/notification.proto:75`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L75)
+[`notification/v1/notification.proto:75`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L75)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetDeliveryRequest
 
-[`notification/v1/notification.proto:82`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L82)
+[`notification/v1/notification.proto:82`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L82)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -94,7 +94,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### DeliveryAttempt
 
-[`notification/v1/notification.proto:86`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L86)
+[`notification/v1/notification.proto:86`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L86)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetDeliveryResponse
 
-[`notification/v1/notification.proto:94`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L94)
+[`notification/v1/notification.proto:94`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L94)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -118,7 +118,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### SendCallWakeupRequest
 
-[`notification/v1/notification.proto:108`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L108)
+[`notification/v1/notification.proto:108`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L108)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -132,7 +132,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### SendCallWakeupResponse
 
-[`notification/v1/notification.proto:118`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L118)
+[`notification/v1/notification.proto:118`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L118)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### DevicePlatform
 
-[`notification/v1/notification.proto:15`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L15)
+[`notification/v1/notification.proto:15`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L15)
 
 | Name | Number |
 | --- | --- |
@@ -154,7 +154,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### Channel
 
-[`notification/v1/notification.proto:42`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L42)
+[`notification/v1/notification.proto:42`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L42)
 
 | Name | Number |
 | --- | --- |
@@ -164,7 +164,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### DeliveryStatus
 
-[`notification/v1/notification.proto:48`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L48)
+[`notification/v1/notification.proto:48`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L48)
 
 | Name | Number |
 | --- | --- |
@@ -176,7 +176,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### Template
 
-[`notification/v1/notification.proto:56`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L56)
+[`notification/v1/notification.proto:56`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L56)
 
 | Name | Number |
 | --- | --- |
@@ -191,7 +191,7 @@ Generated from release [1.16.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CallWakeupKind
 
-[`notification/v1/notification.proto:102`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/notification/v1/notification.proto#L102)
+[`notification/v1/notification.proto:102`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notification/v1/notification.proto#L102)
 
 | Name | Number |
 | --- | --- |

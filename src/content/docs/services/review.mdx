@@ -14,7 +14,7 @@ delivered it — and review files the review under exactly those.
 
 The tables on this page are generated from the same verified data as the
 [system map](/architecture/system-map/), at the commits linked from each row. The prose is checked
-against review [v1.4.0](https://github.com/WildanFrananda/kinetix-review-service/tree/e3ca897c68947dd7ba4a47f04355e5e91da9afa8),
+against review [v1.5.0](https://github.com/WildanFrananda/kinetix-review-service/tree/0daa89793145ed5dbe1ab869adc42688ab9799dd),
 the version in production.
 
 ## At a glance
@@ -24,9 +24,10 @@ the version in production.
 ## What it serves
 
 Over HTTP, through the gateway,
-[two routes write and three read](https://github.com/WildanFrananda/kinetix-review-service/blob/e3ca897c68947dd7ba4a47f04355e5e91da9afa8/routes/api.php#L16-L25):
-a buyer posts a product review or a courier rating with an access token, and anyone may read a product's
-reviews, a merchant's reviews, or a courier's ratings without one.
+[two routes write and four read](https://github.com/WildanFrananda/kinetix-review-service/blob/0daa89793145ed5dbe1ab869adc42688ab9799dd/routes/api.php#L17-L27):
+a buyer posts a product review or a courier rating with an access token, reads their own submitted reviews for
+a given order (`GET /api/v1/reviews/orders/{orderId}/mine`) with an access token, and anyone may read a
+product's reviews, a merchant's reviews, or a courier's ratings without one.
 
 Over gRPC, review serves one operation: the log of every review written, read page by page by the notary,
 which anchors it on chain. It is served by a second process from the same image, described under
@@ -89,14 +90,19 @@ find out whether order is back.
 
 ## Reading reviews
 
-The three read routes need no token: a shopper reads reviews before deciding to buy. Each answers the
+The three public read routes need no token: a shopper reads reviews before deciding to buy. Each answers the
 average rating, the count, and the newest
-[fifteen reviews a page](https://github.com/WildanFrananda/kinetix-review-service/blob/e3ca897c68947dd7ba4a47f04355e5e91da9afa8/app/Repositories/EloquentProductReviewRepository.php#L22-L27),
+[fifteen reviews a page](https://github.com/WildanFrananda/kinetix-review-service/blob/0daa89793145ed5dbe1ab869adc42688ab9799dd/app/Repositories/EloquentProductReviewRepository.php#L22-L27),
 two written in the same instant kept in one order by their id. A page is
-[a number from 1 to 10,000](https://github.com/WildanFrananda/kinetix-review-service/blob/e3ca897c68947dd7ba4a47f04355e5e91da9afa8/app/Http/Controllers/Controller.php#L12-L24); anything else is `422`.
+[a number from 1 to 10,000](https://github.com/WildanFrananda/kinetix-review-service/blob/0daa89793145ed5dbe1ab869adc42688ab9799dd/app/Http/Controllers/Controller.php#L12-L24); anything else is `422`.
 A review shows its rating, comment, product and time, and
-[never who wrote it or which order it was](https://github.com/WildanFrananda/kinetix-review-service/blob/e3ca897c68947dd7ba4a47f04355e5e91da9afa8/app/Models/ProductReview.php#L25-L28):
+[never who wrote it or which order it was](https://github.com/WildanFrananda/kinetix-review-service/blob/0daa89793145ed5dbe1ab869adc42688ab9799dd/app/Models/ProductReview.php#L25-L28):
 a public page is no place to tell the world what one person bought.
+
+A signed-in buyer can also call
+[`GET /api/v1/reviews/orders/{orderId}/mine`](https://github.com/WildanFrananda/kinetix-review-service/blob/0daa89793145ed5dbe1ab869adc42688ab9799dd/app/Services/OrderReviewStatusService.php#L17-L25)
+to see which product reviews and courier rating they have already submitted for one order, answered directly
+from review's own database scoped to the token's `sub`.
 
 ## The evidence log
 

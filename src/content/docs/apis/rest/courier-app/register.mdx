@@ -1,19 +1,19 @@
 ---
 title: Register as a courier
-description: A courier creates an account and files a vehicle with identity, waits for matching to admit the courier after an admin's approval, and refreshes the session to get the courier role.
+description: A courier creates an account and files a vehicle with identity, waits for an admin's approval so matching admits the courier, and refreshes the session to get the courier role.
 sidebar:
   order: 1
 ---
 
 import RestEndpoint from "../../../../../components/RestEndpoint.astro";
 
-A courier signs up from the courier app in one call to identity, which creates the account, files the vehicle
-with matching and signs the courier in. The account stays a `customer`, and matching does not let the courier
-work, until an admin approves the courier in the [backoffice](/apis/rest/backoffice/courier-applications/). The
-calls, in order: register with identity, ask matching whether the courier may work, and, once approved, refresh
-the session to get the role `courier`. Nothing has to happen before: a new email creates the account, and an
-existing customer account is reused with its own password. An approved courier [signs in](/apis/rest/courier-app/sign-in/)
-from then on.
+A courier signs up from the courier app in one call to identity, which creates the account, records the
+vehicle on the courier application and signs the courier in. The account stays a `customer`, and matching does
+not let the courier work, until an admin approves the courier in the
+[backoffice](/apis/rest/backoffice/courier-applications/). The calls, in order: register with identity, ask
+matching whether the courier may work, and, once approved, refresh the session to get the role `courier`.
+Nothing has to happen before: a new email creates the account, and an existing customer account is reused with
+its own password. An approved courier [signs in](/apis/rest/courier-app/sign-in/) from then on.
 
 ## 1. Register the account and the vehicle
 
@@ -23,10 +23,10 @@ and sends the phone number without spaces, dashes, dots or brackets
 [#L112-L158](https://github.com/WildanFrananda/kinetix-courier-mobile/blob/29a96d33884f3ee9ff2831043e34aee2da235088/lib/viewmodels/register_view_model.dart#L112-L158)).
 It sends `X-Kinetix-Client: courier-app`, so the session is bound to that name and its refreshes must name it
 too, and `X-Firebase-AppCheck`, which identity does not read as production is configured;
-[signing in](/apis/rest/courier-app/sign-in/) says more about both. Keep both tokens and `driverId` from the
-`201`: the tokens are a signed-in session for the next steps, and `driverId` is the courier's id in matching, the
-topic of the [driver socket](/apis/rest/courier-app/deliver/). The courier app stores the three together and
-shows the waiting screen
+[signing in](/apis/rest/courier-app/sign-in/) says more about both. Keep both tokens from the `201`, which
+also echoes the normalized `vehiclePlate` and `capacityKg` stored on the application: the tokens are a
+signed-in session for the next steps, and `user.principalId` identifies the courier across matching. The
+courier app stores the session and shows the waiting screen
 ([session_repository_impl.dart](https://github.com/WildanFrananda/kinetix-courier-mobile/blob/29a96d33884f3ee9ff2831043e34aee2da235088/lib/repositories/session_repository_impl.dart#L197-L250),
 [register_view_model.dart](https://github.com/WildanFrananda/kinetix-courier-mobile/blob/29a96d33884f3ee9ff2831043e34aee2da235088/lib/viewmodels/register_view_model.dart#L70-L86)).
 The answers that carry `accountExists` mean the account exists already; each says what to send again. On a
@@ -54,7 +54,7 @@ When the access token is refused it refreshes once (step 3) and asks again, and 
 ## 3. Refresh after approval
 
 Approval makes the account a `courier` in identity
-([courier_onboarding_usecase.service.ts](https://github.com/WildanFrananda/kinetix-identity-service/blob/14a5d4291f2e4987e2ef774f68dc3888c509617c/src/application/services/courier_onboarding_usecase.service.ts#L76-L87)),
+([courier_onboarding_usecase.service.ts](https://github.com/WildanFrananda/kinetix-identity-service/blob/91839fd8b8309b645f210395ab4fba7097cd6f26/src/application/services/courier_onboarding_usecase.service.ts#L94-L98)),
 but a token keeps the role it was issued with, so the tokens from step 1 still say `customer`. The driver socket
 admits only the roles `courier` and `admin`
 ([event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/c09bc12e39aa22a5d4bb1b17c65011323a897562/lib/kinetix_matching_web/event_socket_plug.ex#L90-L111))

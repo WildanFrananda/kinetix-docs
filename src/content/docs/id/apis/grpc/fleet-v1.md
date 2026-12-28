@@ -1,41 +1,41 @@
 ---
 title: "fleet.v1"
-description: "Paket gRPC fleet.v1 di kinetix-contracts 1.16.0: service, message, dan enum-nya."
+description: "Paket gRPC fleet.v1 di kinetix-contracts 1.17.0: service, message, dan enum-nya."
 editUrl: false
-sourceHash: "d8306c79dc7f"
+sourceHash: "febb05bb563f"
 ---
 
 <div class="grpc-reference">
 
-Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contracts/v/1.16.0) kinetix-contracts: [`fleet/v1/fleet.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto), [`fleet/v1/registry.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/registry.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
+Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contracts/v/1.17.0) kinetix-contracts: [`fleet/v1/fleet.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto), [`fleet/v1/registry.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/registry.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
 
 ## Service
 
 ### CourierTelemetryService
 
-[`fleet/v1/fleet.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L8)
+[`fleet/v1/fleet.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L8)
 
 | RPC | Request → response | Dilayani oleh | Dipanggil oleh |
 | --- | --- | --- | --- |
-| [`DispatchCourier`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L9) | [`DispatchCourierRequest`](#dispatchcourierrequest) → [`DispatchCourierResponse`](#dispatchcourierresponse) | [matching](/id/services/matching/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Fulfillment/CourierDispatcher.cs#L75) |
-| [`StreamDriverLocation`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L10) | `stream` [`DriverLocationPing`](#driverlocationping) → `stream` [`DriverLocationAck`](#driverlocationack) | — | — |
-| [`GetDispatchShadowSnapshot`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L11) | [`GetDispatchShadowSnapshotRequest`](#getdispatchshadowsnapshotrequest) → [`GetDispatchShadowSnapshotResponse`](#getdispatchshadowsnapshotresponse) | — | — |
-| [`GetDispatchCallContext`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L12) | [`GetDispatchCallContextRequest`](#getdispatchcallcontextrequest) → [`GetDispatchCallContextResponse`](#getdispatchcallcontextresponse) | [matching](/id/services/matching/) | [communication](https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/grpc/GrpcOrderCallAuthorizer.cpp#L173) |
+| [`DispatchCourier`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L9) | [`DispatchCourierRequest`](#dispatchcourierrequest) → [`DispatchCourierResponse`](#dispatchcourierresponse) | [matching](/id/services/matching/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Fulfillment/CourierDispatcher.cs#L75) |
+| [`StreamDriverLocation`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L10) | `stream` [`DriverLocationPing`](#driverlocationping) → `stream` [`DriverLocationAck`](#driverlocationack) | — | — |
+| [`GetDispatchShadowSnapshot`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L11) | [`GetDispatchShadowSnapshotRequest`](#getdispatchshadowsnapshotrequest) → [`GetDispatchShadowSnapshotResponse`](#getdispatchshadowsnapshotresponse) | — | — |
+| [`GetDispatchCallContext`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L12) | [`GetDispatchCallContextRequest`](#getdispatchcallcontextrequest) → [`GetDispatchCallContextResponse`](#getdispatchcallcontextresponse) | [matching](/id/services/matching/) | [communication](https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/grpc/GrpcOrderCallAuthorizer.cpp#L173) |
 
 ### FleetRegistryService
 
-[`fleet/v1/registry.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/registry.proto#L7)
+[`fleet/v1/registry.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/registry.proto#L7)
 
 | RPC | Request → response | Dilayani oleh | Dipanggil oleh |
 | --- | --- | --- | --- |
-| [`RegisterDriver`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/registry.proto#L8) | [`RegisterDriverRequest`](#registerdriverrequest) → [`RegisterDriverResponse`](#registerdriverresponse) | — | — |
-| [`ActivateDriver`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/registry.proto#L9) | [`ActivateDriverRequest`](#activatedriverrequest) → [`ActivateDriverResponse`](#activatedriverresponse) | — | — |
+| [`RegisterDriver`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/registry.proto#L8) | [`RegisterDriverRequest`](#registerdriverrequest) → [`RegisterDriverResponse`](#registerdriverresponse) | — | — |
+| [`ActivateDriver`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/registry.proto#L9) | [`ActivateDriverRequest`](#activatedriverrequest) → [`ActivateDriverResponse`](#activatedriverresponse) | — | — |
 
 ## Message
 
 ### DispatchCourierRequest
 
-[`fleet/v1/fleet.proto:15`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L15)
+[`fleet/v1/fleet.proto:15`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L15)
 
 | Field | Nomor | Tipe | Catatan |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### DispatchCourierResponse
 
-[`fleet/v1/fleet.proto:27`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L27)
+[`fleet/v1/fleet.proto:27`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L27)
 
 | Field | Nomor | Tipe | Catatan |
 | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### DriverLocationPing
 
-[`fleet/v1/fleet.proto:39`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L39)
+[`fleet/v1/fleet.proto:39`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L39)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### DriverLocationAck
 
-[`fleet/v1/fleet.proto:48`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L48)
+[`fleet/v1/fleet.proto:48`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L48)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### GetDispatchShadowSnapshotRequest
 
-[`fleet/v1/fleet.proto:54`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L54)
+[`fleet/v1/fleet.proto:54`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L54)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### AnonymizedDispatchOrder
 
-[`fleet/v1/fleet.proto:59`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L59)
+[`fleet/v1/fleet.proto:59`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L59)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### AnonymizedDispatchCourier
 
-[`fleet/v1/fleet.proto:66`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L66)
+[`fleet/v1/fleet.proto:66`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L66)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### GetDispatchShadowSnapshotResponse
 
-[`fleet/v1/fleet.proto:73`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L73)
+[`fleet/v1/fleet.proto:73`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L73)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -133,7 +133,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### GetDispatchCallContextRequest
 
-[`fleet/v1/fleet.proto:90`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L90)
+[`fleet/v1/fleet.proto:90`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L90)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -141,7 +141,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### GetDispatchCallContextResponse
 
-[`fleet/v1/fleet.proto:94`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L94)
+[`fleet/v1/fleet.proto:94`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L94)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### RegisterDriverRequest
 
-[`fleet/v1/registry.proto:12`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/registry.proto#L12)
+[`fleet/v1/registry.proto:12`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/registry.proto#L12)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -164,7 +164,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### RegisterDriverResponse
 
-[`fleet/v1/registry.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/registry.proto#L18)
+[`fleet/v1/registry.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/registry.proto#L18)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -175,7 +175,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ActivateDriverRequest
 
-[`fleet/v1/registry.proto:25`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/registry.proto#L25)
+[`fleet/v1/registry.proto:25`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/registry.proto#L25)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ActivateDriverResponse
 
-[`fleet/v1/registry.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/registry.proto#L29)
+[`fleet/v1/registry.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/registry.proto#L29)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -196,7 +196,7 @@ Dibuat otomatis dari rilis [1.16.0](https://www.npmjs.com/package/kinetix-contra
 
 ### DispatchCallStatus
 
-[`fleet/v1/fleet.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/cf8c783eabc29032adafbfeabcd58c5286e155c0/proto/fleet/v1/fleet.proto#L81)
+[`fleet/v1/fleet.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/fleet/v1/fleet.proto#L81)
 
 | Nama | Nomor |
 | --- | --- |

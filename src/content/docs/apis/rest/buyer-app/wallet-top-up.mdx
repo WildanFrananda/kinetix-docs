@@ -11,7 +11,7 @@ import RestEndpoint from "../../../../../components/RestEndpoint.astro";
 buyer tops the wallet up first. The wallet endpoints accept only a `customer`. The app reads the balance
 (step 1) and the live top-up policy (step 2), then starts a top-up (step 3); the buyer pays outside Kinetix
 (step 4) or cancels the pending top-up to switch amount or method (step 5); Midtrans tells payment (step 6);
-the app reads the top-up's outcome (step 7).
+the app reads the top-up's outcome (step 7) and can list past top-ups (step 8).
 
 ## 1. Read the balance
 
@@ -115,3 +115,11 @@ the buyer pays by. On `SUCCESS` the net `amount` is in the wallet, and the app r
 step 1.
 
 <RestEndpoint id="payment.customerTopUpStatus" />
+
+## 8. Read top-up history
+
+To show recent top-ups on the wallet screen, the app asks for paginated top-up history (newest first, optional
+`status` filter, `Cache-Control: no-store`). Payment instructions are omitted from the list: when a row is
+still `PENDING`, the app fetches its `instructions` using step 7.
+
+<RestEndpoint id="payment.customerTopUps" />
