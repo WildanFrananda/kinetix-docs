@@ -14,7 +14,7 @@ in a contract on Midnight, and the courier's own phone proves a claim about it â
 
 The tables on this page are generated from the same verified data as the
 [system map](/architecture/system-map/), at the commits linked from each row. The prose is checked
-against seal [v1.9.1](https://github.com/WildanFrananda/kinetix-seal-service/tree/653588f8ab8bc77a1e1662df3b35e49e9ecc83cf),
+against seal [v1.14.0](https://github.com/WildanFrananda/kinetix-seal-service/tree/cf84f93cae1af59369cba7f15e208012a53ffc0c),
 the version in production. Every request and answer is in the REST reference: the courier's side in
 [Credentials](/apis/rest/courier-app/credentials/), the staff's in [Predicates](/apis/rest/backoffice/predicates/).
 
@@ -50,9 +50,12 @@ the deliveries, the average rating in hundredths, the days since the first deliv
 issued. A courier with no delivery gets none.
 
 A courier gets
-[one credential a day](https://github.com/WildanFrananda/kinetix-seal-service/blob/653588f8ab8bc77a1e1662df3b35e49e9ecc83cf/src/application/courier_credentials.service.ts#L96-L101).
+[one credential a day](https://github.com/WildanFrananda/kinetix-seal-service/blob/cf84f93cae1af59369cba7f15e208012a53ffc0c/src/application/courier_credentials.service.ts#L112-L118).
 Asking again with the same key returns that day's credential, and asking with another key is refused. The key is
-a public key the phone derives from a secret that never leaves it.
+a public key the phone derives from a secret that never leaves it. A courier who reinstalls the app or clears
+local storage can recover their newest credential and active registry placement through
+[`GET /api/v1/seal/courier-credentials/latest`](https://github.com/WildanFrananda/kinetix-seal-service/blob/cf84f93cae1af59369cba7f15e208012a53ffc0c/src/infrastructure/http/credential_routes.ts#L116-L137)
+without issuing a new credential request.
 
 ## The phone proves, the contract checks
 

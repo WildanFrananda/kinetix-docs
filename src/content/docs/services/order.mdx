@@ -14,7 +14,7 @@ facts are not its own.
 
 The tables on this page are generated from the same verified data as the
 [system map](/architecture/system-map/), at the commits linked from each row. The prose is checked
-against order [v1.7.0](https://github.com/WildanFrananda/kinetix-order-service/tree/9f128ceb2a585b2afc8128e38db0e7a422eed6fe),
+against order [v1.8.0](https://github.com/WildanFrananda/kinetix-order-service/tree/2ac21263836f5c293f785ab5889e893a1770035a),
 the version in production.
 
 ## At a glance
@@ -134,11 +134,11 @@ so a retry cannot pay it twice.
 ## Sending a courier
 
 When warehouse reports an order packed, order
-[records that the order is owed a courier](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Fulfillment/FulfillmentPackedHandler.cs#L62-L81)
+[records that the order is owed a courier](https://github.com/WildanFrananda/kinetix-order-service/blob/2ac21263836f5c293f785ab5889e893a1770035a/Application/Fulfillment/FulfillmentPackedHandler.cs#L62-L81)
 before it asks anyone anything, and then
-[tries](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Fulfillment/CourierDispatcher.cs#L28-L47): it asks identity where the store is,
-[asks matching for a courier](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Fulfillment/CourierDispatcher.cs#L49-L105) to the drop-off point
-and for the weight stored at checkout, and gives warehouse the tracking number matching issued. An order
+[tries](https://github.com/WildanFrananda/kinetix-order-service/blob/2ac21263836f5c293f785ab5889e893a1770035a/Application/Fulfillment/CourierDispatcher.cs#L28-L47): it asks identity where the store is
+([IdentityAddressDirectory.cs](https://github.com/WildanFrananda/kinetix-order-service/blob/2ac21263836f5c293f785ab5889e893a1770035a/Infrastructure/Grpc/IdentityAddressDirectory.cs#L18-L55), reading store coordinates, store name, and formatted pickup address in one `GetMerchantInfo` call),
+[asks matching for a courier](https://github.com/WildanFrananda/kinetix-order-service/blob/2ac21263836f5c293f785ab5889e893a1770035a/Application/Fulfillment/CourierDispatcher.cs#L49-L128) with the pickup/drop-off points, weight, human-readable pickup and delivery addresses, store and recipient names, shipping service tier, and shipping fee (`common.v1.Money` in minor units), and gives warehouse the tracking number matching issued. An order
 placed before 2026-10-18 has no stored drop-off; its courier goes to the point on the buyer's profile.
 Whatever does not go through is retried, backing off to an hour — identity or the fleet out of reach, no
 courier free yet, warehouse not told. A retry is safe because matching books one job per order number and

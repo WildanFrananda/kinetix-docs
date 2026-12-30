@@ -9,8 +9,8 @@ export const restReleases: Readonly<Record<RestService, RestRelease>> = {
   },
   edge: {
     repository: "kinetix-edge-service",
-    tag: "v1.9.2",
-    commit: "7f00fdafa6a49df9c088690e8a6b4eccfb486baf"
+    tag: "v1.9.3",
+    commit: "ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c"
   },
   identity: {
     repository: "kinetix-identity-service",
@@ -34,8 +34,8 @@ export const restReleases: Readonly<Record<RestService, RestRelease>> = {
   },
   order: {
     repository: "kinetix-order-service",
-    tag: "v1.7.0",
-    commit: "9f128ceb2a585b2afc8128e38db0e7a422eed6fe"
+    tag: "v1.8.0",
+    commit: "2ac21263836f5c293f785ab5889e893a1770035a"
   },
   review: {
     repository: "kinetix-review-service",
@@ -49,8 +49,8 @@ export const restReleases: Readonly<Record<RestService, RestRelease>> = {
   },
   matching: {
     repository: "kinetix-matching-service",
-    tag: "v1.9.0",
-    commit: "e98db33e9a36505f5064c314733b4772c252abf1"
+    tag: "v1.10.0",
+    commit: "1624ef285fde93a6cc8a82e54a18edc1e6c0867e"
   },
   payment: {
     repository: "kinetix-payment-service",
@@ -74,8 +74,8 @@ export const restReleases: Readonly<Record<RestService, RestRelease>> = {
   },
   seal: {
     repository: "kinetix-seal-service",
-    tag: "v1.7.0",
-    commit: "e0dcc6be63591d63c440b282cf8fc38ecef3f9d5"
+    tag: "v1.14.0",
+    commit: "cf84f93cae1af59369cba7f15e208012a53ffc0c"
   },
   quantum: {
     repository: "kinetix-quantum-service",

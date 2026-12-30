@@ -1,7 +1,7 @@
 ---
 title: order
 description: Keranjang, checkout, order, dan retur — service yang mengubah keranjang menjadi order yang sudah dibayar dengan bertanya ke catalog, pricing, matching, warehouse, dan payment, tanpa memiliki satu pun fakta mereka.
-sourceHash: "1dbc3cfce075"
+sourceHash: "dc08081cd96f"
 ---
 
 import ServiceCalls from "../../../../components/ServiceCalls.astro";
@@ -16,7 +16,7 @@ jadi sebagian besar keberhasilan order ada pada mengetahui fakta mana yang bukan
 Tabel di halaman ini dibangkitkan dari data terverifikasi yang sama dengan
 [peta sistem](/id/architecture/system-map/), pada commit yang ditautkan dari setiap baris. Teksnya
 dicek terhadap order
-[v1.7.0](https://github.com/WildanFrananda/kinetix-order-service/tree/9f128ceb2a585b2afc8128e38db0e7a422eed6fe),
+[v1.8.0](https://github.com/WildanFrananda/kinetix-order-service/tree/2ac21263836f5c293f785ab5889e893a1770035a),
 versi yang berjalan di production.
 
 ## Sekilas
@@ -137,11 +137,11 @@ sehingga retry tidak bisa membayarnya dua kali.
 ## Mengirim kurir
 
 Ketika warehouse melaporkan sebuah order sudah dikemas, order
-[mencatat bahwa order itu berhak atas kurir](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Fulfillment/FulfillmentPackedHandler.cs#L62-L81)
+[mencatat bahwa order itu berhak atas kurir](https://github.com/WildanFrananda/kinetix-order-service/blob/2ac21263836f5c293f785ab5889e893a1770035a/Application/Fulfillment/FulfillmentPackedHandler.cs#L62-L81)
 sebelum bertanya ke siapa pun, lalu
-[mencobanya](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Fulfillment/CourierDispatcher.cs#L28-L47): bertanya ke identity di mana
-tokonya, [meminta kurir ke matching](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Fulfillment/CourierDispatcher.cs#L49-L105) ke titik antar
-dan untuk berat yang disimpan saat checkout, dan memberi warehouse nomor resi yang diterbitkan matching.
+[mencobanya](https://github.com/WildanFrananda/kinetix-order-service/blob/2ac21263836f5c293f785ab5889e893a1770035a/Application/Fulfillment/CourierDispatcher.cs#L28-L47): bertanya ke identity di mana
+tokonya ([IdentityAddressDirectory.cs](https://github.com/WildanFrananda/kinetix-order-service/blob/2ac21263836f5c293f785ab5889e893a1770035a/Infrastructure/Grpc/IdentityAddressDirectory.cs#L18-L55), membaca koordinat toko, nama toko, dan alamat jemput terformat dalam satu panggilan `GetMerchantInfo`),
+[meminta kurir ke matching](https://github.com/WildanFrananda/kinetix-order-service/blob/2ac21263836f5c293f785ab5889e893a1770035a/Application/Fulfillment/CourierDispatcher.cs#L49-L128) dengan titik jemput/antar, berat, alamat jemput dan antar yang mudah dibaca, nama toko dan penerima, tier layanan pengiriman, serta ongkos kirim (`common.v1.Money` dalam satuan minor), dan memberi warehouse nomor resi yang diterbitkan matching.
 Order yang dibuat sebelum 2026-10-18 tidak menyimpan titik antar; kurirnya pergi ke titik di profil pembeli.
 Apa pun yang belum berhasil di-retry, dengan jeda yang memanjang sampai satu jam — identity atau fleet tidak
 terjangkau, belum ada kurir yang kosong, warehouse belum diberi tahu. Retry aman karena matching membuat satu

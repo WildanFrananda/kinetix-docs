@@ -1,30 +1,30 @@
 ---
 title: "returns.v1"
-description: "Paket gRPC returns.v1 di kinetix-contracts 1.17.0: service, message, dan enum-nya."
+description: "Paket gRPC returns.v1 di kinetix-contracts 1.17.1: service, message, dan enum-nya."
 editUrl: false
-sourceHash: "d5e7c05161f5"
+sourceHash: "99f4bdeccda8"
 ---
 
 <div class="grpc-reference">
 
-Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contracts/v/1.17.0) kinetix-contracts: [`returns/v1/returns.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/returns/v1/returns.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
+Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contracts/v/1.17.1) kinetix-contracts: [`returns/v1/returns.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/returns/v1/returns.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
 
 ## Service
 
 ### ReturnService
 
-[`returns/v1/returns.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/returns/v1/returns.proto#L8)
+[`returns/v1/returns.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/returns/v1/returns.proto#L8)
 
 | RPC | Request → response | Dilayani oleh | Dipanggil oleh |
 | --- | --- | --- | --- |
-| [`SubmitReturnClaim`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/returns/v1/returns.proto#L9) | [`SubmitReturnClaimRequest`](#submitreturnclaimrequest) → [`SubmitReturnClaimResponse`](#submitreturnclaimresponse) | — | — |
-| [`GetReturnStatus`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/returns/v1/returns.proto#L10) | [`GetReturnStatusRequest`](#getreturnstatusrequest) → [`GetReturnStatusResponse`](#getreturnstatusresponse) | — | — |
+| [`SubmitReturnClaim`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/returns/v1/returns.proto#L9) | [`SubmitReturnClaimRequest`](#submitreturnclaimrequest) → [`SubmitReturnClaimResponse`](#submitreturnclaimresponse) | — | — |
+| [`GetReturnStatus`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/returns/v1/returns.proto#L10) | [`GetReturnStatusRequest`](#getreturnstatusrequest) → [`GetReturnStatusResponse`](#getreturnstatusresponse) | — | — |
 
 ## Message
 
 ### SubmitReturnClaimRequest
 
-[`returns/v1/returns.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/returns/v1/returns.proto#L13)
+[`returns/v1/returns.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/returns/v1/returns.proto#L13)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contra
 
 ### SubmitReturnClaimResponse
 
-[`returns/v1/returns.proto:22`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/returns/v1/returns.proto#L22)
+[`returns/v1/returns.proto:22`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/returns/v1/returns.proto#L22)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contra
 
 ### GetReturnStatusRequest
 
-[`returns/v1/returns.proto:30`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/returns/v1/returns.proto#L30)
+[`returns/v1/returns.proto:30`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/returns/v1/returns.proto#L30)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contra
 
 ### GetReturnStatusResponse
 
-[`returns/v1/returns.proto:35`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/returns/v1/returns.proto#L35)
+[`returns/v1/returns.proto:35`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/returns/v1/returns.proto#L35)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |

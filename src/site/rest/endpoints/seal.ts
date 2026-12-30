@@ -40,7 +40,7 @@ export const sealAnswers: readonly RestCase[] = [
       message: "the request could not be read",
       traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
     },
-    source: restSource("seal", server, 48, 55)
+    source: restSource("seal", server, 52, 59)
   },
   {
     status: 401,
@@ -80,7 +80,7 @@ export const sealAnswers: readonly RestCase[] = [
       status: "error",
       traceId: "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b"
     },
-    source: restSource("seal", server, 59, 59)
+    source: restSource("seal", server, 63, 63)
   },
   {
     status: 503,
@@ -479,7 +479,7 @@ export const sealEndpoints: readonly RestEndpoint[] = [
             txId
           }
         },
-        source: restSource("seal", credentials, 88, 96)
+        source: restSource("seal", credentials, 85, 93)
       },
       {
         status: 202,
@@ -502,7 +502,7 @@ export const sealEndpoints: readonly RestEndpoint[] = [
           holderPublicKey,
           registry: null
         },
-        source: restSource("seal", credentials, 83, 87)
+        source: restSource("seal", credentials, 80, 84)
       },
       {
         status: 400,
@@ -513,7 +513,7 @@ export const sealEndpoints: readonly RestEndpoint[] = [
           message: "the body must be { holderPublicKey }, a field element in decimal",
           traceId
         },
-        source: restSource("seal", credentials, 70, 78)
+        source: restSource("seal", credentials, 69, 75)
       },
       {
         status: 403,
@@ -524,7 +524,7 @@ export const sealEndpoints: readonly RestEndpoint[] = [
           message: "only a courier holds a courier credential",
           traceId
         },
-        source: restSource("seal", credentials, 97, 100)
+        source: restSource("seal", credentials, 94, 97)
       },
       {
         status: 409,
@@ -535,7 +535,7 @@ export const sealEndpoints: readonly RestEndpoint[] = [
           message: "a credential needs at least one delivered order",
           traceId
         },
-        source: restSource("seal", credentials, 108, 111)
+        source: restSource("seal", credentials, 105, 108)
       },
       {
         status: 409,
@@ -546,7 +546,7 @@ export const sealEndpoints: readonly RestEndpoint[] = [
           message: "a credential was already issued today to another holder key",
           traceId
         },
-        source: restSource("seal", credentials, 112, 115)
+        source: restSource("seal", credentials, 109, 112)
       },
       {
         status: 503,
@@ -557,10 +557,78 @@ export const sealEndpoints: readonly RestEndpoint[] = [
           message: "the delivery and review facts are not current; try again later",
           traceId
         },
-        source: restSource("seal", credentials, 101, 107)
+        source: restSource("seal", credentials, 98, 104)
       }
     ],
-    source: restSource("seal", credentials, 61, 117)
+    source: restSource("seal", credentials, 58, 114)
+  },
+  {
+    id: "seal.latestCourierCredential",
+    service: "seal",
+    method: "GET",
+    path: "/api/v1/seal/courier-credentials/latest",
+    summary: "rest.seal.latestCourierCredential.summary",
+    access: {
+      token: "required",
+      gatewayVerifies: true,
+      who: "rest.seal.latestCourierCredential.who"
+    },
+    request: {
+      fields: []
+    },
+    cases: [
+      {
+        status: 200,
+        when: "rest.seal.latestCourierCredential.case.found",
+        headers: ["Cache-Control: no-store"],
+        json: {
+          id: credentialId,
+          status: "issued",
+          issueDay: 20760,
+          credential: {
+            classId,
+            attributes: [
+              "128",
+              "472",
+              "95",
+              "20760"
+            ],
+            salt: "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
+          },
+          holderPublicKey,
+          registry: {
+            generation: 1,
+            contractAddress,
+            leafIndex: "17",
+            txId
+          }
+        },
+        source: restSource("seal", credentials, 128, 129)
+      },
+      {
+        status: 403,
+        when: "rest.seal.latestCourierCredential.case.notCourier",
+        headers: ["Cache-Control: no-store"],
+        json: {
+          error: "COURIER_REQUIRED",
+          message: "only a courier holds a courier credential",
+          traceId
+        },
+        source: restSource("seal", credentials, 130, 133)
+      },
+      {
+        status: 404,
+        when: "rest.seal.latestCourierCredential.case.notFound",
+        headers: ["Cache-Control: no-store"],
+        json: {
+          error: "NOT_FOUND",
+          message: "no credential has been issued to this courier",
+          traceId
+        },
+        source: restSource("seal", credentials, 134, 135)
+      }
+    ],
+    source: restSource("seal", credentials, 116, 137)
   },
   {
     id: "seal.getCourierCredential",
@@ -611,7 +679,7 @@ export const sealEndpoints: readonly RestEndpoint[] = [
             txId
           }
         },
-        source: restSource("seal", credentials, 136, 136)
+        source: restSource("seal", credentials, 156, 156)
       },
       {
         status: 404,
@@ -622,10 +690,10 @@ export const sealEndpoints: readonly RestEndpoint[] = [
           message: "no such credential",
           traceId
         },
-        source: restSource("seal", credentials, 128, 134)
+        source: restSource("seal", credentials, 152, 154)
       }
     ],
-    source: restSource("seal", credentials, 119, 137)
+    source: restSource("seal", credentials, 139, 157)
   },
   {
     id: "seal.holder",

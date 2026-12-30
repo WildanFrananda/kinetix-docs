@@ -1,7 +1,7 @@
 ---
 title: seal
 description: Fakta yang dibuktikan kurir tanpa membukanya — service yang mengubah pengiriman dan rating seorang kurir menjadi kredensial, mencatatnya di kontrak Compact di Midnight, dan membiarkan siapa pun memeriksa klaim tentangnya sementara angkanya tetap di ponsel kurir.
-sourceHash: "ac1df2b04df5"
+sourceHash: "22351f8f1297"
 ---
 
 import ServiceCalls from "../../../../components/ServiceCalls.astro";
@@ -16,7 +16,7 @@ mengirim angka-angka itu ke mana pun.
 
 Tabel di halaman ini dihasilkan dari data terverifikasi yang sama dengan
 [peta sistem](/id/architecture/system-map/), pada commit yang ditautkan dari tiap baris. Prosanya diperiksa
-terhadap seal [v1.9.1](https://github.com/WildanFrananda/kinetix-seal-service/tree/653588f8ab8bc77a1e1662df3b35e49e9ecc83cf),
+terhadap seal [v1.14.0](https://github.com/WildanFrananda/kinetix-seal-service/tree/cf84f93cae1af59369cba7f15e208012a53ffc0c),
 versi yang berjalan di production. Setiap request dan jawabannya ada di referensi REST: sisi kurir di
 [Kredensial](/id/apis/rest/courier-app/credentials/), sisi staf di [Predicate](/id/apis/rest/backoffice/predicates/).
 
@@ -53,9 +53,13 @@ jumlah pengiriman, rata-rata rating dalam perseratus, jumlah hari sejak pengirim
 penerbitannya. Kurir yang belum pernah mengantar tidak mendapat kredensial.
 
 Seorang kurir mendapat
-[satu kredensial per hari](https://github.com/WildanFrananda/kinetix-seal-service/blob/653588f8ab8bc77a1e1662df3b35e49e9ecc83cf/src/application/courier_credentials.service.ts#L96-L101).
+[satu kredensial per hari](https://github.com/WildanFrananda/kinetix-seal-service/blob/cf84f93cae1af59369cba7f15e208012a53ffc0c/src/application/courier_credentials.service.ts#L112-L118).
 Meminta lagi dengan key yang sama mengembalikan kredensial hari itu, dan meminta dengan key lain ditolak. Key itu
-adalah public key yang diturunkan ponsel dari sebuah secret yang tidak pernah meninggalkannya.
+adalah public key yang diturunkan ponsel dari sebuah secret yang tidak pernah meninggalkannya. Kurir yang memasang
+ulang aplikasi atau menghapus penyimpanan lokal dapat memulihkan kredensial terbaru beserta penempatan registry
+aktifnya lewat
+[`GET /api/v1/seal/courier-credentials/latest`](https://github.com/WildanFrananda/kinetix-seal-service/blob/cf84f93cae1af59369cba7f15e208012a53ffc0c/src/infrastructure/http/credential_routes.ts#L116-L137)
+tanpa mengajukan permintaan kredensial baru.
 
 ## Ponsel membuktikan, kontrak memeriksa
 

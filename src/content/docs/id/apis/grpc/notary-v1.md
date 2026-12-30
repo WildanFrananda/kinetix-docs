@@ -1,29 +1,29 @@
 ---
 title: "notary.v1"
-description: "Paket gRPC notary.v1 di kinetix-contracts 1.17.0: service, message, dan enum-nya."
+description: "Paket gRPC notary.v1 di kinetix-contracts 1.17.1: service, message, dan enum-nya."
 editUrl: false
-sourceHash: "5d3968c9fd8c"
+sourceHash: "ab41c1b2fd4b"
 ---
 
 <div class="grpc-reference">
 
-Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contracts/v/1.17.0) kinetix-contracts: [`notary/v1/watch.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notary/v1/watch.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
+Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contracts/v/1.17.1) kinetix-contracts: [`notary/v1/watch.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/notary/v1/watch.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
 
 ## Service
 
 ### EpochWatchService
 
-[`notary/v1/watch.proto:9`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notary/v1/watch.proto#L9)
+[`notary/v1/watch.proto:9`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/notary/v1/watch.proto#L9)
 
 | RPC | Request → response | Dilayani oleh | Dipanggil oleh |
 | --- | --- | --- | --- |
-| [`ApproveEpoch`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notary/v1/watch.proto#L10) | `stream` [`ApproveEpochRequest`](#approveepochrequest) → [`ApproveEpochResponse`](#approveepochresponse) | — | — |
+| [`ApproveEpoch`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/notary/v1/watch.proto#L10) | `stream` [`ApproveEpochRequest`](#approveepochrequest) → [`ApproveEpochResponse`](#approveepochresponse) | — | — |
 
 ## Message
 
 ### ApproveEpochRequest
 
-[`notary/v1/watch.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notary/v1/watch.proto#L13)
+[`notary/v1/watch.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/notary/v1/watch.proto#L13)
 
 | Field | Nomor | Tipe | Catatan |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contra
 
 ### EpochProposal
 
-[`notary/v1/watch.proto:20`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notary/v1/watch.proto#L20)
+[`notary/v1/watch.proto:20`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/notary/v1/watch.proto#L20)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ConfidentialProposal
 
-[`notary/v1/watch.proto:31`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notary/v1/watch.proto#L31)
+[`notary/v1/watch.proto:31`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/notary/v1/watch.proto#L31)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ProposedAccountBatch
 
-[`notary/v1/watch.proto:39`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notary/v1/watch.proto#L39)
+[`notary/v1/watch.proto:39`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/notary/v1/watch.proto#L39)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ProposedAccount
 
-[`notary/v1/watch.proto:43`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notary/v1/watch.proto#L43)
+[`notary/v1/watch.proto:43`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/notary/v1/watch.proto#L43)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contra
 
 ### ApproveEpochResponse
 
-[`notary/v1/watch.proto:51`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/notary/v1/watch.proto#L51)
+[`notary/v1/watch.proto:51`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/notary/v1/watch.proto#L51)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |

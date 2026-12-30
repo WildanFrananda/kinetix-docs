@@ -1,7 +1,7 @@
 ---
 title: edge
 description: Sesi milik web app — service yang login dan mendaftar ke identity atas nama browser, menyimpan token di Redis di balik cookie HttpOnly yang opak, dan menambahkan token itu ke setiap panggilan dan ke socket web penjual, sehingga tidak ada token yang pernah sampai ke JavaScript.
-sourceHash: "88a0b00b1dab"
+sourceHash: "74f1cf349a4e"
 ---
 
 import ServiceCalls from "../../../../components/ServiceCalls.astro";
@@ -20,7 +20,7 @@ hanya mengirimnya ke host app itu sendiri, dan cookie itu tidak berarti apa-apa 
 Tabel-tabel di halaman ini dihasilkan dari data terverifikasi yang sama dengan
 [peta sistem](/id/architecture/system-map/), pada commit yang ditautkan dari setiap baris. Prosanya
 diperiksa terhadap edge
-[v1.9.2](https://github.com/WildanFrananda/kinetix-edge-service/tree/7f00fdafa6a49df9c088690e8a6b4eccfb486baf),
+[v1.9.3](https://github.com/WildanFrananda/kinetix-edge-service/tree/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c),
 versi yang berjalan di production. Apa yang dikirim halaman dan setiap jawaban yang bisa ia terima ada di
 [referensi REST](/id/apis/rest/#edge); halaman ini membahas mengapa edge bekerja seperti ini.
 
@@ -303,33 +303,39 @@ panggilan itu mungkin sudah sampai ke service, dan hanya membaca keadaan terkini
 ## Socket event terpadu
 
 Semua lalu lintas real-time selain chat kini berakhir di edge memakai frame event JSON `camelCase`
-([event_protocol.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_protocol.tl#L218-L313)):
-[`/bff/ws/v1/events`](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/router.tl#L270-L277)
+([event_protocol.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_protocol.tl#L254-L349)):
+[`/bff/ws/v1/events`](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/router.tl#L270-L277)
 di host web app, dan
-[`/ws/v1/events`](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/router.tl#L278-L285)
+[`/ws/v1/events`](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/router.tl#L278-L285)
 untuk client mobile Bearer.
 
-- **Sesi web app ([serve_bff](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L682-L721)).**
+- **Sesi web app ([serve_bff](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L697-L736)).**
   Memeriksa upgrade WebSocket (`426` `WEBSOCKET_REQUIRED`), kecocokan persis `Origin` (`403` `CSRF_REFUSED`), dan
   cookie `__Host-kx_session` (memperbarui token bila waktunya tiba), tanpa pernah menaruh token di browser.
-- **Client Bearer ([serve_bearer](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L723-L756)).**
+- **Client Bearer ([serve_bearer](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L738-L771)).**
   Memeriksa upgrade WebSocket, membaca `Authorization: Bearer <accessToken>`, lalu memverifikasi pemanggil sekali ke
   `GET /api/v1/auth/me` milik identity
-  ([#L600-L656](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L600-L656)).
-- **Upstream kurir dan seller ([open_matching_upstream](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L346-L375)).**
+  ([#L615-L671](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L615-L671)).
+- **Upstream kurir dan seller ([open_matching_upstream](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L346-L386)).**
   Ketika `role` bernilai `courier`, `seller`, atau `admin`, edge membuka `/ws/v1/matching/events` ke upstream via
-  HTTP internal membawa bearer token dan `X-Edge-Role`, lalu meneruskan frame secara transparan dua arah
-  (menolak upgrade `courier` dengan `503` `API_UNAVAILABLE` bila matching tak terjangkau).
-- **Langganan order pembeli ([handle_subscribe](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L281-L320)).**
+  HTTP internal membawa bearer token dan `X-Edge-Role`, lalu memeriksa status HTTP handshake mentah dari
+  `lua-resty-websocket`
+  ([event_protocol.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_protocol.tl#L218-L252)).
+  Setiap jawaban upstream selain `101` menutup socket upstream, melepas kuota koneksi, dan memetakan `401`, `403`
+  (seperti `pending_approval`), serta `429` secara langsung ke `401` `SESSION_ENDED`, `403` `FORBIDDEN`, dan `429`
+  `TOO_MANY_REQUESTS` alih-alih meng-upgrade atau menyatukannya ke `503` `API_UNAVAILABLE`
+  ([#L547-L556](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L547-L556));
+  untuk client `courier`, matching yang tidak terjangkau juga menolak upgrade dengan `503` `API_UNAVAILABLE`.
+- **Langganan order pembeli ([handle_subscribe](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L281-L320)).**
   Pembeli tidak membuka socket ke matching. Saat `subscription.subscribe`, edge menanyakan
   `GET /api/v1/orders/{orderId}` memakai token pemanggil untuk memastikan kepemilikan dan mengambil `orderNumber`,
   men-subscribe Redis Pub/Sub `matching:position:{orderNumber}`, hanya menggabungkan push `courier.location.updated`
   paling sering tiap 250 ms, dan meneruskan event siklus hidup non-lokasi seperti `order.status.updated` secara
   langsung tanpa penggabungan
-  ([event_protocol.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_protocol.tl#L193-L205),
-  [event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L128-L229)).
+  ([event_protocol.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_protocol.tl#L193-L205),
+  [event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L128-L229)).
   Edge juga menjawab `system.ping` secara langsung
-  ([#L481-L484](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L481-L484)),
+  ([#L492-L495](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L492-L495)),
   serta menegakkan batas baca idle 60 detik (`CLIENT_TIMEOUT_MS`).
 
 ## Ketika sesuatu mati

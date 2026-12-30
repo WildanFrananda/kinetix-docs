@@ -1,18 +1,18 @@
 ---
 title: "communication.v1"
-description: "The communication.v1 gRPC package in kinetix-contracts 1.17.0: its services, messages and enums."
+description: "The communication.v1 gRPC package in kinetix-contracts 1.17.1: its services, messages and enums."
 editUrl: false
 ---
 
 <div class="grpc-reference">
 
-Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/v/1.17.0) of kinetix-contracts: [`communication/v1/call.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto), [`communication/v1/chat.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
+Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/v/1.17.1) of kinetix-contracts: [`communication/v1/call.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto), [`communication/v1/chat.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
 
 ## Messages
 
 ### IceServer
 
-[`communication/v1/call.proto:53`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L53)
+[`communication/v1/call.proto:53`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L53)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### IceServerConfig
 
-[`communication/v1/call.proto:59`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L59)
+[`communication/v1/call.proto:59`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L59)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CallRecord
 
-[`communication/v1/call.proto:66`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L66)
+[`communication/v1/call.proto:66`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L66)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### IceCandidate
 
-[`communication/v1/call.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L81)
+[`communication/v1/call.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L81)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### StartCallCommand
 
-[`communication/v1/call.proto:87`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L87)
+[`communication/v1/call.proto:87`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L87)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### RingCallCommand
 
-[`communication/v1/call.proto:94`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L94)
+[`communication/v1/call.proto:94`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L94)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### AcceptCallCommand
 
-[`communication/v1/call.proto:99`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L99)
+[`communication/v1/call.proto:99`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L99)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### RejectCallCommand
 
-[`communication/v1/call.proto:105`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L105)
+[`communication/v1/call.proto:105`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L105)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -101,7 +101,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CancelCallCommand
 
-[`communication/v1/call.proto:110`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L110)
+[`communication/v1/call.proto:110`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L110)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### EndCallCommand
 
-[`communication/v1/call.proto:114`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L114)
+[`communication/v1/call.proto:114`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L114)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -118,7 +118,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### SendIceCandidateCommand
 
-[`communication/v1/call.proto:119`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L119)
+[`communication/v1/call.proto:119`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L119)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -128,7 +128,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CallCommand
 
-[`communication/v1/call.proto:125`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L125)
+[`communication/v1/call.proto:125`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L125)
 
 | Field | Number | Type | Notes |
 | --- | --- | --- | --- |
@@ -143,7 +143,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CallCommandReply
 
-[`communication/v1/call.proto:138`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L138)
+[`communication/v1/call.proto:138`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L138)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -155,7 +155,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CallEvent
 
-[`communication/v1/call.proto:146`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L146)
+[`communication/v1/call.proto:146`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L146)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -169,7 +169,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### MintIceServersRequest
 
-[`communication/v1/call.proto:156`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L156)
+[`communication/v1/call.proto:156`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L156)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -178,7 +178,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### MintIceServersResponse
 
-[`communication/v1/call.proto:161`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L161)
+[`communication/v1/call.proto:161`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L161)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -186,7 +186,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetCallResponse
 
-[`communication/v1/call.proto:165`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L165)
+[`communication/v1/call.proto:165`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L165)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -197,7 +197,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ListCallsResponse
 
-[`communication/v1/call.proto:172`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L172)
+[`communication/v1/call.proto:172`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L172)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -206,7 +206,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ChatMessage
 
-[`communication/v1/chat.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L13)
+[`communication/v1/chat.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L13)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -219,7 +219,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ReadState
 
-[`communication/v1/chat.proto:22`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L22)
+[`communication/v1/chat.proto:22`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L22)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -230,7 +230,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ConversationSummary
 
-[`communication/v1/chat.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L29)
+[`communication/v1/chat.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L29)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -244,7 +244,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### SendMessageCommand
 
-[`communication/v1/chat.proto:39`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L39)
+[`communication/v1/chat.proto:39`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L39)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -254,7 +254,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### MarkReadCommand
 
-[`communication/v1/chat.proto:45`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L45)
+[`communication/v1/chat.proto:45`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L45)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -264,7 +264,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### SendMessageReply
 
-[`communication/v1/chat.proto:51`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L51)
+[`communication/v1/chat.proto:51`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L51)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -276,7 +276,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### MarkReadReply
 
-[`communication/v1/chat.proto:59`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L59)
+[`communication/v1/chat.proto:59`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L59)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -288,7 +288,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CommandReply
 
-[`communication/v1/chat.proto:67`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L67)
+[`communication/v1/chat.proto:67`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L67)
 
 | Field | Number | Type | Notes |
 | --- | --- | --- | --- |
@@ -299,7 +299,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ReadReceiptEvent
 
-[`communication/v1/chat.proto:76`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L76)
+[`communication/v1/chat.proto:76`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L76)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -308,7 +308,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### OpenConversationRequest
 
-[`communication/v1/chat.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L81)
+[`communication/v1/chat.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L81)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -317,7 +317,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### OpenConversationResponse
 
-[`communication/v1/chat.proto:86`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L86)
+[`communication/v1/chat.proto:86`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L86)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -325,7 +325,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ListConversationsResponse
 
-[`communication/v1/chat.proto:90`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L90)
+[`communication/v1/chat.proto:90`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L90)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -333,7 +333,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ListMessagesResponse
 
-[`communication/v1/chat.proto:94`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L94)
+[`communication/v1/chat.proto:94`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L94)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -342,7 +342,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ErrorResponse
 
-[`communication/v1/chat.proto:99`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L99)
+[`communication/v1/chat.proto:99`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L99)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -352,7 +352,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CallState
 
-[`communication/v1/call.proto:5`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L5)
+[`communication/v1/call.proto:5`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L5)
 
 | Name | Number |
 | --- | --- |
@@ -369,7 +369,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CallEndReason
 
-[`communication/v1/call.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L18)
+[`communication/v1/call.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L18)
 
 | Name | Number |
 | --- | --- |
@@ -384,7 +384,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CallEventKind
 
-[`communication/v1/call.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L29)
+[`communication/v1/call.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L29)
 
 | Name | Number |
 | --- | --- |
@@ -400,7 +400,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CallCommandStatus
 
-[`communication/v1/call.proto:41`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L41)
+[`communication/v1/call.proto:41`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L41)
 
 | Name | Number |
 | --- | --- |
@@ -410,7 +410,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### IceTransportPolicy
 
-[`communication/v1/call.proto:47`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/call.proto#L47)
+[`communication/v1/call.proto:47`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/call.proto#L47)
 
 | Name | Number |
 | --- | --- |
@@ -420,7 +420,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### CommandStatus
 
-[`communication/v1/chat.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/communication/v1/chat.proto#L7)
+[`communication/v1/chat.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/communication/v1/chat.proto#L7)
 
 | Name | Number |
 | --- | --- |

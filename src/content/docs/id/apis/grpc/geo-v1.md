@@ -1,30 +1,30 @@
 ---
 title: "geo.v1"
-description: "Paket gRPC geo.v1 di kinetix-contracts 1.17.0: service, message, dan enum-nya."
+description: "Paket gRPC geo.v1 di kinetix-contracts 1.17.1: service, message, dan enum-nya."
 editUrl: false
-sourceHash: "cc1d71248436"
+sourceHash: "ca4a48780843"
 ---
 
 <div class="grpc-reference">
 
-Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contracts/v/1.17.0) kinetix-contracts: [`geo/v1/geo.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/geo/v1/geo.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
+Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contracts/v/1.17.1) kinetix-contracts: [`geo/v1/geo.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/geo/v1/geo.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
 
 ## Service
 
 ### GeocodingService
 
-[`geo/v1/geo.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/geo/v1/geo.proto#L7)
+[`geo/v1/geo.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/geo/v1/geo.proto#L7)
 
 | RPC | Request → response | Dilayani oleh | Dipanggil oleh |
 | --- | --- | --- | --- |
-| [`GeocodeAddress`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/geo/v1/geo.proto#L8) | [`GeocodeAddressRequest`](#geocodeaddressrequest) → [`GeocodeAddressResponse`](#geocodeaddressresponse) | [identity](/id/services/identity/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/IdentityAddressGeocoder.cs#L22) |
-| [`GeocodeAddresses`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/geo/v1/geo.proto#L9) | [`GeocodeAddressesRequest`](#geocodeaddressesrequest) → [`GeocodeAddressesResponse`](#geocodeaddressesresponse) | [identity](/id/services/identity/) | — |
+| [`GeocodeAddress`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/geo/v1/geo.proto#L8) | [`GeocodeAddressRequest`](#geocodeaddressrequest) → [`GeocodeAddressResponse`](#geocodeaddressresponse) | [identity](/id/services/identity/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/IdentityAddressGeocoder.cs#L22) |
+| [`GeocodeAddresses`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/geo/v1/geo.proto#L9) | [`GeocodeAddressesRequest`](#geocodeaddressesrequest) → [`GeocodeAddressesResponse`](#geocodeaddressesresponse) | [identity](/id/services/identity/) | — |
 
 ## Message
 
 ### GeocodeAddressRequest
 
-[`geo/v1/geo.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/geo/v1/geo.proto#L21)
+[`geo/v1/geo.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/geo/v1/geo.proto#L21)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contra
 
 ### GeocodeAddressResponse
 
-[`geo/v1/geo.proto:25`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/geo/v1/geo.proto#L25)
+[`geo/v1/geo.proto:25`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/geo/v1/geo.proto#L25)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contra
 
 ### GeocodeAddressesRequest
 
-[`geo/v1/geo.proto:41`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/geo/v1/geo.proto#L41)
+[`geo/v1/geo.proto:41`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/geo/v1/geo.proto#L41)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contra
 
 ### GeocodeAddressesResponse
 
-[`geo/v1/geo.proto:45`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/geo/v1/geo.proto#L45)
+[`geo/v1/geo.proto:45`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/geo/v1/geo.proto#L45)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contra
 
 ### GeocodeFailure
 
-[`geo/v1/geo.proto:12`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/geo/v1/geo.proto#L12)
+[`geo/v1/geo.proto:12`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/geo/v1/geo.proto#L12)
 
 | Nama | Nomor |
 | --- | --- |
@@ -75,7 +75,7 @@ Dibuat otomatis dari rilis [1.17.0](https://www.npmjs.com/package/kinetix-contra
 
 ### GeocodePrecision
 
-[`geo/v1/geo.proto:33`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/geo/v1/geo.proto#L33)
+[`geo/v1/geo.proto:33`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/geo/v1/geo.proto#L33)
 
 | Nama | Nomor |
 | --- | --- |

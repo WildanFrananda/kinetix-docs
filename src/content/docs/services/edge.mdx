@@ -18,7 +18,7 @@ app's own host, and it means nothing anywhere but at the edge.
 
 The tables on this page are generated from the same verified data as the
 [system map](/architecture/system-map/), at the commits linked from each row. The prose is checked
-against edge [v1.9.2](https://github.com/WildanFrananda/kinetix-edge-service/tree/7f00fdafa6a49df9c088690e8a6b4eccfb486baf),
+against edge [v1.9.3](https://github.com/WildanFrananda/kinetix-edge-service/tree/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c),
 the version in production. What a page sends and every answer it can get are in the
 [REST reference](/apis/rest/#the-edge); this page is about why the edge works the way it does.
 
@@ -293,32 +293,37 @@ the call may have reached the service, and only reading the current state can te
 ## The unified event socket
 
 All non-chat realtime traffic now terminates at the edge over `camelCase` JSON event frames
-([event_protocol.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_protocol.tl#L218-L313)):
-[`/bff/ws/v1/events`](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/router.tl#L270-L277)
+([event_protocol.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_protocol.tl#L254-L349)):
+[`/bff/ws/v1/events`](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/router.tl#L270-L277)
 on the web app hosts, and
-[`/ws/v1/events`](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/router.tl#L278-L285)
+[`/ws/v1/events`](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/router.tl#L278-L285)
 for Bearer mobile clients.
 
-- **Web app sessions ([serve_bff](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L682-L721)).**
+- **Web app sessions ([serve_bff](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L697-L736)).**
   Checks the WebSocket upgrade (`426` `WEBSOCKET_REQUIRED`), exact `Origin` match (`403` `CSRF_REFUSED`), and the
   `__Host-kx_session` cookie (renewing tokens when due), never exposing any token to the browser.
-- **Bearer clients ([serve_bearer](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L723-L756)).**
+- **Bearer clients ([serve_bearer](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L738-L771)).**
   Checks the WebSocket upgrade, reads `Authorization: Bearer <accessToken>`, and verifies the caller once via
   identity's `GET /api/v1/auth/me`
-  ([#L600-L656](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L600-L656)).
-- **Couriers and sellers upstream ([open_matching_upstream](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L346-L375)).**
+  ([#L615-L671](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L615-L671)).
+- **Couriers and sellers upstream ([open_matching_upstream](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L346-L386)).**
   When `role` is `courier`, `seller` or `admin`, the edge opens `/ws/v1/matching/events` upstream over internal
-  HTTP with the bearer token and `X-Edge-Role` and relays frames transparently both ways (refusing `courier` upgrades
-  with `503` `API_UNAVAILABLE` if matching is unreachable).
-- **Buyer order subscriptions ([handle_subscribe](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L281-L320)).**
+  HTTP with the bearer token and `X-Edge-Role` and checks the raw HTTP handshake status from `lua-resty-websocket`
+  ([event_protocol.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_protocol.tl#L218-L252)).
+  Any non-`101` upstream response closes the upstream socket, releases the connection cap, and maps `401`, `403`
+  (such as `pending_approval`), and `429` directly to `401` `SESSION_ENDED`, `403` `FORBIDDEN`, and `429`
+  `TOO_MANY_REQUESTS` instead of upgrading or collapsing them into `503` `API_UNAVAILABLE`
+  ([#L547-L556](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L547-L556));
+  for `courier` clients, unreachable matching also refuses upgrade with `503` `API_UNAVAILABLE`.
+- **Buyer order subscriptions ([handle_subscribe](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L281-L320)).**
   Buyers open no socket to matching. On `subscription.subscribe`, the edge queries `GET /api/v1/orders/{orderId}` with
   the caller's token to confirm ownership and resolve `orderNumber`, subscribes to Redis Pub/Sub
   `matching:position:{orderNumber}`, coalesces only `courier.location.updated` pushes every 250 ms, and forwards
   non-location lifecycle events such as `order.status.updated` immediately without coalescing
-  ([event_protocol.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_protocol.tl#L193-L205),
-  [event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L128-L229)).
+  ([event_protocol.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_protocol.tl#L193-L205),
+  [event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L128-L229)).
   The edge also handles `system.ping` directly
-  ([#L481-L484](https://github.com/WildanFrananda/kinetix-edge-service/blob/7f00fdafa6a49df9c088690e8a6b4eccfb486baf/src/http/event_socket.tl#L481-L484)),
+  ([#L492-L495](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L492-L495)),
   and enforces a 60-second idle read timeout (`CLIENT_TIMEOUT_MS`).
 
 ## When something is down

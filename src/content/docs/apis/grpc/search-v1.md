@@ -1,29 +1,29 @@
 ---
 title: "search.v1"
-description: "The search.v1 gRPC package in kinetix-contracts 1.17.0: its services, messages and enums."
+description: "The search.v1 gRPC package in kinetix-contracts 1.17.1: its services, messages and enums."
 editUrl: false
 ---
 
 <div class="grpc-reference">
 
-Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/v/1.17.0) of kinetix-contracts: [`search/v1/search.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
+Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/v/1.17.1) of kinetix-contracts: [`search/v1/search.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
 
 ## Services
 
 ### SearchService
 
-[`search/v1/search.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L8)
+[`search/v1/search.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto#L8)
 
 | RPC | Request → response | Served by | Called by |
 | --- | --- | --- | --- |
-| [`SearchProducts`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L9) | [`SearchProductsRequest`](#searchproductsrequest) → [`SearchProductsResponse`](#searchproductsresponse) | [search](/services/search/) | — |
-| [`SuggestProducts`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L10) | [`SuggestProductsRequest`](#suggestproductsrequest) → [`SuggestProductsResponse`](#suggestproductsresponse) | [search](/services/search/) | — |
+| [`SearchProducts`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto#L9) | [`SearchProductsRequest`](#searchproductsrequest) → [`SearchProductsResponse`](#searchproductsresponse) | [search](/services/search/) | — |
+| [`SuggestProducts`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto#L10) | [`SuggestProductsRequest`](#suggestproductsrequest) → [`SuggestProductsResponse`](#suggestproductsresponse) | [search](/services/search/) | — |
 
 ## Messages
 
 ### Page
 
-[`search/v1/search.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L21)
+[`search/v1/search.proto:21`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto#L21)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### IndexFreshness
 
-[`search/v1/search.proto:26`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L26)
+[`search/v1/search.proto:26`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto#L26)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ProductHit
 
-[`search/v1/search.proto:32`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L32)
+[`search/v1/search.proto:32`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto#L32)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### FacetValue
 
-[`search/v1/search.proto:45`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L45)
+[`search/v1/search.proto:45`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto#L45)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### Facet
 
-[`search/v1/search.proto:50`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L50)
+[`search/v1/search.proto:50`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto#L50)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### SearchProductsRequest
 
-[`search/v1/search.proto:55`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L55)
+[`search/v1/search.proto:55`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto#L55)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### SearchProductsResponse
 
-[`search/v1/search.proto:63`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L63)
+[`search/v1/search.proto:63`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto#L63)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### SuggestProductsRequest
 
-[`search/v1/search.proto:70`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L70)
+[`search/v1/search.proto:70`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto#L70)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### SuggestProductsResponse
 
-[`search/v1/search.proto:75`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L75)
+[`search/v1/search.proto:75`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto#L75)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -119,7 +119,7 @@ Generated from release [1.17.0](https://www.npmjs.com/package/kinetix-contracts/
 
 ### RankingProfile
 
-[`search/v1/search.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/b7d56eef8a2010605a0a7aef99bfab718bb0a05f/proto/search/v1/search.proto#L13)
+[`search/v1/search.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/search/v1/search.proto#L13)
 
 | Name | Number |
 | --- | --- |

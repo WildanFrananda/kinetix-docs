@@ -21,6 +21,13 @@ const pendingJob: JsonValue = {
   courier_principal_id: null,
   pickup: { latitude: -6.1754, longitude: 106.8272 },
   dropoff: { latitude: -6.2297, longitude: 106.8295 },
+  pickup_address: "Jl. Sudirman No. 1, Jakarta Pusat, 10220",
+  dropoff_address: "Jl. Thamrin No. 9, Jakarta Pusat, 10350",
+  merchant_store_name: "Kinetix Flagship",
+  recipient_name: "Budi Santoso",
+  shipping_service_tier: "INSTANT",
+  shipping_fee_minor: 1500000,
+  shipping_fee_currency: "IDR",
   assigned_at: null,
   delivered_at: null,
   inserted_at: "2026-10-22T03:15:01.902114Z"
@@ -36,6 +43,13 @@ const assignedJob: JsonValue = {
   courier_principal_id: courierOne,
   pickup: { latitude: -6.1754, longitude: 106.8272 },
   dropoff: { latitude: -6.2297, longitude: 106.8295 },
+  pickup_address: "Jl. Sudirman No. 1, Jakarta Pusat, 10220",
+  dropoff_address: "Jl. Thamrin No. 9, Jakarta Pusat, 10350",
+  merchant_store_name: "Kinetix Flagship",
+  recipient_name: "Budi Santoso",
+  shipping_service_tier: "INSTANT",
+  shipping_fee_minor: 1500000,
+  shipping_fee_currency: "IDR",
   assigned_at: "2026-10-22T03:15:02.187430Z",
   delivered_at: null,
   inserted_at: "2026-10-22T03:15:01.902114Z"
@@ -51,9 +65,66 @@ const deliveredJob: JsonValue = {
   courier_principal_id: courierTwo,
   pickup: { latitude: -6.1862, longitude: 106.834 },
   dropoff: { latitude: -6.2615, longitude: 106.781 },
+  pickup_address: "Jl. Gatot Subroto No. 10, Jakarta Selatan, 12930",
+  dropoff_address: "Jl. Kemang Raya No. 22, Jakarta Selatan, 12730",
+  merchant_store_name: "Toko Amanah",
+  recipient_name: "Siti Aminah",
+  shipping_service_tier: "REGULAR",
+  shipping_fee_minor: 1200000,
+  shipping_fee_currency: "IDR",
   assigned_at: "2026-10-22T02:31:40.551208Z",
   delivered_at: "2026-10-22T03:04:12.310577Z",
   inserted_at: "2026-10-22T02:31:39.874006Z"
+};
+
+const courierAssignedJob: JsonValue = {
+  id: 4813,
+  orderNumber: "ORD-20261022-7F3A91C2",
+  awbNumber: "KNX-20261022-MFRGGZDFMZTWQ",
+  status: "assigned",
+  merchantPrincipalId: "27f2d4c2-9519-4e8a-9857-355a0c066349",
+  courierPrincipalId: courierOne,
+  weightKg: 2,
+  pickup: { latitude: -6.1754, longitude: 106.8272 },
+  dropoff: { latitude: -6.2297, longitude: 106.8295 },
+  pickupAddress: "Jl. Sudirman No. 1, Jakarta Pusat, 10220",
+  dropoffAddress: "Jl. Thamrin No. 9, Jakarta Pusat, 10350",
+  merchantStoreName: "Kinetix Flagship",
+  recipientName: "Budi Santoso",
+  shippingServiceTier: "INSTANT",
+  shippingFeeMinor: 1500000,
+  shippingFeeCurrency: "IDR",
+  assignedAt: "2026-10-22T03:15:02.187430Z",
+  deliveredAt: null,
+  podPhotoUrl: null,
+  podSignature: null,
+  eventSequence: 2
+};
+
+const courierDeliveredJob: JsonValue = {
+  id: 4812,
+  orderNumber: "ORD-20261022-1B8E04D7",
+  awbNumber: "KNX-20261022-NBSWY3DPEB3W6",
+  status: "delivered",
+  merchantPrincipalId: "74183bec-5cd4-4e1b-ad14-11975e537dd6",
+  courierPrincipalId: courierOne,
+  weightKg: 1,
+  pickup: { latitude: -6.1862, longitude: 106.834 },
+  dropoff: { latitude: -6.2615, longitude: 106.781 },
+  pickupAddress: "Jl. Gatot Subroto No. 10, Jakarta Selatan, 12930",
+  dropoffAddress: "Jl. Kemang Raya No. 22, Jakarta Selatan, 12730",
+  merchantStoreName: "Toko Amanah",
+  recipientName: "Siti Aminah",
+  shippingServiceTier: "REGULAR",
+  shippingFeeMinor: 1200000,
+  shippingFeeCurrency: "IDR",
+  assignedAt: "2026-10-22T02:31:40.551208Z",
+  deliveredAt: "2026-10-22T03:04:12.310577Z",
+  podPhotoUrl: `https://storage.wildanfrananda.my.id/example-bucket/pod/4812/${photoSha256}.jpg`,
+  podSignature:
+    "data:image/png;base64," +
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  eventSequence: 4
 };
 
 const busyCourier: JsonValue = {
@@ -232,6 +303,109 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
       }
     ],
     source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_profile_controller.ex", 12, 44)
+  },
+  {
+    id: "matching.myDispatches",
+    service: "matching",
+    method: "GET",
+    path: "/api/v1/matching/driver/dispatches",
+    summary: "rest.matching.myDispatches.summary",
+    access: {
+      token: "required",
+      gatewayVerifies: true,
+      who: "rest.matching.myDispatches.who"
+    },
+    request: {
+      fields: [
+        {
+          name: "status",
+          in: "query",
+          type: "string",
+          required: false,
+          rule: "rest.matching.myDispatches.field.status"
+        },
+        {
+          name: "limit",
+          in: "query",
+          type: "integer",
+          required: false,
+          rule: "rest.matching.myDispatches.field.limit"
+        },
+        {
+          name: "before",
+          in: "query",
+          type: "integer",
+          required: false,
+          rule: "rest.matching.myDispatches.field.before"
+        }
+      ]
+    },
+    cases: [
+      {
+        status: 200,
+        when: "rest.matching.myDispatches.case.page",
+        json: {
+          data: [courierAssignedJob, courierDeliveredJob],
+          nextCursor: 4812
+        },
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_dispatch_controller.ex", 24, 30)
+      },
+      {
+        status: 400,
+        when: "rest.matching.myDispatches.case.invalidStatus",
+        json: { error: "invalid_status" },
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_dispatch_controller.ex", 70, 81)
+      },
+      {
+        status: 400,
+        when: "rest.matching.myDispatches.case.invalidLimit",
+        json: { error: "invalid_limit" },
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_dispatch_controller.ex", 83, 91)
+      },
+      {
+        status: 400,
+        when: "rest.matching.myDispatches.case.invalidCursor",
+        json: { error: "invalid_cursor" },
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_dispatch_controller.ex", 93, 101)
+      },
+      {
+        status: 403,
+        when: "rest.matching.myDispatches.case.notCourier",
+        json: {
+          error: "forbidden",
+          message: "this account is a seller; this route is for courier"
+        },
+        source: restSource("matching", "lib/kinetix_matching_web/plugs/require_role.ex", 35, 44)
+      },
+      {
+        status: 403,
+        when: "rest.matching.myDispatches.case.pendingApproval",
+        json: {
+          error: "pending_approval",
+          message: "this vehicle is filed and waiting for an administrator to approve the account"
+        },
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_dispatch_controller.ex", 32, 38)
+      },
+      {
+        status: 404,
+        when: "rest.matching.myDispatches.case.noDriverRecord",
+        json: {
+          error: "no_driver_record",
+          message: "this account has no vehicle in this fleet yet"
+        },
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_dispatch_controller.ex", 40, 46)
+      },
+      {
+        status: 503,
+        when: "rest.matching.myDispatches.case.identityUnavailable",
+        json: {
+          error: "identity_unavailable",
+          message: "identity service could not be reached to verify courier standing"
+        },
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_dispatch_controller.ex", 48, 54)
+      }
+    ],
+    source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/driver_dispatch_controller.ex", 16, 61)
   },
   {
     id: "matching.listDrivers",
@@ -426,25 +600,25 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
           data: [assignedJob, deliveredJob],
           next_cursor: 4812
         },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 219, 233)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 267, 281)
       },
       {
         status: 400,
         when: "rest.matching.listDispatches.case.invalidStatus",
         json: { error: "invalid_status" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 140, 150)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 147, 157)
       },
       {
         status: 400,
         when: "rest.matching.listDispatches.case.invalidLimit",
         json: { error: "invalid_limit" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 152, 160)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 159, 167)
       },
       {
         status: 400,
         when: "rest.matching.listDispatches.case.invalidCursor",
         json: { error: "invalid_cursor" },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 162, 170)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 169, 177)
       }
     ],
     source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 14, 24)
@@ -516,6 +690,13 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
             courier_principal_id: courierTwo,
             pickup: { latitude: -6.1862, longitude: 106.834 },
             dropoff: { latitude: -6.2615, longitude: 106.781 },
+            pickup_address: "Jl. Gatot Subroto No. 10, Jakarta Selatan, 12930",
+            dropoff_address: "Jl. Kemang Raya No. 22, Jakarta Selatan, 12730",
+            merchant_store_name: "Toko Amanah",
+            recipient_name: "Siti Aminah",
+            shipping_service_tier: "REGULAR",
+            shipping_fee_minor: 1200000,
+            shipping_fee_currency: "IDR",
             assigned_at: "2026-10-22T02:31:40.551208Z",
             delivered_at: "2026-10-22T03:04:12.310577Z",
             inserted_at: "2026-10-22T02:31:39.874006Z",
@@ -532,7 +713,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
             }
           }
         },
-        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 128, 138)
+        source: restSource("matching", "lib/kinetix_matching_web/controllers/api/v1/dispatch_controller.ex", 135, 145)
       },
       {
         status: 400,
@@ -586,7 +767,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.matching.assignDispatch.case.assigned",
         json: { data: assignedJob },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 284, 297)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 350, 362)
       },
       {
         status: 400,
@@ -666,7 +847,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.matching.unassignDispatch.case.unassigned",
         json: { data: pendingJob },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 299, 312)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 364, 379)
       },
       {
         status: 400,
@@ -732,12 +913,19 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
             courier_principal_id: null,
             pickup: { latitude: -6.2006, longitude: 106.7862 },
             dropoff: { latitude: -6.2441, longitude: 106.8007 },
+            pickup_address: null,
+            dropoff_address: null,
+            merchant_store_name: null,
+            recipient_name: null,
+            shipping_service_tier: null,
+            shipping_fee_minor: null,
+            shipping_fee_currency: null,
             assigned_at: null,
             delivered_at: null,
             inserted_at: "2026-09-08T04:20:15.003871Z"
           }
         },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 367, 377)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 432, 442)
       },
       {
         status: 400,
@@ -793,7 +981,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.matching.driverDispatches.case.listed",
         json: { data: [assignedJob] },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 259, 268)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 307, 316)
       },
       {
         status: 400,

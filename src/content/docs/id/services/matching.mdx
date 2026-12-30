@@ -1,7 +1,7 @@
 ---
 title: matching
 description: Armada — kendaraan kurir, posisi live mereka, job pengantaran yang mereka bawa, dan bukti bahwa paket sampai. matching menghitung perjalanan, memilih kurir, dan memberi tahu order ketika paket terkirim.
-sourceHash: "952a8aeba10c"
+sourceHash: "e1047ef785c2"
 ---
 
 import ServiceCalls from "../../../../components/ServiceCalls.astro";
@@ -17,7 +17,7 @@ perjalanan yang ia hitung, dan order yang memutuskan apa arti sebuah pengantaran
 Tabel di halaman ini dibangkitkan dari data terverifikasi yang sama dengan
 [peta sistem](/id/architecture/system-map/), pada commit yang ditautkan dari setiap baris. Teksnya
 dicek terhadap matching
-[v1.9.0](https://github.com/WildanFrananda/kinetix-matching-service/tree/e98db33e9a36505f5064c314733b4772c252abf1),
+[v1.10.0](https://github.com/WildanFrananda/kinetix-matching-service/tree/1624ef285fde93a6cc8a82e54a18edc1e6c0867e),
 versi yang berjalan di production.
 
 ## Sekilas
@@ -55,12 +55,14 @@ memilih satu, dan pricing mengubahnya menjadi ongkir — lihat [pricing](/id/ser
 
 ## Memilih kurir
 
-1. **Satu job per order.** order memanggil `DispatchCourier` dengan nomor order, kedua titiknya, dan berat
-   paketnya, dan matching
-   [membuat job untuk nomor order itu, atau menemukan job yang sudah pernah dibuat](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L98-L175)
+1. **Satu job per order.** order memanggil `DispatchCourier` dengan nomor order, kedua titiknya, berat
+   paketnya, dan konteks pengantaran yang mudah dibaca (alamat jemput dan antar, nama toko dan penerima,
+   tier layanan pengiriman, serta ongkos kirim), dan matching
+   [membuat job untuk nomor order itu, atau menemukan job yang sudah pernah dibuat](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/dispatch.ex#L121-L214)
    — sehingga dispatch yang di-retry dijawab dengan job, kurir, dan nomor resi yang sama, bukan membuat
    job kedua. Berat paket dicatat dalam kilogram bulat, dibulatkan ke atas, sehingga pengecekan kapasitas tidak pernah
-   melihat paket lebih ringan dari aslinya.
+   melihat paket lebih ringan dari aslinya; snapshot shadow yang dianonimkan (`GetDispatchShadowSnapshot`)
+   menghilangkan seluruh teks alamat, toko, dan penerima.
 2. **Kurir terdekat yang sanggup membawanya.** Job yang masih pending
    [ditawarkan ke kurir online dalam radius tiga kilometer dari toko](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L270-L282)
    yang kendaraannya sanggup membawa berat paketnya, mulai dari yang terdekat. Membuka aplikasi tidak membuat
@@ -162,10 +164,12 @@ Foto paket yang terkirim disimpan di object storage, di bucket tersendiri yang h
 ## Siapa boleh melakukan apa
 
 - **Kurir** terhubung ke WebSocket event terpadu dengan access token identity untuk
-  [akun kurir yang disetujui dan diizinkan identity (`GetCourierStanding`)](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket_plug.ex#L112-L117),
+  [akun kurir yang disetujui dan diizinkan identity (`GetCourierStanding`)](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket_plug.ex#L112-L117),
   otomatis terikat ke `courier_principal_id` miliknya sendiri
-  ([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket.ex#L38-L63)),
-  dan hanya menggerakkan job yang ditugaskan kepadanya.
+  ([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket.ex#L38-L66))
+  dan menerima `activeOrder` maupun `activeOrders` saat tersambung, hanya menggerakkan job yang ditugaskan kepadanya,
+  serta dapat mendaftar pengantaran aktif dan riwayat miliknya lewat HTTP di
+  [`GET /api/v1/driver/dispatches`](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/controllers/api/v1/driver_dispatch_controller.ex#L16-L61).
 - **Seller** menerima pembaruan job real-time yang otomatis dibatasi pada `principalId` miliknya sendiri — dari
   Seller Web, lewat [edge](/id/apis/rest/#edge), yang menambahkan token dan `X-Edge-Role: seller` — dan
   [hanya mendengar tentang job miliknya sendiri](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket.ex#L77-L98):

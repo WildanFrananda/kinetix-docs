@@ -15,7 +15,7 @@ decides what a delivery means for the money.
 
 The tables on this page are generated from the same verified data as the
 [system map](/architecture/system-map/), at the commits linked from each row. The prose is checked
-against matching [v1.9.0](https://github.com/WildanFrananda/kinetix-matching-service/tree/e98db33e9a36505f5064c314733b4772c252abf1),
+against matching [v1.10.0](https://github.com/WildanFrananda/kinetix-matching-service/tree/1624ef285fde93a6cc8a82e54a18edc1e6c0867e),
 the version in production.
 
 ## At a glance
@@ -52,12 +52,14 @@ one, and pricing turns it into the fee — see [pricing](/services/pricing/).
 
 ## Choosing a courier
 
-1. **One job per order.** order asks `DispatchCourier` with the order number, the two points and the
-   parcel's weight, and matching
-   [books a job for that order number, or finds the one it already booked](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L98-L175)
+1. **One job per order.** order asks `DispatchCourier` with the order number, the two points, the
+   parcel's weight, and human-readable delivery context (pickup and drop-off addresses, store and recipient
+   names, shipping service tier, and shipping fee), and matching
+   [books a job for that order number, or finds the one it already booked](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/dispatch.ex#L121-L214)
    — so a retried dispatch answers with the same job, courier and tracking number instead of booking a
    second one. Parcel weight is recorded in whole kilograms, rounded up, so the capacity check never sees a parcel
-   lighter than it is.
+   lighter than it is; anonymized shadow snapshots (`GetDispatchShadowSnapshot`) omit all address, store, and
+   recipient text.
 2. **The nearest courier who can carry it.** A pending job is
    [offered to the online couriers within three kilometres of the store](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching/dispatch.ex#L270-L282)
    whose vehicle can carry the parcel's weight, nearest first. Opening the app does not put a courier on
@@ -156,10 +158,12 @@ write.
 ## Who may do what
 
 - **A courier** connects to the unified event WebSocket with an identity access token for
-  [an approved courier account permitted by identity (`GetCourierStanding`)](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket_plug.ex#L112-L117),
+  [an approved courier account permitted by identity (`GetCourierStanding`)](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket_plug.ex#L112-L117),
   is bound automatically to their own `courier_principal_id`
-  ([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket.ex#L38-L63)),
-  and moves only the jobs assigned to them.
+  ([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket.ex#L38-L66))
+  receiving both `activeOrder` and `activeOrders` on connect, moves only the jobs assigned to them, and may
+  list their own assigned and historical deliveries over HTTP at
+  [`GET /api/v1/driver/dispatches`](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/controllers/api/v1/driver_dispatch_controller.ex#L16-L61).
 - **A seller** receives real-time job updates automatically scoped to their own `principalId` — from Seller Web,
   through [the edge](/apis/rest/#the-edge), which adds the token and `X-Edge-Role: seller` — and
   [hears about their own jobs and nobody else's](https://github.com/WildanFrananda/kinetix-matching-service/blob/e98db33e9a36505f5064c314733b4772c252abf1/lib/kinetix_matching_web/event_socket.ex#L77-L98):
