@@ -59,6 +59,16 @@ belongs to the account, whichever browser tries. A seller without an account cre
 
 <RestEndpoint id="edge.login" via="seller-web" />
 
+### Same-origin Turnstile challenge iframe
+
+When Turnstile is enabled on `seller-web`, a `POST /bff/login` or `POST /bff/register` without a verified token
+answers `403` `BOT_CHALLENGE_REQUIRED` with `challengeUrl: "/bff/turnstile/challenge"`. Mount that path in a
+same-origin `<iframe>`, listen for `{ source: "kinetix-turnstile", type: "token", value }` from
+`window.location.origin`, and retry the request with `X-Turnstile-Token: <value>`. The site key stays exclusively on
+the edge server and never enters the client bundle.
+
+<RestEndpoint id="edge.turnstileChallenge" via="seller-web" />
+
 ## 2. Answer the two-factor challenge
 
 Only after a `200` with `mfaRequired`, from the same browser, which sends `__Host-kx_pending` by itself, within its

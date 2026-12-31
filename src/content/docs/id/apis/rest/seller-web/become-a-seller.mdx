@@ -3,7 +3,7 @@ title: Menjadi penjual
 description: Cara sebuah akun dibuat di web penjual, mengajukan diri untuk berjualan, menunggu keputusan admin dan mendapat role penjual di session-nya, lewat identity melalui edge.
 sidebar:
   order: 3
-sourceHash: "c91eea3e961a"
+sourceHash: "af44aa75e8cf"
 ---
 
 import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
@@ -71,6 +71,10 @@ mendapat role `seller` dalam sekitar 15 menit setelah persetujuan, di `GET /bff/
 ([Masuk](/id/apis/rest/seller-web/sign-in/), langkah 3) maupun di setiap service. Sebelum itu, endpoint penjual
 yang membaca role dari token, yaitu milik warehouse, pricing dan payment serta daftar produk milik penjual sendiri
 di catalog, menjawab `403`, begitu pula socket merchant, dengan `SELLER_REQUIRED`
-([Mengemas pesanan](/id/apis/rest/seller-web/packing/), langkah 2). Keluar lalu masuk lagi (Masuk, langkah 5 dan 1)
-langsung memulai session dengan role `seller`. Berikutnya adalah
-[Pengaturan toko](/id/apis/rest/seller-web/store-setup/).
+([Mengemas pesanan](/id/apis/rest/seller-web/packing/), langkah 2). Keluar lalu masuk lagi (Masuk, langkah 5 dan 1) langsung memulai session dengan role `seller`, atau aplikasi dapat
+memanggil `POST /bff/session/refresh` segera setelah langkah 3 melaporkan `status: "verified"` untuk menaikkan role
+session yang sedang berjalan tanpa mengeluarkan penjual.
+
+<RestEndpoint id="edge.refreshSession" via="seller-web" />
+
+Berikutnya adalah [Pengaturan toko](/id/apis/rest/seller-web/store-setup/).

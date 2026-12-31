@@ -69,5 +69,10 @@ the `seller` role within about 15 minutes of the approval, in `GET /bff/session`
 ([Sign in](/apis/rest/seller-web/sign-in/), step 3) as in every service. Until then the seller endpoints that read
 the role from the token, those of warehouse, pricing and payment and catalog's list of the seller's own products,
 answer `403`, and so does the merchant socket, with `SELLER_REQUIRED`
-([Pack orders](/apis/rest/seller-web/packing/), step 2). Signing out and in again (Sign in, steps 5 and 1) starts a
-session with the `seller` role at once. [Store set-up](/apis/rest/seller-web/store-setup/) comes next.
+([Pack orders](/apis/rest/seller-web/packing/), step 2). Signing out and in again (Sign in, steps 5 and 1) starts a session with the `seller` role at once, or the
+application can call `POST /bff/session/refresh` once step 3 reports `status: "verified"` to promote the existing
+session immediately without signing the seller out.
+
+<RestEndpoint id="edge.refreshSession" via="seller-web" />
+
+[Store set-up](/apis/rest/seller-web/store-setup/) comes next.

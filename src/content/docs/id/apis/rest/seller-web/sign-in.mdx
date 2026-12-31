@@ -4,7 +4,7 @@ description: Cara aplikasi web penjual memasukkan penjual lewat edge, menjawab c
 sidebar:
   label: Masuk
   order: 1
-sourceHash: "4e922bab99e4"
+sourceHash: "89839f77027c"
 ---
 
 import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
@@ -64,6 +64,16 @@ sebagai gantinya ([Menjadi penjual](/id/apis/rest/seller-web/become-a-seller/), 
 tanpa langkah ini.
 
 <RestEndpoint id="edge.login" via="seller-web" />
+
+### Iframe challenge Turnstile same-origin
+
+Saat Turnstile aktif di `seller-web`, panggilan `POST /bff/login` atau `POST /bff/register` tanpa token terverifikasi
+menjawab `403` `BOT_CHALLENGE_REQUIRED` dengan `challengeUrl: "/bff/turnstile/challenge"`. Muat path tersebut di
+dalam `<iframe>` same-origin, dengarkan pesan `{ source: "kinetix-turnstile", type: "token", value }` dari
+`window.location.origin`, lalu ulangi request dengan header `X-Turnstile-Token: <value>`. Site key tetap dimiliki
+sepenuhnya oleh edge server dan tidak pernah masuk ke bundle klien.
+
+<RestEndpoint id="edge.turnstileChallenge" via="seller-web" />
 
 ## 2. Menjawab challenge dua faktor
 

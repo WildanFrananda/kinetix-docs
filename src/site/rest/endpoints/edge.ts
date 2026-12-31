@@ -249,6 +249,144 @@ export const edgeEndpoints: readonly RestEndpoint[] = [
     source: restSource("edge", "src/http/session_endpoint.tl", 14, 47)
   },
   {
+    id: "edge.refreshSession",
+    service: "edge",
+    method: "POST",
+    path: "/bff/session/refresh",
+    summary: "rest.edge.refreshSession.summary",
+    access: {
+      token: "none",
+      gatewayVerifies: false,
+      who: "rest.edge.refreshSession.who"
+    },
+    request: {
+      headers: [sendsSession],
+      fields: []
+    },
+    cases: [
+      {
+        status: 200,
+        when: "rest.edge.refreshSession.case.renewed",
+        headers: [noStore],
+        json: {
+          authenticated: true,
+          role: "seller",
+          principalId: "0f8b6c1e-5a2d-4c3b-9e7f-1a2b3c4d5e6f",
+          expiresAt: "2026-11-02T08:00:00.000Z"
+        },
+        source: restSource("edge", "src/http/session_endpoint.tl", 141, 143)
+      },
+      {
+        status: 401,
+        when: "rest.edge.refreshSession.case.sessionRequired",
+        headers: [noStore],
+        json: {
+          error: "SESSION_REQUIRED",
+          message: "Sign in first.",
+          requestId
+        },
+        source: restSource("edge", "src/http/session_endpoint.tl", 81, 86)
+      },
+      {
+        status: 401,
+        when: "rest.edge.refreshSession.case.sessionEnded",
+        headers: [expiredSession, noStore],
+        json: {
+          error: "SESSION_ENDED",
+          message: "The session has ended. Sign in again.",
+          requestId
+        },
+        source: restSource("edge", "src/http/session_endpoint.tl", 145, 147)
+      },
+      {
+        status: 403,
+        when: "rest.edge.refreshSession.case.roleRefused",
+        headers: [expiredSession, noStore],
+        json: {
+          error: "ROLE_REFUSED",
+          message: "This account cannot use this application.",
+          requestId
+        },
+        source: restSource("edge", "src/http/session_endpoint.tl", 149, 151)
+      },
+      {
+        status: 429,
+        when: "rest.edge.refreshSession.case.throttled",
+        headers: ["Retry-After: 60", noStore],
+        json: {
+          error: "TOO_MANY_REQUESTS",
+          message: "Too many requests. Try again after Retry-After.",
+          requestId
+        },
+        source: restSource("edge", "src/http/session_endpoint.tl", 117, 126)
+      },
+      {
+        status: 503,
+        when: "rest.edge.refreshSession.case.identityUnavailable",
+        headers: [noStore],
+        json: {
+          error: "IDENTITY_UNAVAILABLE",
+          message: "identity could not be reached, so nothing was decided. Try again later.",
+          requestId
+        },
+        source: restSource("edge", "src/http/session_endpoint.tl", 157, 158)
+      }
+    ],
+    source: restSource("edge", "src/http/session_endpoint.tl", 65, 158)
+  },
+  {
+    id: "edge.turnstileChallenge",
+    service: "edge",
+    method: "GET",
+    path: "/bff/turnstile/challenge",
+    summary: "rest.edge.turnstileChallenge.summary",
+    access: {
+      token: "none",
+      gatewayVerifies: false,
+      who: "rest.edge.turnstileChallenge.who"
+    },
+    request: {
+      fields: []
+    },
+    cases: [
+      {
+        status: 200,
+        when: "rest.edge.turnstileChallenge.case.served",
+        headers: [
+          "Content-Type: text/html; charset=utf-8",
+          "X-Frame-Options: SAMEORIGIN",
+          "Content-Security-Policy: default-src 'none'; script-src 'nonce-<hex>' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://challenges.cloudflare.com; style-src 'nonce-<hex>'; frame-ancestors 'self'",
+          noStore
+        ],
+        raw: "<!DOCTYPE html>\n<html lang=\"en\">...window.parent.postMessage({ source: 'kinetix-turnstile', type, value }, targetOrigin)...</html>",
+        source: restSource("edge", "src/http/turnstile_challenge.tl", 147, 156)
+      },
+      {
+        status: 404,
+        when: "rest.edge.turnstileChallenge.case.notOffered",
+        headers: [noStore],
+        json: {
+          error: "NOT_FOUND",
+          message: "Nothing is served at this path.",
+          requestId
+        },
+        source: restSource("edge", "src/http/router.tl", 344, 346)
+      },
+      {
+        status: 503,
+        when: "rest.edge.turnstileChallenge.case.unavailable",
+        headers: [noStore],
+        json: {
+          error: "BOT_CHALLENGE_UNAVAILABLE",
+          message: "Bot challenge verification is temporarily unavailable. Try again later.",
+          requestId
+        },
+        source: restSource("edge", "src/http/turnstile_challenge.tl", 122, 126)
+      }
+    ],
+    source: restSource("edge", "src/http/turnstile_challenge.tl", 147, 156)
+  },
+  {
     id: "edge.login",
     service: "edge",
     method: "POST",
