@@ -34,8 +34,8 @@ export const restReleases: Readonly<Record<RestService, RestRelease>> = {
   },
   order: {
     repository: "kinetix-order-service",
-    tag: "v1.8.0",
-    commit: "2ac21263836f5c293f785ab5889e893a1770035a"
+    tag: "v1.9.0",
+    commit: "1b244bf594a1c2327ed9db62dfd90553aacc771a"
   },
   review: {
     repository: "kinetix-review-service",
@@ -49,8 +49,8 @@ export const restReleases: Readonly<Record<RestService, RestRelease>> = {
   },
   matching: {
     repository: "kinetix-matching-service",
-    tag: "v1.10.0",
-    commit: "1624ef285fde93a6cc8a82e54a18edc1e6c0867e"
+    tag: "v1.14.0",
+    commit: "960e1914735cd080bc2caf9321fc47f46dd319bd"
   },
   payment: {
     repository: "kinetix-payment-service",

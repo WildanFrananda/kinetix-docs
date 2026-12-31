@@ -3,7 +3,7 @@ title: Mulai bertugas dan mengantar
 description: Kurir membuka socket event terpadu di edge, mulai bertugas dan melaporkan posisi, menerima job yang ditugaskan matching, mengambil paketnya, meng-upload foto bukti ke storage, dan melaporkan pengantaran.
 sidebar:
   order: 4
-sourceHash: "999f96cbd5f1"
+sourceHash: "894d7897dea1"
 ---
 
 import RestEndpoint from "../../../../../../components/RestEndpoint.astro";
@@ -25,7 +25,7 @@ Koneksi WebSocket ke `wss://api.wildanfrananda.my.id/ws/v1/events` dengan `Autho
 Edge memverifikasi token Bearer ke `/api/v1/auth/me` milik identity, lalu membuka WebSocket upstream internal milik
 matching (`WebSock`) dengan token yang sama dan `X-Edge-Role: courier`
 ([#L346-L386](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L346-L386),
-[event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket_plug.ex#L24-L48)).
+[event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching_web/event_socket_plug.ex#L24-L48)).
 Ketika matching menolak upgrade upstream dengan `401`, `403` (misalnya `pending_approval`), atau `429`, edge menutup
 socket upstream, melepas kuota koneksi, dan meneruskan `401` `SESSION_ENDED`, `403` `FORBIDDEN`, atau `429`
 `TOO_MANY_REQUESTS` alih-alih meng-upgrade atau menyamarkannya sebagai `503`
@@ -45,24 +45,25 @@ Setelah jawaban sementara atau koneksi terputus, aplikasi kurir menunggu 1, 2, 4
 
 Setiap frame adalah objek JSON `camelCase` dengan `event`, `schemaVersion: 1`, `requestId` opsional untuk korelasi
 perintah-balasan, dan `data`
-([envelope.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/events/envelope.ex#L24-L70)).
+([envelope.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching_web/events/envelope.ex#L24-L70)).
 Tidak ada langkah join channel: tepat setelah upgrade, matching mem-push `matching.job.snapshot` berisi `dutyStatus`,
-`activeOrder` kurir, serta array lengkap `activeOrders` (membawa alamat jemput dan antar yang mudah dibaca, nama toko
-dan penerima, tier pengiriman, serta ongkos kirim dalam satuan minor), sehingga kurir yang tersambung kembali di tengah
-pengantaran langsung melanjutkan; langkah 7 menjelaskan bagaimana aplikasi memperlakukannya:
+`activeOrder` kurir, serta array lengkap `activeOrders` (membawa `customerPrincipalId`, alamat jemput dan antar yang
+mudah dibaca, nama toko dan penerima, tier pengiriman, ongkos kirim dalam satuan minor, serta `podPhotoUrl` presigned
+untuk job terkirim), sehingga kurir yang tersambung kembali di tengah pengantaran langsung melanjutkan; langkah 7
+menjelaskan bagaimana aplikasi memperlakukannya:
 
 <RestSocketMessage id="matching.driverSocket.snapshot" />
 
 Frame tanpa JSON `event` yang valid atau dengan `schemaVersion` selain `1` menerima `command.error`
 (`INVALID_PAYLOAD` atau `UNSUPPORTED_SCHEMA_VERSION`), dan nama perintah yang tidak dikenal menerima `UNKNOWN_EVENT`
-([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket.ex#L209-L240),
-[#L391-L393](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket.ex#L391-L393)).
+([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching_web/event_socket.ex#L209-L240),
+[#L391-L393](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching_web/event_socket.ex#L391-L393)).
 
 ## 3. Jaga socket tetap hidup
 
 Baik edge maupun matching menegakkan batas idle WebSocket 60 detik
 ([event_socket.tl](https://github.com/WildanFrananda/kinetix-edge-service/blob/ad57192aa35f3e8f38a5fcac0af27e2c5c8da12c/src/http/event_socket.tl#L36),
-[event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket_plug.ex#L45-L48)),
+[event_socket_plug.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching_web/event_socket_plug.ex#L45-L48)),
 jadi kurir yang tidak mengirim posisi tetap menjaga socket terbuka dengan `system.ping`:
 
 <RestSocketMessage id="matching.driverSocket.heartbeat" />
@@ -76,9 +77,9 @@ kemudian mengatur status `online` lagi seperti langkah 4.
 ## 4. Mulai bertugas
 
 Kirim `courier.duty.set` dengan `online`. Ketika socket berakhir, matching mengubah status kurir menjadi `offline`
-([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket.ex#L195-L202),
-[driver_state.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/tracking/driver_state.ex#L286-L289),
-[#L318-L321](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/tracking/driver_state.ex#L318-L321)),
+([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching_web/event_socket.ex#L195-L202),
+[driver_state.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/tracking/driver_state.ex#L286-L289),
+[#L318-L321](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/tracking/driver_state.ex#L318-L321)),
 jadi kurir yang bertugas mengirimkannya lagi setiap kali tersambung kembali:
 
 <RestSocketMessage id="matching.driverSocket.status" />
@@ -89,8 +90,8 @@ Aplikasi kurir meminta izin lokasi dan menyalakan GPS sebelum menyatakan diri on
 ## 5. Kirim posisi live
 
 Dispatch otomatis hanya mempertimbangkan kurir yang posisinya tiba setelah mulai bertugas
-([driver_state.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/tracking/driver_state.ex#L153-L161),
-[dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/dispatch.ex#L636-L644)),
+([driver_state.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/tracking/driver_state.ex#L153-L161),
+[dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/dispatch.ex#L639-L646)),
 sehingga `courier.location.ping` langsung menyusul langkah 4:
 
 <RestSocketMessage id="matching.driverSocket.ping" />
@@ -98,7 +99,7 @@ sehingga `courier.location.ping` langsung menyusul langkah 4:
 Saat kurir memegang job aktif `assigned` atau `picked_up` yang terikat dengan `orderNumber` toko, matching juga
 menerbitkan setiap ping yang diterima sebagai `courier.location.updated` ke Redis Pub/Sub `matching:position:{orderNumber}`
 untuk pembeli yang berlangganan
-([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket.ex#L395-L414)).
+([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching_web/event_socket.ex#L395-L414)).
 Aplikasi kurir langsung mengirim satu ping, lalu setiap 4 detik bila bergerak minimal 5 meter, dan menyimpan ke buffer
 offline langkah 6 jika terputus atau terkena `RATE_LIMITED`
 ([duty_repository_impl.dart](https://github.com/WildanFrananda/kinetix-courier-mobile/blob/29a96d33884f3ee9ff2831043e34aee2da235088/lib/repositories/duty_repository_impl.dart#L208-L218),
@@ -119,9 +120,10 @@ mulai yang terlama, dan baru menghapus batch setelah `command.ack` diterima (ter
 ## 7. Terima job
 
 Tidak ada tawaran untuk diterima atau ditolak. matching menugaskan job otomatis kepada kurir `online` terdekat yang
-kendaraannya sanggup membawa berat paket, atau atas pilihan admin, lalu mem-push `matching.job.assigned` ke socket
-([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/dispatch.ex#L628-L644),
-[#L703-L707](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/dispatch.ex#L703-L707)).
+kendaraannya sanggup membawa berat paket, atau atas pilihan admin, mem-push `matching.job.assigned` ke socket, dan
+memicu push notification best-effort `TEMPLATE_COURIER_ASSIGNED` lewat notification
+([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/dispatch.ex#L632-L646),
+[#L706-L711](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/dispatch.ex#L706-L711)).
 Selain `matching.job.snapshot` dari langkah 2, tiga push server menyangkut job kurir:
 
 <RestSocketMessage id="matching.driverSocket.orderAssigned" />
@@ -182,7 +184,7 @@ mencoba ulang hingga dibalas serta pada `PROOF_UNVERIFIABLE`, dan menyimpan draf
 
 Di akhir shift, kirim `courier.duty.set` dengan `offline`, pesan yang sama dengan langkah 4. matching lalu berhenti
 menawarkan job baru kepada kurir tersebut
-([driver_state.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/tracking/driver_state.ex#L245-L247)).
+([driver_state.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/tracking/driver_state.ex#L245-L247)).
 [Keluar](/id/apis/rest/courier-app/stay-signed-in/) juga menutup socket-nya.
 
 ## 13. Baca pengiriman aktif dan riwayat

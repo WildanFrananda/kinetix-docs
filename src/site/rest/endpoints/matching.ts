@@ -8,6 +8,8 @@ const traceId: string = "6f1c2b9e-3d4a-4f5e-8a7b-9c0d1e2f3a4b";
 const courierOne: string = "11111111-1111-4111-8111-111111111117";
 const courierTwo: string = "22222222-2222-4222-8222-222222222221";
 const courierThree: string = "33333333-3333-4333-8333-333333333309";
+const buyerOne: string = "44444444-4444-4444-8444-444444444401";
+const buyerTwo: string = "55555555-5555-4555-8555-555555555502";
 
 const photoSha256: string = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
@@ -83,6 +85,7 @@ const courierAssignedJob: JsonValue = {
   awbNumber: "KNX-20261022-MFRGGZDFMZTWQ",
   status: "assigned",
   merchantPrincipalId: "27f2d4c2-9519-4e8a-9857-355a0c066349",
+  customerPrincipalId: buyerOne,
   courierPrincipalId: courierOne,
   weightKg: 2,
   pickup: { latitude: -6.1754, longitude: 106.8272 },
@@ -107,6 +110,7 @@ const courierDeliveredJob: JsonValue = {
   awbNumber: "KNX-20261022-NBSWY3DPEB3W6",
   status: "delivered",
   merchantPrincipalId: "74183bec-5cd4-4e1b-ad14-11975e537dd6",
+  customerPrincipalId: buyerTwo,
   courierPrincipalId: courierOne,
   weightKg: 1,
   pickup: { latitude: -6.1862, longitude: 106.834 },
@@ -120,7 +124,12 @@ const courierDeliveredJob: JsonValue = {
   shippingFeeCurrency: "IDR",
   assignedAt: "2026-10-22T02:31:40.551208Z",
   deliveredAt: "2026-10-22T03:04:12.310577Z",
-  podPhotoUrl: `https://storage.wildanfrananda.my.id/example-bucket/pod/4812/${photoSha256}.jpg`,
+  podPhotoUrl:
+    `https://storage.wildanfrananda.my.id/example-bucket/pod/4812/${photoSha256}.jpg` +
+    "?X-Amz-Algorithm=AWS4-HMAC-SHA256" +
+    "&X-Amz-Credential=<access-key>%2F20261022%2F<region>%2Fs3%2Faws4_request" +
+    "&X-Amz-Date=20261022T031500Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host" +
+    "&X-Amz-Signature=<signature>",
   podSignature:
     "data:image/png;base64," +
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -600,7 +609,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
           data: [assignedJob, deliveredJob],
           next_cursor: 4812
         },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 267, 281)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 270, 283)
       },
       {
         status: 400,
@@ -767,7 +776,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.matching.assignDispatch.case.assigned",
         json: { data: assignedJob },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 350, 362)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 353, 364)
       },
       {
         status: 400,
@@ -847,7 +856,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.matching.unassignDispatch.case.unassigned",
         json: { data: pendingJob },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 364, 379)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 367, 380)
       },
       {
         status: 400,
@@ -925,7 +934,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
             inserted_at: "2026-09-08T04:20:15.003871Z"
           }
         },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 432, 442)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 435, 444)
       },
       {
         status: 400,
@@ -981,7 +990,7 @@ export const matchingEndpoints: readonly RestEndpoint[] = [
         status: 200,
         when: "rest.matching.driverDispatches.case.listed",
         json: { data: [assignedJob] },
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 307, 316)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 310, 318)
       },
       {
         status: 400,

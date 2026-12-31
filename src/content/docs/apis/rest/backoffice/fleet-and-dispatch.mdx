@@ -15,11 +15,11 @@ addresses as on [Sign in](/apis/rest/backoffice/sign-in/), the admin reads the f
 couriers near a pickup, assigns, unassigns or cancels, and lists one courier's jobs. Kong checks the token on every
 endpoint here, matching checks the role, and matching records every request on these routes with the admin's account and
 its outcome
-([router.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/router.ex#L33-L72)).
+([router.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching_web/router.ex#L33-L72)).
 
 The courier's app holds a unified event WebSocket relayed via edge to matching, which subscribes to that
 courier's dispatch events on connect
-([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket.ex#L38-L66)).
+([event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching_web/event_socket.ex#L38-L66)).
 That is how steps 7, 8 and 9 reach the courier's app.
 
 ## 1. List the fleet
@@ -68,11 +68,12 @@ couriers nearest first, whatever their duty status; only one whose `status` is `
 ## 7. Give a waiting job to a courier
 
 Send the chosen courier's `courier_principal_id` from step 6 as `courier_principal_id`, with the job's `id` in
-the path. On success matching pushes `matching.job.assigned` to that courier's socket
-([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/dispatch.ex#L703-L707),
-[event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket.ex#L119-L129)),
+the path. On success matching pushes `matching.job.assigned` to that courier's socket and schedules a best-effort
+`TEMPLATE_COURIER_ASSIGNED` push notification via notification
+([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/dispatch.ex#L706-L711),
+[event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching_web/event_socket.ex#L119-L129)),
 carrying `data.order` in `camelCase`
-([mapper.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/events/mapper.ex#L13-L37)):
+([mapper.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching_web/events/mapper.ex#L14-L39)):
 
 ```json
 {
@@ -81,6 +82,7 @@ carrying `data.order` in `camelCase`
   "awbNumber": "KX-4813",
   "status": "assigned",
   "merchantPrincipalId": "merch-01",
+  "customerPrincipalId": null,
   "courierPrincipalId": "11111111-1111-4111-8111-111111111117",
   "weightKg": 2,
   "pickup": { "latitude": -6.1754, "longitude": 106.8272 },
@@ -102,12 +104,12 @@ carrying `data.order` in `camelCase`
 
 The admin's choice overrides two checks automatic dispatch makes: matching compares neither the courier's capacity
 with the job's `weight_kg` nor the age of the courier's last position
-([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/dispatch.ex#L350-L362),
-against [dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/dispatch.ex#L636-L644)).
+([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/dispatch.ex#L353-L364),
+against [dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/dispatch.ex#L639-L646)).
 After a `500` or a `503`, from matching or from the edge, read the job again (step 5) before repeating: the
 assignment may have been made, and one that failed while it was being written leaves the job `pending` and the courier
 free
-([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/dispatch.ex#L667-L701)).
+([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/dispatch.ex#L670-L702)).
 
 <RestEndpoint id="matching.assignDispatch" via="backoffice" />
 
@@ -115,8 +117,8 @@ free
 
 Unassign a job whose `status` is `assigned`, with its `id` in the path. Matching pushes `matching.job.unassigned`
 with the job's `id` and `orderNumber` to the courier who held it, then `matching.job.snapshot`, carrying `activeOrder` and `activeOrders`
-([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/dispatch.ex#L473-L484),
-[event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket.ex#L143-L175)).
+([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/dispatch.ex#L476-L487),
+[event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching_web/event_socket.ex#L143-L175)).
 The job is `pending` again, for matching to offer to another courier or for step 7.
 
 <RestEndpoint id="matching.unassignDispatch" via="backoffice" />
@@ -126,9 +128,9 @@ The job is `pending` again, for matching to offer to another courier or for step
 Only a job with no `order_number` can be cancelled: a job that carries one, as every job order books does, answers
 `409` `bound_to_order` whatever its status. When the cancelled job was `assigned`, matching pushes `matching.job.updated`
 with the job, `status` `cancelled`, to the courier who held it
-([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/dispatch.ex#L775-L782),
-[dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching/dispatch.ex#L813-L819),
-[event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/1624ef285fde93a6cc8a82e54a18edc1e6c0867e/lib/kinetix_matching_web/event_socket.ex#L131-L141));
+([dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/dispatch.ex#L779-L786),
+[dispatch.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/dispatch.ex#L817-L823),
+[event_socket.ex](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching_web/event_socket.ex#L131-L141));
 a `pending` job has no courier to tell.
 
 <RestEndpoint id="matching.cancelDispatch" via="backoffice" />

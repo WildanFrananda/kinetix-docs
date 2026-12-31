@@ -1,7 +1,7 @@
 ---
 title: notification
 description: Push dan email untuk orang-orang yang berkepentingan dengan sebuah order. notification memiliki device token milik handset dan catatan setiap pesan yang ia terima; sebuah service hanya boleh memintanya mengirim template yang diberikan kepadanya, dan sebuah handset hanya mendaftarkan dirinya sendiri.
-sourceHash: "010b5fe326a2"
+sourceHash: "60631c679b98"
 ---
 
 import ServiceCalls from "../../../../components/ServiceCalls.astro";
@@ -19,8 +19,10 @@ Tabel-tabel di halaman ini dihasilkan dari data terverifikasi yang sama dengan
 [peta sistem](/id/architecture/system-map/), pada commit yang ditautkan dari setiap baris. Prosanya
 diperiksa terhadap notification
 [v1.4.0](https://github.com/WildanFrananda/kinetix-notification-service/tree/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0),
-versi yang berjalan di production. Di production satu service diberi template: notary, yang sejak 2026-10-20
-memberi tahu para pemegang bahwa statement atas saldo mereka sudah siap. Route untuk handset juga sudah aktif.
+versi yang berjalan di production. Di production tiga pemanggil gRPC diberi izin: [notary](/id/services/notary/)
+(`Notify` dengan `TEMPLATE_LIABILITY_STATEMENT`), [matching](/id/services/matching/) (`Notify` dengan
+`TEMPLATE_COURIER_ASSIGNED`), dan [communication](/id/services/communication/) (`SendCallWakeup` untuk panggilan
+suara order aktif yang masuk). Route untuk handset juga sudah aktif.
 
 ## Sekilas
 
@@ -39,7 +41,8 @@ Lewat gRPC, lima operasi: `Notify` mengirim, `GetDelivery` melaporkan nasib sebu
 `RegisterDevice` serta `ForgetDevice` ditujukan bagi service tepercaya yang bertindak atas nama sebuah handset,
 dan `SendCallWakeup` mengirim push data berprioritas tinggi untuk panggilan suara order aktif yang masuk
 ([GrpcNotificationServer.scala](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcNotificationServer.scala#L92-L141)).
-Setiap pemanggil diberi operasi satu per satu, dan production memberikan satu: notary boleh memanggil `Notify`.
+Setiap pemanggil diberi operasi satu per satu; production memberikan `Notify` kepada notary dan matching, serta
+`SendCallWakeup` kepada communication.
 
 <ServiceServes service="notification" />
 
@@ -218,9 +221,10 @@ tebakan.
   [harus diisi walaupun kosong](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/config/Env.scala#L12-L21),
   dan grant untuk operasi yang tidak dilayani notification
   [menghentikannya saat start](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/Main.scala#L231-L243):
-  grant yang salah eja kalau tidak begitu tidak memberi apa-apa, diam-diam. Di production masing-masing
-  berisi satu grant: `notary@notification.v1.NotificationService/Notify`, dan
-  `notary:TEMPLATE_LIABILITY_STATEMENT`.
+  grant yang salah eja kalau tidak begitu tidak memberi apa-apa, diam-diam. Di production, pemanggil gRPC-nya
+  adalah `notary@notification.v1.NotificationService/Notify`, `matching@notification.v1.NotificationService/Notify`,
+  dan `communication@notification.v1.NotificationService/SendCallWakeup`, sedangkan grant template-nya adalah
+  `notary:TEMPLATE_LIABILITY_STATEMENT` dan `matching:TEMPLATE_COURIER_ASSIGNED`.
 - **Service mana pun yang punya sertifikat dari CA Kinetix** boleh menanyakan apa yang dilayani port gRPC
   lewat reflection, dan tidak lebih.
   [Handshake-nya mewajibkan sertifikat client](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/ServiceIdentity.scala#L10-L21).
@@ -244,8 +248,8 @@ tebakan.
   tampak sama.
 - Saat start, log-nya
   [menyebut siapa diberi apa](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/Main.scala#L154-L160);
-  di production ia diawali
-  `gRPC callers: notary (notification.v1.NotificationService/Notify); templates: notary (LiabilityStatement)`,
+  di production log itu mencantumkan pemanggil gRPC yang diizinkan (`notary`, `matching`, `communication`) beserta
+  grant template-nya (`notary: LiabilityStatement`, `matching: CourierAssigned`),
   dan menyebut `nobody` di tempat yang tidak diberi grant. Panggilan yang ditolak dicatat di log bersama method
   dan peer-nya.
 - Interceptor metrics gRPC

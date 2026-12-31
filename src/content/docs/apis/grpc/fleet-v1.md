@@ -1,40 +1,40 @@
 ---
 title: "fleet.v1"
-description: "The fleet.v1 gRPC package in kinetix-contracts 1.17.1: its services, messages and enums."
+description: "The fleet.v1 gRPC package in kinetix-contracts 1.18.0: its services, messages and enums."
 editUrl: false
 ---
 
 <div class="grpc-reference">
 
-Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/v/1.17.1) of kinetix-contracts: [`fleet/v1/fleet.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto), [`fleet/v1/registry.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/registry.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
+Generated from release [1.18.0](https://www.npmjs.com/package/kinetix-contracts/v/1.18.0) of kinetix-contracts: [`fleet/v1/fleet.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto), [`fleet/v1/registry.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/registry.proto). Servers and callers are those on the [system map](/architecture/system-map/); a dash means the map records none.
 
 ## Services
 
 ### CourierTelemetryService
 
-[`fleet/v1/fleet.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L8)
+[`fleet/v1/fleet.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L8)
 
 | RPC | Request → response | Served by | Called by |
 | --- | --- | --- | --- |
-| [`DispatchCourier`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L9) | [`DispatchCourierRequest`](#dispatchcourierrequest) → [`DispatchCourierResponse`](#dispatchcourierresponse) | [matching](/services/matching/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Fulfillment/CourierDispatcher.cs#L75) |
-| [`StreamDriverLocation`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L10) | `stream` [`DriverLocationPing`](#driverlocationping) → `stream` [`DriverLocationAck`](#driverlocationack) | — | — |
-| [`GetDispatchShadowSnapshot`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L11) | [`GetDispatchShadowSnapshotRequest`](#getdispatchshadowsnapshotrequest) → [`GetDispatchShadowSnapshotResponse`](#getdispatchshadowsnapshotresponse) | — | — |
-| [`GetDispatchCallContext`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L12) | [`GetDispatchCallContextRequest`](#getdispatchcallcontextrequest) → [`GetDispatchCallContextResponse`](#getdispatchcallcontextresponse) | [matching](/services/matching/) | [communication](https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/grpc/GrpcOrderCallAuthorizer.cpp#L173) |
+| [`DispatchCourier`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L9) | [`DispatchCourierRequest`](#dispatchcourierrequest) → [`DispatchCourierResponse`](#dispatchcourierresponse) | [matching](/services/matching/) | [order](https://github.com/WildanFrananda/kinetix-order-service/blob/1b244bf594a1c2327ed9db62dfd90553aacc771a/Application/Fulfillment/CourierDispatcher.cs#L75) |
+| [`StreamDriverLocation`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L10) | `stream` [`DriverLocationPing`](#driverlocationping) → `stream` [`DriverLocationAck`](#driverlocationack) | — | — |
+| [`GetDispatchShadowSnapshot`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L11) | [`GetDispatchShadowSnapshotRequest`](#getdispatchshadowsnapshotrequest) → [`GetDispatchShadowSnapshotResponse`](#getdispatchshadowsnapshotresponse) | — | — |
+| [`GetDispatchCallContext`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L12) | [`GetDispatchCallContextRequest`](#getdispatchcallcontextrequest) → [`GetDispatchCallContextResponse`](#getdispatchcallcontextresponse) | [matching](/services/matching/) | [communication](https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/grpc/GrpcOrderCallAuthorizer.cpp#L173) |
 
 ### FleetRegistryService
 
-[`fleet/v1/registry.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/registry.proto#L7)
+[`fleet/v1/registry.proto:7`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/registry.proto#L7)
 
 | RPC | Request → response | Served by | Called by |
 | --- | --- | --- | --- |
-| [`RegisterDriver`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/registry.proto#L8) | [`RegisterDriverRequest`](#registerdriverrequest) → [`RegisterDriverResponse`](#registerdriverresponse) | — | — |
-| [`ActivateDriver`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/registry.proto#L9) | [`ActivateDriverRequest`](#activatedriverrequest) → [`ActivateDriverResponse`](#activatedriverresponse) | — | — |
+| [`RegisterDriver`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/registry.proto#L8) | [`RegisterDriverRequest`](#registerdriverrequest) → [`RegisterDriverResponse`](#registerdriverresponse) | — | — |
+| [`ActivateDriver`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/registry.proto#L9) | [`ActivateDriverRequest`](#activatedriverrequest) → [`ActivateDriverResponse`](#activatedriverresponse) | — | — |
 
 ## Messages
 
 ### DispatchCourierRequest
 
-[`fleet/v1/fleet.proto:15`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L15)
+[`fleet/v1/fleet.proto:15`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L15)
 
 | Field | Number | Type | Notes |
 | --- | --- | --- | --- |
@@ -53,10 +53,11 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 | `recipient_name` | 13 | `string` |  |
 | `shipping_service_tier` | 14 | `string` |  |
 | `shipping_fee` | 15 | [`common.v1.Money`](/apis/grpc/common-v1/#money) |  |
+| `customer_principal_id` | 16 | `string` |  |
 
 ### DispatchCourierResponse
 
-[`fleet/v1/fleet.proto:33`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L33)
+[`fleet/v1/fleet.proto:34`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L34)
 
 | Field | Number | Type | Notes |
 | --- | --- | --- | --- |
@@ -72,7 +73,7 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 
 ### DriverLocationPing
 
-[`fleet/v1/fleet.proto:45`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L45)
+[`fleet/v1/fleet.proto:46`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L46)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -85,7 +86,7 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 
 ### DriverLocationAck
 
-[`fleet/v1/fleet.proto:54`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L54)
+[`fleet/v1/fleet.proto:55`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L55)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -95,7 +96,7 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetDispatchShadowSnapshotRequest
 
-[`fleet/v1/fleet.proto:60`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L60)
+[`fleet/v1/fleet.proto:61`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L61)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -104,7 +105,7 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 
 ### AnonymizedDispatchOrder
 
-[`fleet/v1/fleet.proto:65`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L65)
+[`fleet/v1/fleet.proto:66`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L66)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -115,7 +116,7 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 
 ### AnonymizedDispatchCourier
 
-[`fleet/v1/fleet.proto:72`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L72)
+[`fleet/v1/fleet.proto:73`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L73)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -126,7 +127,7 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetDispatchShadowSnapshotResponse
 
-[`fleet/v1/fleet.proto:79`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L79)
+[`fleet/v1/fleet.proto:80`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L80)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -138,7 +139,7 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetDispatchCallContextRequest
 
-[`fleet/v1/fleet.proto:96`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L96)
+[`fleet/v1/fleet.proto:97`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L97)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -146,7 +147,7 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 
 ### GetDispatchCallContextResponse
 
-[`fleet/v1/fleet.proto:100`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L100)
+[`fleet/v1/fleet.proto:101`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L101)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -159,7 +160,7 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 
 ### RegisterDriverRequest
 
-[`fleet/v1/registry.proto:12`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/registry.proto#L12)
+[`fleet/v1/registry.proto:12`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/registry.proto#L12)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -169,7 +170,7 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 
 ### RegisterDriverResponse
 
-[`fleet/v1/registry.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/registry.proto#L18)
+[`fleet/v1/registry.proto:18`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/registry.proto#L18)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -180,7 +181,7 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ActivateDriverRequest
 
-[`fleet/v1/registry.proto:25`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/registry.proto#L25)
+[`fleet/v1/registry.proto:25`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/registry.proto#L25)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -188,7 +189,7 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 
 ### ActivateDriverResponse
 
-[`fleet/v1/registry.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/registry.proto#L29)
+[`fleet/v1/registry.proto:29`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/registry.proto#L29)
 
 | Field | Number | Type |
 | --- | --- | --- |
@@ -201,7 +202,7 @@ Generated from release [1.17.1](https://www.npmjs.com/package/kinetix-contracts/
 
 ### DispatchCallStatus
 
-[`fleet/v1/fleet.proto:87`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/fleet/v1/fleet.proto#L87)
+[`fleet/v1/fleet.proto:88`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/fleet/v1/fleet.proto#L88)
 
 | Name | Number |
 | --- | --- |

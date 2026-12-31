@@ -16,8 +16,10 @@ whom, and the record of what it was asked to send and what became of each attemp
 The tables on this page are generated from the same verified data as the
 [system map](/architecture/system-map/), at the commits linked from each row. The prose is checked
 against notification [v1.4.0](https://github.com/WildanFrananda/kinetix-notification-service/tree/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0),
-the version in production. In production one service is granted a template: the notary, which since 2026-10-20
-tells holders that a statement of their balance is ready. The handset routes are live too.
+the version in production. Production grants three gRPC callers: [notary](/services/notary/) (`Notify` with
+`TEMPLATE_LIABILITY_STATEMENT`), [matching](/services/matching/) (`Notify` with `TEMPLATE_COURIER_ASSIGNED`),
+and [communication](/services/communication/) (`SendCallWakeup` for incoming active-order voice calls). The
+handset routes are live too.
 
 ## At a glance
 
@@ -35,7 +37,8 @@ Over gRPC, five operations: `Notify` sends, `GetDelivery` reports what became of
 `RegisterDevice` and `ForgetDevice` are for a trusted service acting for a handset, and `SendCallWakeup`
 sends a high-priority data push for an incoming active-order voice call
 ([GrpcNotificationServer.scala](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/infrastructure/grpc/GrpcNotificationServer.scala#L92-L141)).
-Each caller is granted operations one by one, and production grants one: the notary may call `Notify`.
+Each caller is granted operations one by one; production grants `Notify` to notary and matching, and
+`SendCallWakeup` to communication.
 
 <ServiceServes service="notification" />
 
@@ -209,8 +212,10 @@ read is reported as a store failure, never read as a guess.
   [must be set even when empty](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/config/Env.scala#L12-L21),
   and a grant for an operation notification does not serve
   [stops it starting](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/Main.scala#L231-L243):
-  a misspelt grant would otherwise grant nothing, silently. In production each holds one grant:
-  `notary@notification.v1.NotificationService/Notify`, and `notary:TEMPLATE_LIABILITY_STATEMENT`.
+  a misspelt grant would otherwise grant nothing, silently. In production, gRPC callers are
+  `notary@notification.v1.NotificationService/Notify`, `matching@notification.v1.NotificationService/Notify`,
+  and `communication@notification.v1.NotificationService/SendCallWakeup`, while template grants are
+  `notary:TEMPLATE_LIABILITY_STATEMENT` and `matching:TEMPLATE_COURIER_ASSIGNED`.
 - **Any service with a certificate from Kinetix's CA** may ask the gRPC port what it serves, through
   reflection, and nothing else.
   [The handshake requires a client certificate](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/ServiceIdentity.scala#L10-L21).
@@ -232,8 +237,8 @@ read is reported as a store failure, never read as a guess.
   the same.
 - At start-up the log
   [names who is granted what](https://github.com/WildanFrananda/kinetix-notification-service/blob/7a6d858fa166492a76f801cbd3ffb9bd7d90e9d0/src/main/scala/com/kinetix/notification/Main.scala#L154-L160);
-  in production it begins
-  `gRPC callers: notary (notification.v1.NotificationService/Notify); templates: notary (LiabilityStatement)`,
+  in production it lists the granted gRPC callers (`notary`, `matching`, `communication`) alongside the template
+  grants (`notary: LiabilityStatement`, `matching: CourierAssigned`),
   and says `nobody` where nothing is granted. A refused call is logged with the method and the peer.
 - The gRPC metrics interceptors
   [close the call they wrap](https://github.com/WildanFrananda/kinetix-notification-service/blob/510a1ecf16006e28913c30d9861c95af3af226b9/src/main/scala/com/kinetix/notification/infrastructure/grpc/ServerMetricsInterceptor.scala#L24-L29)

@@ -8,9 +8,15 @@ const buyerSocket = "edge.buyerSocket";
 
 const photoSha256 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 const photoUrl = `https://storage.wildanfrananda.my.id/kinetix-delivery-proof/orders/4812/${photoSha256}.jpg`;
+const signedPhotoUrl =
+  `${photoUrl}?X-Amz-Algorithm=AWS4-HMAC-SHA256` +
+  "&X-Amz-Credential=<access-key>%2F20261116%2F<region>%2Fs3%2Faws4_request" +
+  "&X-Amz-Date=20261116T034210Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host" +
+  "&X-Amz-Signature=<signature>";
 const orderNumber = "ORD-2026-4812";
 const orderUuid = "019a0000-0000-7000-8000-000000000101";
 const courierPrincipalId = "11111111-1111-4111-8111-111111111117";
+const customerPrincipalId = "44444444-4444-4444-8444-444444444401";
 
 const assignedOrder = {
   id: 4812,
@@ -18,6 +24,7 @@ const assignedOrder = {
   awbNumber: "KX-4812",
   status: "assigned",
   merchantPrincipalId: "merch-01",
+  customerPrincipalId,
   courierPrincipalId,
   weightKg: 2,
   pickup: { latitude: -6.1754, longitude: 106.8272 },
@@ -46,7 +53,7 @@ const deliveredOrder = {
   ...pickedUpOrder,
   status: "delivered",
   deliveredAt: "2026-11-16T03:42:10.000000Z",
-  podPhotoUrl: photoUrl,
+  podPhotoUrl: signedPhotoUrl,
   podSignature: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA…",
   eventSequence: 3
 };
@@ -519,7 +526,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           data: { order: pickedUpOrder }
         },
         when: "rest.matching.driverSocket.pickup.reply.pickedUp",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 411, 422)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 414, 423)
       },
       {
         status: "error",
@@ -536,7 +543,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
         status: "error",
         frame: commandError("req-pickup-1", "NOT_FOUND", "not_found", "Requested resource was not found"),
         when: "rest.matching.driverSocket.pickup.reply.notFound",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 721, 730)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 724, 734)
       },
       {
         status: "error",
@@ -547,7 +554,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Action not permitted for this principal"
         ),
         when: "rest.matching.driverSocket.pickup.reply.forbidden",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 733, 737)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 736, 741)
       },
       {
         status: "error",
@@ -558,7 +565,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Order cannot transition from its current state"
         ),
         when: "rest.matching.driverSocket.pickup.reply.invalidTransition",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 741, 764)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 743, 768)
       }
     ],
     source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 323, 341)
@@ -594,7 +601,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           }
         },
         when: "rest.matching.driverSocket.podUpload.reply.address",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 381, 400)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 384, 400)
       },
       {
         status: "error",
@@ -622,7 +629,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
         status: "error",
         frame: commandError("req-pod-1", "NOT_FOUND", "not_found", "Requested resource was not found"),
         when: "rest.matching.driverSocket.podUpload.reply.notFound",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 234, 240)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 237, 242)
       },
       {
         status: "error",
@@ -633,7 +640,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Action not permitted for this principal"
         ),
         when: "rest.matching.driverSocket.podUpload.reply.forbidden",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 733, 737)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 736, 741)
       },
       {
         status: "error",
@@ -644,7 +651,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Order cannot transition from its current state"
         ),
         when: "rest.matching.driverSocket.podUpload.reply.invalidTransition",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 444, 445)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 447, 448)
       }
     ],
     source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 343, 359)
@@ -675,7 +682,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           data: { order: deliveredOrder }
         },
         when: "rest.matching.driverSocket.delivered.reply.delivered",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 489, 502)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 492, 504)
       },
       {
         status: "error",
@@ -692,7 +699,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
         status: "error",
         frame: commandError("req-deliv-1", "NOT_FOUND", "not_found", "Requested resource was not found"),
         when: "rest.matching.driverSocket.delivered.reply.notFound",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 234, 240)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 237, 242)
       },
       {
         status: "error",
@@ -703,7 +710,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Action not permitted for this principal"
         ),
         when: "rest.matching.driverSocket.delivered.reply.forbidden",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 733, 737)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 736, 741)
       },
       {
         status: "error",
@@ -714,7 +721,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           "Order cannot transition from its current state"
         ),
         when: "rest.matching.driverSocket.delivered.reply.invalidTransition",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 503, 503)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 506, 506)
       },
       {
         status: "error",
@@ -726,7 +733,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
         status: "error",
         frame: commandError("req-deliv-1", "INVALID_PROOF", "invalid_proof", "Proof of delivery is invalid"),
         when: "rest.matching.driverSocket.delivered.reply.invalidProof",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 551, 585)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 554, 588)
       },
       {
         status: "error",
@@ -738,7 +745,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
           true
         ),
         when: "rest.matching.driverSocket.delivered.reply.proofUnverifiable",
-        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 576, 585)
+        source: restSource("matching", "lib/kinetix_matching/dispatch.ex", 579, 588)
       }
     ],
     source: restSource("matching", "lib/kinetix_matching_web/event_socket.ex", 361, 384)
@@ -814,6 +821,7 @@ export const matchingSocketMessages: readonly RestSocketMessage[] = [
             awbNumber: "KX-4812",
             status: "pending",
             merchantPrincipalId: "merch-01",
+            customerPrincipalId,
             courierPrincipalId: null,
             weightKg: 2,
             pickup: { latitude: -6.1754, longitude: 106.8272 },

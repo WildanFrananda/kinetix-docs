@@ -1,44 +1,44 @@
 ---
 title: "order.v1"
-description: "Paket gRPC order.v1 di kinetix-contracts 1.17.1: service, message, dan enum-nya."
+description: "Paket gRPC order.v1 di kinetix-contracts 1.18.0: service, message, dan enum-nya."
 editUrl: false
-sourceHash: "435fc956b4e4"
+sourceHash: "67018edfc6cb"
 ---
 
 <div class="grpc-reference">
 
-Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contracts/v/1.17.1) kinetix-contracts: [`order/v1/lifecycle.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/lifecycle.proto), [`order/v1/order.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
+Dibuat otomatis dari rilis [1.18.0](https://www.npmjs.com/package/kinetix-contracts/v/1.18.0) kinetix-contracts: [`order/v1/lifecycle.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/lifecycle.proto), [`order/v1/order.proto`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto). Server dan pemanggil diambil dari [peta sistem](/id/architecture/system-map/); tanda pisah berarti peta tidak mencatat apa pun.
 
 ## Service
 
 ### OrderLifecycleService
 
-[`order/v1/lifecycle.proto:9`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/lifecycle.proto#L9)
+[`order/v1/lifecycle.proto:9`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/lifecycle.proto#L9)
 
 | RPC | Request → response | Dilayani oleh | Dipanggil oleh |
 | --- | --- | --- | --- |
-| [`LifecycleEventsSince`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/lifecycle.proto#L10) | [`LifecycleEventsSinceRequest`](#lifecycleeventssincerequest) → [`LifecycleEventsSinceResponse`](#lifecycleeventssinceresponse) | [order](/id/services/order/) | [notary](https://github.com/WildanFrananda/kinetix-notary-service/blob/8446176813c354716d77ca6591038633871bcda5/internal/feeds/lifecycle_feed.go#L50) |
+| [`LifecycleEventsSince`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/lifecycle.proto#L10) | [`LifecycleEventsSinceRequest`](#lifecycleeventssincerequest) → [`LifecycleEventsSinceResponse`](#lifecycleeventssinceresponse) | [order](/id/services/order/) | [notary](https://github.com/WildanFrananda/kinetix-notary-service/blob/8446176813c354716d77ca6591038633871bcda5/internal/feeds/lifecycle_feed.go#L50) |
 
 ### OrderService
 
-[`order/v1/order.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L8)
+[`order/v1/order.proto:8`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L8)
 
 | RPC | Request → response | Dilayani oleh | Dipanggil oleh |
 | --- | --- | --- | --- |
-| [`GetOrderDetails`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L9) | [`GetOrderDetailsRequest`](#getorderdetailsrequest) → [`GetOrderDetailsResponse`](#getorderdetailsresponse) | [order](/id/services/order/) | [review](https://github.com/WildanFrananda/kinetix-review-service/blob/e3ca897c68947dd7ba4a47f04355e5e91da9afa8/app/Clients/GrpcOrderClient.php#L79) |
-| [`ListOrdersForPrincipal`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L10) | [`ListOrdersForPrincipalRequest`](#listordersforprincipalrequest) → [`ListOrdersForPrincipalResponse`](#listordersforprincipalresponse) | [order](/id/services/order/) | — |
-| [`FulfillmentPacked`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L11) | [`FulfillmentPackedRequest`](#fulfillmentpackedrequest) → [`FulfillmentPackedResponse`](#fulfillmentpackedresponse) | [order](/id/services/order/) | [warehouse](https://github.com/WildanFrananda/kinetix-warehouse-service/blob/07fc2707413de029830bd1364e722a41b8285d81/app/clients/order/grpc_client.rb#L60) |
-| [`OrderDelivered`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L12) | [`OrderDeliveredRequest`](#orderdeliveredrequest) → [`OrderDeliveredResponse`](#orderdeliveredresponse) | [order](/id/services/order/) | [matching](https://github.com/WildanFrananda/kinetix-matching-service/blob/461281a718a31994f8697198c469b041dd62128f/lib/kinetix_matching/clients/order_grpc.ex#L58) |
-| [`OpenReturn`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L13) | [`OpenReturnRequest`](#openreturnrequest) → [`OpenReturnResponse`](#openreturnresponse) | [order](/id/services/order/) | [warehouse](https://github.com/WildanFrananda/kinetix-warehouse-service/blob/07fc2707413de029830bd1364e722a41b8285d81/app/clients/order/grpc_client.rb#L86) |
-| [`ReturnGoodsReceived`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L14) | [`ReturnGoodsReceivedRequest`](#returngoodsreceivedrequest) → [`ReturnGoodsReceivedResponse`](#returngoodsreceivedresponse) | [order](/id/services/order/) | [warehouse](https://github.com/WildanFrananda/kinetix-warehouse-service/blob/07fc2707413de029830bd1364e722a41b8285d81/app/clients/order/grpc_client.rb#L119) |
-| [`OrdersChangedSince`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L15) | [`OrdersChangedSinceRequest`](#orderschangedsincerequest) → [`OrdersChangedSinceResponse`](#orderschangedsinceresponse) | [order](/id/services/order/) | [search](https://github.com/WildanFrananda/kinetix-search-service/blob/ba054100e0e91fd9640842c0035b514d923f674e/internal/orderclient/client.go#L54) |
-| [`GetOrderCallContext`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L16) | [`GetOrderCallContextRequest`](#getordercallcontextrequest) → [`GetOrderCallContextResponse`](#getordercallcontextresponse) | [order](/id/services/order/) | [communication](https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/grpc/GrpcOrderCallAuthorizer.cpp#L139) |
+| [`GetOrderDetails`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L9) | [`GetOrderDetailsRequest`](#getorderdetailsrequest) → [`GetOrderDetailsResponse`](#getorderdetailsresponse) | [order](/id/services/order/) | [review](https://github.com/WildanFrananda/kinetix-review-service/blob/e3ca897c68947dd7ba4a47f04355e5e91da9afa8/app/Clients/GrpcOrderClient.php#L79) |
+| [`ListOrdersForPrincipal`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L10) | [`ListOrdersForPrincipalRequest`](#listordersforprincipalrequest) → [`ListOrdersForPrincipalResponse`](#listordersforprincipalresponse) | [order](/id/services/order/) | — |
+| [`FulfillmentPacked`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L11) | [`FulfillmentPackedRequest`](#fulfillmentpackedrequest) → [`FulfillmentPackedResponse`](#fulfillmentpackedresponse) | [order](/id/services/order/) | [warehouse](https://github.com/WildanFrananda/kinetix-warehouse-service/blob/07fc2707413de029830bd1364e722a41b8285d81/app/clients/order/grpc_client.rb#L60) |
+| [`OrderDelivered`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L12) | [`OrderDeliveredRequest`](#orderdeliveredrequest) → [`OrderDeliveredResponse`](#orderdeliveredresponse) | [order](/id/services/order/) | [matching](https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/clients/order_grpc.ex#L58) |
+| [`OpenReturn`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L13) | [`OpenReturnRequest`](#openreturnrequest) → [`OpenReturnResponse`](#openreturnresponse) | [order](/id/services/order/) | [warehouse](https://github.com/WildanFrananda/kinetix-warehouse-service/blob/07fc2707413de029830bd1364e722a41b8285d81/app/clients/order/grpc_client.rb#L86) |
+| [`ReturnGoodsReceived`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L14) | [`ReturnGoodsReceivedRequest`](#returngoodsreceivedrequest) → [`ReturnGoodsReceivedResponse`](#returngoodsreceivedresponse) | [order](/id/services/order/) | [warehouse](https://github.com/WildanFrananda/kinetix-warehouse-service/blob/07fc2707413de029830bd1364e722a41b8285d81/app/clients/order/grpc_client.rb#L119) |
+| [`OrdersChangedSince`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L15) | [`OrdersChangedSinceRequest`](#orderschangedsincerequest) → [`OrdersChangedSinceResponse`](#orderschangedsinceresponse) | [order](/id/services/order/) | [search](https://github.com/WildanFrananda/kinetix-search-service/blob/ba054100e0e91fd9640842c0035b514d923f674e/internal/orderclient/client.go#L54) |
+| [`GetOrderCallContext`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L16) | [`GetOrderCallContextRequest`](#getordercallcontextrequest) → [`GetOrderCallContextResponse`](#getordercallcontextresponse) | [order](/id/services/order/) | [communication](https://github.com/WildanFrananda/kinetix-communication-service/blob/ac1c7b447d80e0922364425dd08845025ce53960/src/adapters/grpc/GrpcOrderCallAuthorizer.cpp#L139) |
 
 ## Message
 
 ### LifecycleEvent
 
-[`order/v1/lifecycle.proto:32`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/lifecycle.proto#L32)
+[`order/v1/lifecycle.proto:32`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/lifecycle.proto#L32)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### LifecycleEventsSinceRequest
 
-[`order/v1/lifecycle.proto:47`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/lifecycle.proto#L47)
+[`order/v1/lifecycle.proto:47`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/lifecycle.proto#L47)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### LifecycleEventsSinceResponse
 
-[`order/v1/lifecycle.proto:52`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/lifecycle.proto#L52)
+[`order/v1/lifecycle.proto:52`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/lifecycle.proto#L52)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### OpenReturnRequest
 
-[`order/v1/order.proto:27`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L27)
+[`order/v1/order.proto:27`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L27)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### OpenReturnResponse
 
-[`order/v1/order.proto:34`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L34)
+[`order/v1/order.proto:34`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L34)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### ReturnedLine
 
-[`order/v1/order.proto:42`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L42)
+[`order/v1/order.proto:42`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L42)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### ReturnGoodsReceivedRequest
 
-[`order/v1/order.proto:47`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L47)
+[`order/v1/order.proto:47`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L47)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### ReturnGoodsReceivedResponse
 
-[`order/v1/order.proto:56`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L56)
+[`order/v1/order.proto:56`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L56)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -132,7 +132,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### OrderDeliveredRequest
 
-[`order/v1/order.proto:63`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L63)
+[`order/v1/order.proto:63`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L63)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -142,7 +142,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### OrderDeliveredResponse
 
-[`order/v1/order.proto:69`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L69)
+[`order/v1/order.proto:69`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L69)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### FulfillmentPackedRequest
 
-[`order/v1/order.proto:75`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L75)
+[`order/v1/order.proto:75`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L75)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -162,7 +162,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### FulfillmentPackedResponse
 
-[`order/v1/order.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L81)
+[`order/v1/order.proto:81`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L81)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -173,7 +173,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### GetOrderDetailsRequest
 
-[`order/v1/order.proto:88`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L88)
+[`order/v1/order.proto:88`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L88)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -181,7 +181,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### OrderLine
 
-[`order/v1/order.proto:92`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L92)
+[`order/v1/order.proto:92`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L92)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -193,7 +193,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### GetOrderDetailsResponse
 
-[`order/v1/order.proto:100`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L100)
+[`order/v1/order.proto:100`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L100)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -213,7 +213,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### ListOrdersForPrincipalRequest
 
-[`order/v1/order.proto:116`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L116)
+[`order/v1/order.proto:116`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L116)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -224,7 +224,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### ListOrdersForPrincipalResponse
 
-[`order/v1/order.proto:123`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L123)
+[`order/v1/order.proto:123`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L123)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -233,7 +233,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### OrderCursor
 
-[`order/v1/order.proto:128`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L128)
+[`order/v1/order.proto:128`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L128)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -243,7 +243,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### OrderRecord
 
-[`order/v1/order.proto:134`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L134)
+[`order/v1/order.proto:134`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L134)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -257,7 +257,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### OrdersChangedSinceRequest
 
-[`order/v1/order.proto:144`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L144)
+[`order/v1/order.proto:144`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L144)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -266,7 +266,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### OrdersChangedSinceResponse
 
-[`order/v1/order.proto:149`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L149)
+[`order/v1/order.proto:149`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L149)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -276,7 +276,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### GetOrderCallContextRequest
 
-[`order/v1/order.proto:155`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L155)
+[`order/v1/order.proto:155`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L155)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -284,7 +284,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### GetOrderCallContextResponse
 
-[`order/v1/order.proto:159`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L159)
+[`order/v1/order.proto:159`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L159)
 
 | Field | Nomor | Tipe |
 | --- | --- | --- |
@@ -300,7 +300,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### LifecycleEventKind
 
-[`order/v1/lifecycle.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/lifecycle.proto#L13)
+[`order/v1/lifecycle.proto:13`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/lifecycle.proto#L13)
 
 | Nama | Nomor |
 | --- | --- |
@@ -314,7 +314,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### LifecycleActorKind
 
-[`order/v1/lifecycle.proto:23`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/lifecycle.proto#L23)
+[`order/v1/lifecycle.proto:23`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/lifecycle.proto#L23)
 
 | Nama | Nomor |
 | --- | --- |
@@ -327,7 +327,7 @@ Dibuat otomatis dari rilis [1.17.1](https://www.npmjs.com/package/kinetix-contra
 
 ### ReturnStatus
 
-[`order/v1/order.proto:19`](https://github.com/WildanFrananda/kinetix-contracts/blob/87b002718afed0a6e4d90607d283ec12ea123561/proto/order/v1/order.proto#L19)
+[`order/v1/order.proto:19`](https://github.com/WildanFrananda/kinetix-contracts/blob/16331fb37459a679d057e076f2e815edb1ab34d0/proto/order/v1/order.proto#L19)
 
 | Nama | Nomor |
 | --- | --- |

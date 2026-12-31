@@ -133,7 +133,7 @@ export const architectureEdges: readonly MapEdge[] = [
     kind: "grpc",
     calls: [
       { operation: "shipping.v1.ShippingService/EstimateShippingOptions", source: { label: "ShippingGrpcClient.cs:34", href: "https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Infrastructure/Grpc/ShippingGrpcClient.cs#L34" } },
-      { operation: "fleet.v1.CourierTelemetryService/DispatchCourier", source: { label: "CourierDispatcher.cs:75", href: "https://github.com/WildanFrananda/kinetix-order-service/blob/a0167a3ec43e857e85401924b4bee486e596d4fd/Application/Fulfillment/CourierDispatcher.cs#L75" } }
+      { operation: "fleet.v1.CourierTelemetryService/DispatchCourier", source: { label: "CourierDispatcher.cs:75", href: "https://github.com/WildanFrananda/kinetix-order-service/blob/1b244bf594a1c2327ed9db62dfd90553aacc771a/Application/Fulfillment/CourierDispatcher.cs#L75" } }
     ]
   },
   {
@@ -202,7 +202,7 @@ export const architectureEdges: readonly MapEdge[] = [
     to: "identity",
     kind: "grpc",
     calls: [
-      { operation: "identity.v1.IdentityService/GetCourierStanding", source: { label: "identity_grpc.ex:56", href: "https://github.com/WildanFrananda/kinetix-matching-service/blob/461281a718a31994f8697198c469b041dd62128f/lib/kinetix_matching/clients/identity_grpc.ex#L56" } }
+      { operation: "identity.v1.IdentityService/GetCourierStanding", source: { label: "identity_grpc.ex:56", href: "https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/clients/identity_grpc.ex#L56" } }
     ]
   },
   {
@@ -210,7 +210,15 @@ export const architectureEdges: readonly MapEdge[] = [
     to: "order",
     kind: "grpc",
     calls: [
-      { operation: "order.v1.OrderService/OrderDelivered", source: { label: "order_grpc.ex:58", href: "https://github.com/WildanFrananda/kinetix-matching-service/blob/461281a718a31994f8697198c469b041dd62128f/lib/kinetix_matching/clients/order_grpc.ex#L58" } }
+      { operation: "order.v1.OrderService/OrderDelivered", source: { label: "order_grpc.ex:58", href: "https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/clients/order_grpc.ex#L58" } }
+    ]
+  },
+  {
+    from: "matching",
+    to: "notification",
+    kind: "grpc",
+    calls: [
+      { operation: "notification.v1.NotificationService/Notify", source: { label: "notification_grpc.ex:69", href: "https://github.com/WildanFrananda/kinetix-matching-service/blob/960e1914735cd080bc2caf9321fc47f46dd319bd/lib/kinetix_matching/clients/notification_grpc.ex#L69" } }
     ]
   },
   {
